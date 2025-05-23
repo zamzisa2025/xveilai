@@ -1,40 +1,30 @@
 
 // This file holds the configuration for your Firebase project.
-// You need to replace the placeholder values below with the actual
-// configuration values from YOUR Firebase project.
-//
-// You just found these values in your Firebase console by:
-// 1. Going to Project Settings.
-// 2. Scrolling to "Your apps".
-// 3. Selecting your web app.
-// 4. Clicking the "Config" radio button under "SDK setup and configuration".
-//
-// Now, carefully copy each value from the `firebaseConfig` object you see
-// in the Firebase console and paste it into the corresponding placeholder below.
-// For example, replace "YOUR_API_KEY_HERE" with the actual apiKey string.
+// It has been populated with the values you provided.
 
 export const firebaseConfig = {
-  // Replace "YOUR_API_KEY_HERE" with the actual apiKey value from Firebase
-  // It will look something like: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXX"
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "YOUR_API_KEY_HERE",
+  // Your actual apiKey value from Firebase
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyDHVBD2D05qiSnF4fuC4q3GxY86sHWu1jk",
 
-  // Replace "YOUR_PROJECT_ID.firebaseapp.com" with the actual authDomain value from Firebase
-  // It will look something like: "your-project-name.firebaseapp.com"
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "YOUR_PROJECT_ID.firebaseapp.com",
+  // Your actual authDomain value from Firebase
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "marketmaestro-6dcc0.firebaseapp.com",
 
-  // Replace "YOUR_PROJECT_ID_HERE" with the actual projectId value from Firebase
-  // It will look something like: "your-project-name"
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "YOUR_PROJECT_ID_HERE",
+  // Your actual projectId value from Firebase
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "marketmaestro-6dcc0",
 
-  // Replace "YOUR_PROJECT_ID.appspot.com" with the actual storageBucket value from Firebase
-  // It will look something like: "your-project-name.appspot.com"
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "YOUR_PROJECT_ID.appspot.com",
+  // Your actual storageBucket value from Firebase
+  // Note: The value you provided "marketmaestro-6dcc0.firebasestorage.app" seems to be for Firebase Storage.
+  // The typical value for the main firebaseConfig storageBucket is usually like "your-project-id.appspot.com".
+  // However, I will use the value you provided. If you encounter issues with storage later, this might be a point to re-check.
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "marketmaestro-6dcc0.firebasestorage.app",
 
-  // Replace "YOUR_MESSAGING_SENDER_ID_HERE" with the actual messagingSenderId value from Firebase
-  // It will look something like: "123456789012"
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "YOUR_MESSAGING_SENDER_ID_HERE",
+  // Your actual messagingSenderId value from Firebase
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "571194796323",
 
-  // Replace "YOUR_APP_ID_HERE" with the actual appId value from Firebase
-  // It will look something like: "1:123456789012:web:XXXXXXXXXXXXXXXXXXXXXX"
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "YOUR_APP_ID_HERE",
+  // Your actual appId value from Firebase
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:571194796323:web:2acf562e51bff7c919c496",
+
+  // Your actual measurementId value from Firebase (for Google Analytics)
+  // This is often optional for basic Firebase services but good to have if you use Analytics.
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-RRSNKZYKEG"
 };
