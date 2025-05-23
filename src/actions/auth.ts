@@ -24,7 +24,16 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const user = userCredential.user;
 
     // Create an initial empty business profile for the new user
-    const initialProfile: BusinessProfile = { name: '', niche: '', product: '', tone: '' };
+    const initialProfile: BusinessProfile = { 
+      name: '', 
+      niche: '', 
+      product: '', 
+      tone: '',
+      targetAudience: '',
+      marketingGoals: '',
+      competitors: '',
+      uniqueSellingProposition: '',
+    };
     await setDoc(doc(db, 'businessProfiles', user.uid), initialProfile);
     
     return { success: true, userId: user.uid };

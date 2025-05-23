@@ -10,6 +10,10 @@ export interface BusinessProfile {
   niche: string;
   product: string;
   tone: string;
+  targetAudience?: string;
+  marketingGoals?: string;
+  competitors?: string; // Comma-separated or just a text area for description
+  uniqueSellingProposition?: string;
 }
 
 export interface LinkItem {

@@ -20,6 +20,10 @@ const profileSchema = z.object({
   niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }),
   product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }),
   tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }),
+  targetAudience: z.string().min(3, {message: 'Target audience description must be at least 3 characters.'}).optional().or(z.literal('')),
+  marketingGoals: z.string().min(3, {message: 'Marketing goals must be at least 3 characters.'}).optional().or(z.literal('')),
+  competitors: z.string().min(3, {message: 'Competitors description must be at least 3 characters.'}).optional().or(z.literal('')),
+  uniqueSellingProposition: z.string().min(3, {message: 'USP must be at least 3 characters.'}).optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -40,6 +44,10 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
       niche: initialProfile?.niche || '',
       product: initialProfile?.product || '',
       tone: initialProfile?.tone || '',
+      targetAudience: initialProfile?.targetAudience || '',
+      marketingGoals: initialProfile?.marketingGoals || '',
+      competitors: initialProfile?.competitors || '',
+      uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
     },
   });
 
@@ -50,6 +58,10 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
         niche: initialProfile.niche,
         product: initialProfile.product,
         tone: initialProfile.tone,
+        targetAudience: initialProfile.targetAudience || '',
+        marketingGoals: initialProfile.marketingGoals || '',
+        competitors: initialProfile.competitors || '',
+        uniqueSellingProposition: initialProfile.uniqueSellingProposition || '',
       });
     }
   }, [initialProfile, form]);
@@ -123,6 +135,58 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormLabel>Brand Tone</FormLabel>
               <FormControl>
                 <Textarea placeholder="e.g., Friendly, professional, witty" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="targetAudience"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Target Audience</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Describe your ideal customers (e.g., demographics, interests, pain points)" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="marketingGoals"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Marketing Goals</FormLabel>
+              <FormControl>
+                <Textarea placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness, generate leads, drive sales)" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="competitors"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Key Competitors</FormLabel>
+              <FormControl>
+                <Textarea placeholder="List or describe your main competitors and their strengths/weaknesses" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="uniqueSellingProposition"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Unique Selling Proposition (USP)</FormLabel>
+              <FormControl>
+                <Textarea placeholder="What makes your business/product unique and stand out from competitors?" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
