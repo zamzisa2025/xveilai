@@ -1,13 +1,14 @@
 'use client'; // Required for hooks like useRouter, useAuth
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Compass, Loader2 } from 'lucide-react';
+import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 
 const socialMetrics = [
   { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6 text-primary" /> },
@@ -21,19 +22,41 @@ const socialMetrics = [
 export default function DashboardPage() {
   const { user, loading, businessProfile, fetchBusinessProfile } = useAuth();
   const router = useRouter();
+  const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
+  const [isInsightLoading, setIsInsightLoading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
     } else if (user && !businessProfile) {
-      // If user is loaded but profile isn't, try fetching it.
-      // This handles cases where profile might not be loaded on initial AuthContext load.
       fetchBusinessProfile();
     }
   }, [user, loading, router, businessProfile, fetchBusinessProfile]);
 
+  useEffect(() => {
+    const fetchInsight = async () => {
+      if (businessProfile?.niche) {
+        setIsInsightLoading(true);
+        setNicheInsight(null); // Clear previous insight
+        try {
+          const insightResult = await generateNicheInsight({ businessNiche: businessProfile.niche });
+          setNicheInsight(insightResult);
+        } catch (error) {
+          console.error("Error fetching niche insight:", error);
+          // Optionally, set an error state to display to the user
+        } finally {
+          setIsInsightLoading(false);
+        }
+      }
+    };
+
+    if (businessProfile?.niche) {
+      fetchInsight();
+    }
+  }, [businessProfile?.niche]);
+
+
   if (loading || !user) {
-    // Show loading spinner while auth state is being determined or if no user
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   
@@ -48,6 +71,35 @@ export default function DashboardPage() {
           <BusinessProfileForm initialProfile={businessProfile} />
         </CardContent>
       </Card>
+
+      {businessProfile?.niche && (
+        <Card className="shadow-lg">
+          <CardHeader>
+            <div className="flex items-center space-x-3">
+              <Compass className="w-7 h-7 text-accent" />
+              <CardTitle className="text-2xl font-bold text-primary font-dmSans">AI Niche Navigator</CardTitle>
+            </div>
+            <CardDescription>Quick insights from our AI on current trends or opportunities in your niche.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {isInsightLoading && (
+              <div className="flex items-center space-x-2 text-muted-foreground">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Generating insight for &quot;{businessProfile.niche}&quot;...</span>
+              </div>
+            )}
+            {!isInsightLoading && nicheInsight?.insight && (
+              <p className="text-foreground">{nicheInsight.insight}</p>
+            )}
+            {!isInsightLoading && !nicheInsight?.insight && !businessProfile?.niche && (
+              <p className="text-muted-foreground">Please complete your business profile niche to see insights.</p>
+            )}
+             {!isInsightLoading && !nicheInsight?.insight && businessProfile?.niche && (
+              <p className="text-muted-foreground">Could not load insight at this time. Try again later.</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="shadow-lg">
         <CardHeader>
