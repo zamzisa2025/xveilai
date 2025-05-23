@@ -20,7 +20,6 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     return { success: false, message: 'Email and password are required.' };
   }
 
-  // Check if Firebase services are available
   if (!auth) {
     console.error("[handleRegister] Firebase auth service is not initialized.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later.' };
@@ -34,7 +33,6 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    // Create an initial empty business profile for the new user
     const initialProfile: BusinessProfile = {
       name: '',
       niche: '',
@@ -49,10 +47,11 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
 
     return { success: true, userId: user.uid };
   } catch (error: any) {
-    console.error(`[handleRegister] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`, error);
+    console.error(`[handleRegister] Full error object for email ${email}:`, error);
+    console.error(`[handleRegister] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
 
     let errorMessage = 'Registration failed. Please try again.';
-    if (error.code) { // Firebase errors often have a code
+    if (error.code) {
         switch (error.code) {
             case 'auth/email-already-in-use':
                 errorMessage = 'This email address is already in use. Please try a different email or login.';
@@ -64,12 +63,12 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
                 errorMessage = 'The email address is not valid. Please check and try again.';
                 break;
             case 'auth/operation-not-allowed':
-                errorMessage = 'Email/password sign-up is not enabled. Please contact support.';
+                errorMessage = 'Email/password sign-up is not enabled in Firebase. Please contact support or check Firebase console.';
                 break;
             default:
                 errorMessage = `An error occurred during registration (Code: ${error.code}). Please try again.`;
         }
-    } else if (error.message) {
+    } else if (error.message && typeof error.message === 'string') {
         errorMessage = `Registration failed: ${error.message}`;
     }
     return { success: false, message: errorMessage };
@@ -93,11 +92,14 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
+    console.error(`[handleLogin] Full error object for email ${email}:`, error);
     console.error(`[handleLogin] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
             case 'auth/invalid-credential':
+            case 'auth/user-not-found':
+            case 'auth/wrong-password':
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
             case 'auth/invalid-email':
@@ -109,7 +111,7 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
             default:
                 errorMessage = `An error occurred during login (Code: ${error.code}). Please try again.`;
         }
-    } else if (error.message) {
+    } else if (error.message && typeof error.message === 'string') {
         errorMessage = `Login failed: ${error.message}`;
     }
     return { success: false, message: errorMessage };
@@ -125,12 +127,14 @@ export async function handleLogout(): Promise<AuthResult> {
     await firebaseSignOut(auth);
     return { success: true };
   } catch (error: any) {
+    console.error(`[handleLogout] Full error object:`, error);
     console.error(`[handleLogout] Error during logout. Code: ${error.code}, Message: ${error.message}`);
-    // Ensure a serializable message is returned
-    let message = 'Logout failed due to an unexpected error.';
-    if (typeof error.message === 'string') {
-      message = error.message;
+    let errorMessage = 'Logout failed due to an unexpected error.';
+    if (error.message && typeof error.message === 'string') {
+      errorMessage = error.message;
+    } else if (error.code) {
+      errorMessage = `Logout failed (Code: ${error.code}). Please try again.`;
     }
-    return { success: false, message: message };
+    return { success: false, message: errorMessage };
   }
 }
