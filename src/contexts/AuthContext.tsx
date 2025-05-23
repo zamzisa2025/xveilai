@@ -24,15 +24,20 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   console.log('[[AuthContext]] AuthProvider component rendering / re-rendering...');
   const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // DIAGNOSTIC: Initialize loading to false to see if UI renders
+  const [loading, setLoading] = useState(false); 
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {
     console.log('[[AuthContext]] useEffect for onAuthStateChanged is RUNNING.');
     
+    // DIAGNOSTIC: If we set loading to false immediately, the effect still needs to run for auth.
+    // We'll set it true here temporarily and then false in the callback or if auth is missing.
+    // setLoading(true); // Commenting this out as loading is false initially for diagnostics
+
     if (!auth) {
       console.error('[[AuthContext]] CRITICAL: Firebase auth object is NOT available in AuthContext. Firebase might not have initialized correctly. App will likely be stuck.');
-      setLoading(false); // Prevent infinite loading if auth is missing
+      // setLoading(false); // Already false
       return;
     }
     console.log('[[AuthContext]] Firebase auth object IS available. Subscribing to onAuthStateChanged.');
@@ -61,10 +66,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setBusinessProfile(null);
       }
       console.log('[[AuthContext]] Setting loading to FALSE after onAuthStateChanged logic.');
-      setLoading(false);
+      // setLoading(false); // Already false for diagnostic
     }, (error) => {
       console.error('[[AuthContext]] Error in onAuthStateChanged listener itself:', error);
-      setLoading(false); // Also set loading to false on listener error
+      // setLoading(false); // Also set loading to false on listener error - already false for diagnostic
     });
 
     // Cleanup function
@@ -77,7 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const fetchBusinessProfileManually = async () => {
     console.log('[[AuthContext]] fetchBusinessProfileManually called.');
     if (user) {
-      setLoading(true); // Indicate loading when manually fetching
+      // setLoading(true); // Indicate loading when manually fetching - keep false for now
       console.log('[[AuthContext]] User exists, fetching profile manually for UID:', user.uid);
       try {
         const profile = await getBusinessProfileAction(); // This uses auth.currentUser internally
@@ -92,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.error("[[AuthContext]] Error fetching business profile manually:", error);
         setBusinessProfile(null);
       } finally {
-        setLoading(false);
+        // setLoading(false); // Keep false
       }
     } else {
       console.log('[[AuthContext]] No user, cannot fetch profile manually. Clearing business profile.');
@@ -122,3 +127,4 @@ export const useAuth = (): AuthContextType => {
   }
   return context;
 };
+
