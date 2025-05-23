@@ -15,56 +15,71 @@ interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
   businessProfile: BusinessProfile | null;
-  fetchBusinessProfile: () => Promise<void>; // Renamed for clarity from fetchBusinessProfileManually
+  fetchBusinessProfile: () => Promise<void>;
   setBusinessProfileState: (profile: BusinessProfile | null) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  console.log('[AuthContext] AuthProvider rendering...');
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {
+    console.log('[AuthContext] useEffect for onAuthStateChanged running.');
+    if (!auth) {
+      console.error('[AuthContext] Firebase auth object is not available. Initialization likely failed.');
+      setLoading(false); // Prevent infinite loading if auth is missing
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser); // Update context state with the user from Firebase auth
+      console.log('[AuthContext] onAuthStateChanged triggered. User:', firebaseUser);
+      setUser(firebaseUser);
       if (firebaseUser) {
-        // Fetch profile using the fresh firebaseUser directly
         try {
+          console.log('[AuthContext] User found, attempting to fetch business profile for UID:', firebaseUser.uid);
           const profileRef = doc(db, 'businessProfiles', firebaseUser.uid);
           const docSnap = await getDoc(profileRef);
           if (docSnap.exists()) {
+            console.log('[AuthContext] Business profile found:', docSnap.data());
             setBusinessProfile({ id: docSnap.id, ...docSnap.data() } as BusinessProfile);
           } else {
-            console.log('No business profile document found for user:', firebaseUser.uid);
+            console.log('[AuthContext] No business profile document found for user:', firebaseUser.uid);
             setBusinessProfile(null);
           }
         } catch (error) {
-          console.error("Error fetching business profile directly in AuthContext on auth state change:", error);
+          console.error("[AuthContext] Error fetching business profile in onAuthStateChanged:", error);
           setBusinessProfile(null);
         }
       } else {
-        setBusinessProfile(null); // Clear profile on logout or if no user
+        console.log('[AuthContext] No user found by onAuthStateChanged, clearing business profile.');
+        setBusinessProfile(null);
       }
-      setLoading(false); // Crucially, set loading to false after all checks and fetches
+      console.log('[AuthContext] Setting loading to false.');
+      setLoading(false);
     });
 
-    return () => unsubscribe(); // Cleanup subscription on unmount
-  }, []); // Empty dependency array ensures this runs once on mount and cleans up properly
+    return () => {
+      console.log('[AuthContext] Unsubscribing from onAuthStateChanged.');
+      unsubscribe();
+    };
+  }, []);
 
-  // This function is for manual refetches by components, using the getBusinessProfileAction
   const fetchBusinessProfileManually = async () => {
-    if (user) { // 'user' here is the context state, which should be up-to-date
+    console.log('[AuthContext] fetchBusinessProfileManually called.');
+    if (user) {
       try {
-        const profile = await getBusinessProfileAction(); // Call the server action
+        const profile = await getBusinessProfileAction();
         if (profile) {
           setBusinessProfile(profile);
         } else {
           setBusinessProfile(null);
         }
       } catch (error) {
-        console.error("Error fetching business profile manually in AuthContext:", error);
+        console.error("[AuthContext] Error fetching business profile manually:", error);
         setBusinessProfile(null);
       }
     } else {
@@ -73,8 +88,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const setBusinessProfileState = (profile: BusinessProfile | null) => {
+    console.log('[AuthContext] setBusinessProfileState called with:', profile);
     setBusinessProfile(profile);
   };
+
+  console.log('[AuthContext] AuthProvider value:', { user, loading, businessProfile: 'ommited for brevity' });
 
   return (
     <AuthContext.Provider value={{ user, loading, businessProfile, fetchBusinessProfile: fetchBusinessProfileManually, setBusinessProfileState }}>
