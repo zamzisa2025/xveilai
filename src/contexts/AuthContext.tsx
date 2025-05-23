@@ -22,77 +22,90 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  console.log('[AuthContext] AuthProvider rendering...');
+  console.log('[[AuthContext]] AuthProvider component rendering / re-rendering...');
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {
-    console.log('[AuthContext] useEffect for onAuthStateChanged running.');
+    console.log('[[AuthContext]] useEffect for onAuthStateChanged is RUNNING.');
+    
     if (!auth) {
-      console.error('[AuthContext] Firebase auth object is not available. Initialization likely failed.');
+      console.error('[[AuthContext]] CRITICAL: Firebase auth object is NOT available in AuthContext. Firebase might not have initialized correctly. App will likely be stuck.');
       setLoading(false); // Prevent infinite loading if auth is missing
       return;
     }
+    console.log('[[AuthContext]] Firebase auth object IS available. Subscribing to onAuthStateChanged.');
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log('[AuthContext] onAuthStateChanged triggered. User:', firebaseUser);
+      console.log('[[AuthContext]] onAuthStateChanged TRIGGERED. Firebase user:', firebaseUser ? firebaseUser.uid : 'null');
       setUser(firebaseUser);
       if (firebaseUser) {
+        console.log('[[AuthContext]] User found by onAuthStateChanged. Attempting to fetch business profile for UID:', firebaseUser.uid);
         try {
-          console.log('[AuthContext] User found, attempting to fetch business profile for UID:', firebaseUser.uid);
           const profileRef = doc(db, 'businessProfiles', firebaseUser.uid);
           const docSnap = await getDoc(profileRef);
           if (docSnap.exists()) {
-            console.log('[AuthContext] Business profile found:', docSnap.data());
+            console.log('[[AuthContext]] Business profile FOUND in onAuthStateChanged:', docSnap.data());
             setBusinessProfile({ id: docSnap.id, ...docSnap.data() } as BusinessProfile);
           } else {
-            console.log('[AuthContext] No business profile document found for user:', firebaseUser.uid);
+            console.log('[[AuthContext]] NO business profile document found for user in onAuthStateChanged:', firebaseUser.uid);
             setBusinessProfile(null);
           }
         } catch (error) {
-          console.error("[AuthContext] Error fetching business profile in onAuthStateChanged:", error);
+          console.error("[[AuthContext]] Error fetching business profile in onAuthStateChanged:", error);
           setBusinessProfile(null);
         }
       } else {
-        console.log('[AuthContext] No user found by onAuthStateChanged, clearing business profile.');
+        console.log('[[AuthContext]] No user (null) from onAuthStateChanged, clearing business profile.');
         setBusinessProfile(null);
       }
-      console.log('[AuthContext] Setting loading to false.');
+      console.log('[[AuthContext]] Setting loading to FALSE after onAuthStateChanged logic.');
       setLoading(false);
+    }, (error) => {
+      console.error('[[AuthContext]] Error in onAuthStateChanged listener itself:', error);
+      setLoading(false); // Also set loading to false on listener error
     });
 
+    // Cleanup function
     return () => {
-      console.log('[AuthContext] Unsubscribing from onAuthStateChanged.');
+      console.log('[[AuthContext]] Unsubscribing from onAuthStateChanged.');
       unsubscribe();
     };
-  }, []);
+  }, []); // Empty dependency array ensures this runs once on mount
 
   const fetchBusinessProfileManually = async () => {
-    console.log('[AuthContext] fetchBusinessProfileManually called.');
+    console.log('[[AuthContext]] fetchBusinessProfileManually called.');
     if (user) {
+      setLoading(true); // Indicate loading when manually fetching
+      console.log('[[AuthContext]] User exists, fetching profile manually for UID:', user.uid);
       try {
-        const profile = await getBusinessProfileAction();
+        const profile = await getBusinessProfileAction(); // This uses auth.currentUser internally
         if (profile) {
+          console.log('[[AuthContext]] Manual profile fetch SUCCESSFUL:', profile);
           setBusinessProfile(profile);
         } else {
+          console.log('[[AuthContext]] Manual profile fetch returned NO profile.');
           setBusinessProfile(null);
         }
       } catch (error) {
-        console.error("[AuthContext] Error fetching business profile manually:", error);
+        console.error("[[AuthContext]] Error fetching business profile manually:", error);
         setBusinessProfile(null);
+      } finally {
+        setLoading(false);
       }
     } else {
+      console.log('[[AuthContext]] No user, cannot fetch profile manually. Clearing business profile.');
       setBusinessProfile(null);
     }
   };
   
   const setBusinessProfileState = (profile: BusinessProfile | null) => {
-    console.log('[AuthContext] setBusinessProfileState called with:', profile);
+    console.log('[[AuthContext]] setBusinessProfileState called with:', profile ? 'Profile data' : 'null');
     setBusinessProfile(profile);
   };
 
-  console.log('[AuthContext] AuthProvider value:', { user, loading, businessProfile: 'ommited for brevity' });
+  console.log('[[AuthContext]] AuthProvider returning Provider. Current state: loading =', loading, 'user =', user ? user.uid : 'null');
 
   return (
     <AuthContext.Provider value={{ user, loading, businessProfile, fetchBusinessProfile: fetchBusinessProfileManually, setBusinessProfileState }}>
@@ -104,6 +117,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
+    console.error('[[AuthContext]] CRITICAL: useAuth must be used within an AuthProvider. Context is undefined.');
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
