@@ -26,10 +26,11 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     console.error("[handleRegister] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
-  if (!db) {
-    console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
-    return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
-  }
+  // Temporarily removed db check as we are not using it in this diagnostic version
+  // if (!db) {
+  //   console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
+  //   return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
+  // }
 
   try {
     console.log(`[handleRegister] Attempting to create user with email: ${email}`);
@@ -37,6 +38,8 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const user = userCredential.user;
     console.log(`[handleRegister] User created successfully. UID: ${user.uid}`);
 
+    // DIAGNOSTIC: Temporarily commenting out Firestore profile creation
+    /*
     const initialProfile: BusinessProfile = {
       name: '',
       niche: '',
@@ -52,6 +55,8 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const profileRef = doc(db, 'businessProfiles', user.uid);
     await setDoc(profileRef, initialProfile);
     console.log(`[handleRegister] Initial profile set successfully for UID: ${user.uid}`);
+    */
+    console.log('[handleRegister] DIAGNOSTIC: Skipped Firestore profile creation.');
 
     return { success: true, userId: user.uid };
   } catch (error: any) {
@@ -113,11 +118,11 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
-            case 'auth/invalid-credential': // General term for user-not-found or wrong-password in newer SDKs
+            case 'auth/invalid-credential': 
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
-            case 'auth/user-not-found': // Kept for clarity, though invalid-credential might be used
-            case 'auth/wrong-password': // Kept for clarity
+            case 'auth/user-not-found': 
+            case 'auth/wrong-password': 
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
             case 'auth/invalid-email':
@@ -162,3 +167,5 @@ export async function handleLogout(): Promise<AuthResult> {
     return { success: false, message: errorMessage };
   }
 }
+
+    
