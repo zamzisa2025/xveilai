@@ -85,8 +85,11 @@ export default function DashboardPage() {
   }, [businessProfile]); // Re-run when the businessProfile object changes
 
 
+  // This logic is for the temporary workaround, where loading is false and user is mockUser
+  // If real auth were in place, the initial loading would be handled by AuthContext
   if (loading && !user) { 
     console.log(`[DashboardPage] Initial loading phase (AuthContext should handle this). Loading: ${loading}, User: ${user ? 'mockUser' : 'null'}`);
+    // This return will likely not be hit with the workaround as loading starts false
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   

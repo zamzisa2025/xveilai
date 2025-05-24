@@ -33,15 +33,15 @@ body {
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 40% 90%; /* Light Grayish Blue border */
+    --border: 210 20% 85%; /* Slightly darker Light Grayish Blue border for better visibility */
     --input: 0 0% 100%; /* White input background */
     --ring: 193 88% 34%; /* Teal #0A87A1 for rings */
     
     --chart-1: 193 88% 34%; /* Primary Teal */
     --chart-2: 318 100% 50%; /* Accent Pink */
     --chart-3: 199 100% 50%; /* Original Bright Blue #00b8ff */
-    --chart-4: 265 100% 50%; /* Purple #9600ff from palette */
-    --chart-5: 223 100% 50%; /* Blue-Purple #4900ff from palette */
+    --chart-4: 279 100% 50%; /* Purple #9600ff */
+    --chart-5: 257 100% 50%; /* Blue-Purple #4900ff */
     --radius: 0.5rem;
 
     /* Sidebar variables - kept for shadcn/ui default */
@@ -80,15 +80,15 @@ body {
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 30% 25%;
+    --border: 210 15% 30%; /* Darker border for dark mode cards */
     --input: 210 30% 15%;
     --ring: 193 75% 45%;
     
     --chart-1: 193 75% 45%;
     --chart-2: 318 90% 60%;
     --chart-3: 199 90% 60%;
-    --chart-4: 265 90% 60%;
-    --chart-5: 223 90% 60%;
+    --chart-4: 279 90% 60%; /* Purple for dark mode charts */
+    --chart-5: 257 90% 60%; /* Blue-Purple for dark mode charts */
 
     --sidebar-background: 210 20% 10%;
     --sidebar-foreground: 210 40% 94%;
