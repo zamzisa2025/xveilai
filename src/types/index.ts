@@ -12,13 +12,14 @@ export interface BusinessProfile {
   product: string;
   tone: string;
   targetAudience?: string;
-  audiencePainPoints?: string; // New field
+  audiencePainPoints?: string; 
   marketingGoals?: string;
-  competitors?: string; // Comma-separated or just a text area for description
+  competitors?: string; 
   uniqueSellingProposition?: string;
-  brandVoice?: string; // New field
-  brandPillars?: string; // New field for brand strategy elements/values
-  visualIdentityNotes?: string; // New field for notes on logos, colors, imagery
+  brandVoice?: string; 
+  brandPillars?: string; 
+  visualIdentityNotes?: string;
+  customPromptsOrNotes?: string; // New field
 }
 
 export interface LinkItem {
@@ -34,4 +35,3 @@ export interface CourseItem {
   description?: string;
   icon?: React.ReactNode;
 }
-

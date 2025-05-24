@@ -30,6 +30,7 @@ const profileSchema = z.object({
   brandVoice: z.string().max(500, { message: 'Brand voice must be 500 characters or less.' }).optional().or(z.literal('')),
   brandPillars: z.string().max(1000, { message: 'Brand pillars/strategy must be 1000 characters or less.' }).optional().or(z.literal('')),
   visualIdentityNotes: z.string().max(1000, { message: 'Visual identity notes must be 1000 characters or less.' }).optional().or(z.literal('')),
+  customPromptsOrNotes: z.string().max(2000, { message: 'Custom prompts/notes must be 2000 characters or less.' }).optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -58,6 +59,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
       brandVoice: initialProfile?.brandVoice || '',
       brandPillars: initialProfile?.brandPillars || '',
       visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
+      customPromptsOrNotes: initialProfile?.customPromptsOrNotes || '',
     },
   });
 
@@ -76,6 +78,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
       brandVoice: initialProfile?.brandVoice || '',
       brandPillars: initialProfile?.brandPillars || '',
       visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
+      customPromptsOrNotes: initialProfile?.customPromptsOrNotes || '',
     });
   }, [initialProfile, form]);
 
@@ -262,6 +265,19 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormLabel>Visual Identity Notes</FormLabel>
               <FormControl>
                 <Textarea rows={4} placeholder="Describe your brand's visual elements. (e.g., Logo description, primary/secondary colors, font styles, imagery style - modern, vintage, minimalist)" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="customPromptsOrNotes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>My Custom Prompts / Notes</FormLabel>
+              <FormControl>
+                <Textarea rows={5} placeholder="Jot down your favorite AI prompts, marketing ideas, or any notes you want to quickly access and copy." {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
