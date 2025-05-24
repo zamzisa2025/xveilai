@@ -33,15 +33,16 @@ body {
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 210 20% 85%; /* Slightly darker Light Grayish Blue border for better visibility */
+    --border: 210 20% 75%; /* Slightly darker Light Grayish Blue border for better visibility */
     --input: 0 0% 100%; /* White input background */
     --ring: 193 88% 34%; /* Teal #0A87A1 for rings */
     
-    --chart-1: 193 88% 34%; /* Primary Teal */
-    --chart-2: 318 100% 50%; /* Accent Pink */
-    --chart-3: 199 100% 50%; /* Original Bright Blue #00b8ff */
-    --chart-4: 279 100% 50%; /* Purple #9600ff */
-    --chart-5: 257 100% 50%; /* Blue-Purple #4900ff */
+    --chart-1: 193 88% 34%; /* Primary Teal - LinkedIn */
+    --chart-2: 318 100% 50%; /* Accent Pink - Instagram */
+    --chart-3: 199 100% 50%; /* Original Bright Blue #00b8ff - Facebook */
+    --chart-4: 279 100% 50%; /* Purple  */
+    --chart-5: 257 100% 50%; /* Blue-Purple - Twitter/X */
+    --chart-6: 130 55% 55%; /* Green - TikTok */
     --radius: 0.5rem;
 
     /* Sidebar variables - kept for shadcn/ui default */
@@ -89,6 +90,8 @@ body {
     --chart-3: 199 90% 60%;
     --chart-4: 279 90% 60%; /* Purple for dark mode charts */
     --chart-5: 257 90% 60%; /* Blue-Purple for dark mode charts */
+    --chart-6: 130 50% 65%; /* Green for dark mode charts */
+
 
     --sidebar-background: 210 20% 10%;
     --sidebar-foreground: 210 40% 94%;
