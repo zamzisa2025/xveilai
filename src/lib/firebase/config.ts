@@ -1,4 +1,3 @@
-
 // src/lib/firebase/config.ts
 
 // This file holds the configuration for your Firebase project.

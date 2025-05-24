@@ -75,18 +75,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.log('[[AuthContext]] No user (null) from onAuthStateChanged, clearing business profile.');
         setBusinessProfile(null);
         // ---- REDIRECTION LOGIC FOR LOGGED-OUT USER ----
-        const unprotectedRoutes = ['/', '/login', '/register']; // Add any other public routes here
+        const unprotectedRoutes = ['/', '/login', '/register']; 
         // Check if the current path is NOT an unprotected route
         if (!unprotectedRoutes.includes(pathname)) {
-            // Check if the path is not already a subpath of / (e.g. /#some_hash which usePathname would return as /)
-            // and also it's not the dashboard trying to redirect itself if user is null
-            if (pathname !== '/' && !pathname.startsWith('/_next/') && pathname !== '/dashboard') {
+            // Avoid redirecting Next.js internal paths or the root path if it's meant to be public
+            if (pathname !== '/' && !pathname.startsWith('/_next/')) {
                  console.log(`[[AuthContext]] User is logged out and on protected route ${pathname}. Redirecting to /login.`);
                  router.push('/login');
-            } else if (pathname === '/dashboard') { // Specifically handle dashboard if user becomes null
-                 console.log(`[[AuthContext]] User is logged out and was on /dashboard. Redirecting to /login.`);
-                 router.push('/login');
             }
+        } else if (pathname === '/dashboard') { // Specifically handle dashboard if user becomes null while on it
+             console.log(`[[AuthContext]] User is logged out and was on /dashboard. Redirecting to /login.`);
+             router.push('/login');
         }
       }
       console.log('[[AuthContext]] Setting loading to FALSE after onAuthStateChanged logic.');
