@@ -1,3 +1,4 @@
+
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
@@ -26,9 +27,13 @@ export default function DashboardPage() {
   const [isInsightLoading, setIsInsightLoading] = useState(false);
 
   useEffect(() => {
+    console.log(`[DashboardPage] useEffect triggered. Loading: ${loading}, User: ${user ? user.uid : 'null'}, BusinessProfile: ${businessProfile ? 'exists' : 'null'}`);
+
     if (!loading && !user) {
+      console.log('[DashboardPage] Condition: !loading && !user is TRUE. Redirecting to /login.');
       router.push('/login');
-    } else if (user && !businessProfile) {
+    } else if (user && !businessProfile && !loading) {
+      console.log('[DashboardPage] Condition: user && !businessProfile && !loading is TRUE. Fetching business profile.');
       fetchBusinessProfile();
     }
   }, [user, loading, router, businessProfile, fetchBusinessProfile]);
@@ -37,29 +42,43 @@ export default function DashboardPage() {
     const fetchInsight = async () => {
       if (businessProfile?.niche) {
         setIsInsightLoading(true);
-        setNicheInsight(null); // Clear previous insight
+        setNicheInsight(null); 
         try {
+          console.log(`[DashboardPage] Fetching niche insight for: ${businessProfile.niche}`);
           const insightResult = await generateNicheInsight({ businessNiche: businessProfile.niche });
           setNicheInsight(insightResult);
+          console.log(`[DashboardPage] Niche insight received: ${insightResult?.insight}`);
         } catch (error) {
-          console.error("Error fetching niche insight:", error);
-          // Optionally, set an error state to display to the user
+          console.error("[DashboardPage] Error fetching niche insight:", error);
         } finally {
           setIsInsightLoading(false);
         }
+      } else {
+        console.log(`[DashboardPage] Not fetching niche insight. BusinessProfile niche: ${businessProfile?.niche}`);
       }
     };
 
-    if (businessProfile?.niche) {
+    if (user && businessProfile) { // Only fetch insight if user and profile are loaded
       fetchInsight();
     }
-  }, [businessProfile?.niche]);
+  }, [user, businessProfile, businessProfile?.niche]);
 
 
-  if (loading || !user) {
+  if (loading || (!user && loading)) { // Show loading spinner if auth is loading OR if auth is done but user is still null (e.g. initial load before redirect)
+    console.log(`[DashboardPage] Rendering LoadingSpinner. Loading: ${loading}, User: ${user ? user.uid : 'null'}`);
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   
+  // If loading is false, and user is still null here, the useEffect will have redirected.
+  // If user is present, render the dashboard.
+  if (!user && !loading) {
+    // This case should ideally be handled by the redirect in useEffect,
+    // but as a fallback, prevent rendering dashboard content.
+    console.log("[DashboardPage] Rendering null because !user && !loading (should have been redirected).");
+    return null; 
+  }
+
+  console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}`);
   return (
     <div className="space-y-8">
       <Card className="shadow-lg">
@@ -91,7 +110,7 @@ export default function DashboardPage() {
             {!isInsightLoading && nicheInsight?.insight && (
               <p className="text-foreground">{nicheInsight.insight}</p>
             )}
-            {!isInsightLoading && !nicheInsight?.insight && !businessProfile?.niche && (
+            {!isInsightLoading && !nicheInsight?.insight && !businessProfile?.niche && ( // This case might be redundant if niche is required for card to show
               <p className="text-muted-foreground">Please complete your business profile niche to see insights.</p>
             )}
              {!isInsightLoading && !nicheInsight?.insight && businessProfile?.niche && (

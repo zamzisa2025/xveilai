@@ -35,7 +35,7 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           description: mode === 'login' ? 'Welcome back!' : 'Your account has been created.',
         });
         router.push(onSuccessRedirect);
-        router.refresh(); // Ensure layout re-renders with new auth state
+        // router.refresh(); // Removed this line to prevent potential race conditions with AuthContext update
       } else {
         toast({
           title: mode === 'login' ? 'Login Failed' : 'Registration Failed',
