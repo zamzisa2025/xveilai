@@ -1,5 +1,7 @@
-// The generateMarketingPrompts flow suggests content creation prompts based on user-defined business information and marketing goals.
-// - generateMarketingPrompts - A function that handles the generation of marketing prompts.
+
+// The generateMarketingPrompts flow suggests content creation prompts, trending hashtags, and relevant hashtags
+// based on user-defined business information and marketing goals.
+// - generateMarketingPrompts - A function that handles the generation of marketing prompts and hashtags.
 // - GenerateMarketingPromptsInput - The input type for the generateMarketingPrompts function.
 // - GenerateMarketingPromptsOutput - The return type for the generateMarketingPrompts function.
 'use server';
@@ -17,7 +19,9 @@ const GenerateMarketingPromptsInputSchema = z.object({
 export type GenerateMarketingPromptsInput = z.infer<typeof GenerateMarketingPromptsInputSchema>;
 
 const GenerateMarketingPromptsOutputSchema = z.object({
-  suggestedPrompts: z.array(z.string()).describe('An array of suggested marketing prompts.'),
+  suggestedPrompts: z.array(z.string()).describe('An array of 5 suggested marketing prompts.'),
+  trendingHashtags: z.array(z.string()).describe('An array of 5 suggested trending hashtags relevant to the business and current trends.'),
+  relevantHashtags: z.array(z.string()).describe('An array of 10 suggested generally relevant hashtags for long-term use for the business.'),
 });
 
 export type GenerateMarketingPromptsOutput = z.infer<typeof GenerateMarketingPromptsOutputSchema>;
@@ -30,16 +34,19 @@ const prompt = ai.definePrompt({
   name: 'generateMarketingPromptsPrompt',
   input: {schema: GenerateMarketingPromptsInputSchema},
   output: {schema: GenerateMarketingPromptsOutputSchema},
-  prompt: `You are an expert marketing assistant, and will generate a list of marketing prompts based on the business information provided.
+  prompt: `You are an expert marketing assistant. Based on the business information provided, you will generate a list of marketing prompts, trending hashtags, and relevant hashtags.
 
 Business Name: {{{businessName}}}
 Business Niche: {{{businessNiche}}}
 Business Product: {{{businessProduct}}}
 Marketing Tone: {{{marketingTone}}}
 
-Generate 5 creative marketing prompts that can be used to promote this business on social media. The prompts should be unique and engaging, tailored to the specified niche, product, and tone.
+Follow these instructions precisely:
+1. Generate 5 creative marketing prompts that can be used to promote this business on social media. The prompts should be unique, engaging, tailored to the specified niche, product, and tone. Ensure the prompts are varied and explore different marketing angles and platforms.
+2. Generate 5 trending hashtags that are currently highly relevant to this business, its niche, and prevailing social media trends. These should be hashtags that can boost immediate visibility.
+3. Generate 10 generally relevant hashtags suitable for ongoing use for this business. These should cover core topics, product categories, and target audience interests.
 
-Ensure that the prompts are varied and explore different marketing angles and platforms.
+Return the output in the specified JSON format.
 `,
 });
 
@@ -54,3 +61,4 @@ const generateMarketingPromptsFlow = ai.defineFlow(
     return output!;
   }
 );
+
