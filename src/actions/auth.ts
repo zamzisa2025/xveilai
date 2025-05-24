@@ -26,11 +26,10 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     console.error("[handleRegister] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
-  // DIAGNOSTIC: Temporarily removed db check as we are not using it in this diagnostic version
-  // if (!db) {
-  //   console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
-  //   return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
-  // }
+  if (!db) {
+    console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
+    return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
+  }
 
   try {
     console.log(`[handleRegister] Attempting to create user with email: ${email}`);
@@ -38,8 +37,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const user = userCredential.user;
     console.log(`[handleRegister] User created successfully. UID: ${user.uid}`);
 
-    // DIAGNOSTIC: Temporarily commenting out Firestore profile creation
-    /*
+    // Restore Firestore profile creation
     const initialProfile: BusinessProfile = {
       name: '',
       niche: '',
@@ -55,9 +53,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const profileRef = doc(db, 'businessProfiles', user.uid);
     await setDoc(profileRef, initialProfile);
     console.log(`[handleRegister] Initial profile set successfully for UID: ${user.uid}`);
-    */
-    console.log('[handleRegister] DIAGNOSTIC: Skipped Firestore profile creation.');
-
+    
     return { success: true, userId: user.uid };
   } catch (error: any) {
     // DIAGNOSTIC: Temporarily comment out logging the full error object
@@ -77,7 +73,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
                 errorMessage = 'The email address is not valid. Please check and try again.';
                 break;
             case 'auth/operation-not-allowed':
-                errorMessage = 'Email/password sign-up is not enabled in Firebase. Please check Firebase console or contact support.';
+                errorMessage = 'Email/password sign-up is not enabled. Please check Firebase console or contact support.';
                 break;
             case 'auth/network-request-failed':
                 errorMessage = 'A network error occurred while trying to register. Please check your internet connection and try again.';
@@ -122,6 +118,8 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
             case 'auth/invalid-credential': 
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
+            // auth/user-not-found and auth/wrong-password have been deprecated and replaced by auth/invalid-credential
+            // but keeping them in case older SDK versions might still throw them or for clarity.
             case 'auth/user-not-found': 
             case 'auth/wrong-password': 
                 errorMessage = 'Invalid email or password. Please try again.';
