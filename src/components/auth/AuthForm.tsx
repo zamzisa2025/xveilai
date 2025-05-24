@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import type { AuthResult } from '@/actions/auth';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
-import { auth } from '@/lib/firebase/firebase'; // Import auth
+import { auth } from '@/lib/firebase/firebase'; // Import auth for client-side check
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -39,11 +39,12 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
         
         // DIAGNOSTIC: Check auth.currentUser on client immediately after successful server action
         if (auth && auth.currentUser) {
-          console.log(`[AuthForm_DIAGNOSTIC] CLIENT-SIDE auth.currentUser AFTER SERVER ACTION SUCCESS: UID: ${auth.currentUser.uid}, Email: ${auth.currentUser.email}`);
+          console.log(`[AuthForm_DIAGNOSTIC_V2] CLIENT-SIDE auth.currentUser AFTER SERVER ACTION SUCCESS: UID: ${auth.currentUser.uid}, Email: ${auth.currentUser.email}`);
         } else {
-          console.log(`[AuthForm_DIAGNOSTIC] CLIENT-SIDE auth.currentUser is STILL NULL (or auth object not available) AFTER SERVER ACTION SUCCESS.`);
+          console.log(`[AuthForm_DIAGNOSTIC_V2] CLIENT-SIDE auth.currentUser is STILL NULL (or auth object not available) AFTER SERVER ACTION SUCCESS.`);
         }
         // The AuthContext should now handle the redirection.
+        // Intentionally NOT calling router.push(onSuccessRedirect) here.
       } else {
         toast({
           title: mode === 'login' ? 'Login Failed' : 'Registration Failed',
