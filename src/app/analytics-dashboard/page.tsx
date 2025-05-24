@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
+import EngagementRateChart from '@/components/dashboard/EngagementRateChart'; // New Import
 import type { ChartConfig } from '@/components/ui/chart';
 
 
@@ -27,6 +28,7 @@ const socialMetrics = [
   { label: 'Content Performance', value: 'Top Post: +25% Engagement', icon: <FileText className="w-6 h-6 text-primary" /> },
 ];
 
+// Demo data for Follower Growth Bar Chart
 const followerChartData = [
   { platform: 'Facebook', followers: 5200 },
   { platform: 'Instagram', followers: 7800 },
@@ -76,12 +78,35 @@ const followerChartConfig = {
   }
 } satisfies ChartConfig;
 
-// Data for the chart component requires a 'fill' property matching the chartConfig keys
 const socialPlatformChartData = followerChartData.map(item => ({
   ...item,
-  // Create a simplified key for chartConfig lookup (e.g., "Twitter/X" -> "twitter")
   fill: `var(--color-${item.platform.toLowerCase().replace(/[^a-z0-9]/gi, '')})`,
 }));
+
+// Demo data for Engagement Rate Line Chart
+const engagementRateData = [
+  { platform: 'Facebook', rate: 3.5 },
+  { platform: 'Instagram', rate: 5.2 },
+  { platform: 'Twitter/X', rate: 1.8 },
+  { platform: 'TikTok', rate: 12.5 },
+  { platform: 'LinkedIn', rate: 2.2 },
+];
+
+const engagementRateChartConfig = {
+  rate: {
+    label: "Engagement Rate",
+  },
+  engagementRate: { // This key will be used for the line/area color
+    label: "Engagement Rate",
+    color: "hsl(var(--chart-8))", // Orange
+  },
+  // Optional: define individual platform colors if needed for other chart types or more complex tooltips
+  facebook: { label: "Facebook" },
+  instagram: { label: "Instagram" },
+  twitter: { label: "Twitter/X" },
+  tiktok: { label: "TikTok" },
+  linkedin: { label: "LinkedIn" },
+} satisfies ChartConfig;
 
 
 export default function AnalyticsDashboardPage() {
@@ -89,11 +114,14 @@ export default function AnalyticsDashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
+    // The AuthContext will handle redirection if user is not authenticated
+    // This check is mostly for the initial load phase
     if (!loading && !user && typeof window !== 'undefined') { 
       router.push('/login');
     }
   }, [user, loading, router]);
 
+  // AuthContext will show its own loading spinner or InitialLoading component will handle it
   if (loading || (!user && typeof window !== 'undefined')) { 
     return <LoadingSpinner message="Loading Analytics Dashboard..." />;
   }
@@ -151,6 +179,16 @@ export default function AnalyticsDashboardPage() {
           <p className="text-xs text-muted-foreground pt-2">
             Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature to be implemented.
           </p>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-lg">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold text-primary font-dmSans">Engagement Rate by Platform</CardTitle>
+          <CardDescription>A visual breakdown of your engagement rates across key social media platforms. (Demo data)</CardDescription>
+        </CardHeader>
+        <CardContent className="pt-6">
+          <EngagementRateChart data={engagementRateData} chartConfig={engagementRateChartConfig} />
         </CardContent>
       </Card>
 
