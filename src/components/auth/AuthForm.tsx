@@ -14,11 +14,11 @@ import { Loader2, Eye, EyeOff } from 'lucide-react';
 interface AuthFormProps {
   mode: 'login' | 'register';
   action: (formData: FormData) => Promise<AuthResult>;
-  onSuccessRedirect: string;
+  onSuccessRedirect: string; // This will now primarily be for future reference or non-AuthContext scenarios if any
 }
 
 export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormProps) {
-  const router = useRouter();
+  const router = useRouter(); // Keep router for other potential uses like linking
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
@@ -34,8 +34,9 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Successful!',
           description: mode === 'login' ? 'Welcome back!' : 'Your account has been created.',
         });
-        router.push(onSuccessRedirect);
-        // router.refresh(); // Removed this line to prevent potential race conditions with AuthContext update
+        // DO NOT redirect here. AuthContext will handle redirection based on auth state change.
+        // router.push(onSuccessRedirect); // REMOVED
+        console.log(`[AuthForm] ${mode} successful. AuthContext should handle redirect.`);
       } else {
         toast({
           title: mode === 'login' ? 'Login Failed' : 'Registration Failed',
@@ -77,7 +78,7 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
                   placeholder="••••••••"
                   required
                   disabled={isPending}
-                  className="pr-10" // Add padding to make space for the icon
+                  className="pr-10" 
                 />
                 <Button
                   type="button"
