@@ -1,28 +1,22 @@
 
+// src/lib/firebase/config.ts
+
 // This file holds the configuration for your Firebase project.
-// It has been populated with the values you provided.
+// It reads values from environment variables.
 
 export const firebaseConfig = {
-  // Your actual apiKey value from Firebase
-  apiKey: "AIzaSyDHVBD2D05qiSnF4fuC4q3GxY86sHWu1jk",
-
-  // Your actual authDomain value from Firebase
-  authDomain: "marketmaestro-6dcc0.firebaseapp.com",
-
-  // Your actual projectId value from Firebase
-  projectId: "marketmaestro-6dcc0",
-
-  // Your actual storageBucket value from Firebase
-  // Trying the standard '.appspot.com' format for initialization.
-  storageBucket: "marketmaestro-6dcc0.appspot.com",
-
-  // Your actual messagingSenderId value from Firebase
-  messagingSenderId: "571194796323",
-
-  // Your actual appId value from Firebase
-  appId: "1:571194796323:web:2acf562e51bff7c919c496",
-
-  // Your actual measurementId value from Firebase (for Google Analytics)
-  // This is often optional for basic Firebase services but good to have if you use Analytics.
-  measurementId: "G-RRSNKZYKEG"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
+
+// Basic validation to ensure essential keys are present
+if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+  console.error(
+    'CRITICAL FIREBASE CONFIG ERROR: API Key or Project ID is missing. Check your .env.local file and ensure NEXT_PUBLIC_FIREBASE_API_KEY and NEXT_PUBLIC_FIREBASE_PROJECT_ID are set.'
+  );
+}
