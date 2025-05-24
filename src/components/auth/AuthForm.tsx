@@ -10,15 +10,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import type { AuthResult } from '@/actions/auth';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { auth } from '@/lib/firebase/firebase'; // Import auth
 
 interface AuthFormProps {
   mode: 'login' | 'register';
   action: (formData: FormData) => Promise<AuthResult>;
-  onSuccessRedirect: string; // This will now primarily be for future reference or non-AuthContext scenarios if any
+  onSuccessRedirect: string;
 }
 
 export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormProps) {
-  const router = useRouter(); // Keep router for other potential uses like linking
+  const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
@@ -34,9 +35,15 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Successful!',
           description: mode === 'login' ? 'Welcome back!' : 'Your account has been created.',
         });
-        // DO NOT redirect here. AuthContext will handle redirection based on auth state change.
-        // router.push(onSuccessRedirect); // REMOVED
         console.log(`[AuthForm] ${mode} successful. AuthContext should handle redirect.`);
+        
+        // DIAGNOSTIC: Check auth.currentUser on client immediately after successful server action
+        if (auth && auth.currentUser) {
+          console.log(`[AuthForm_DIAGNOSTIC] CLIENT-SIDE auth.currentUser AFTER SERVER ACTION SUCCESS: UID: ${auth.currentUser.uid}, Email: ${auth.currentUser.email}`);
+        } else {
+          console.log(`[AuthForm_DIAGNOSTIC] CLIENT-SIDE auth.currentUser is STILL NULL (or auth object not available) AFTER SERVER ACTION SUCCESS.`);
+        }
+        // The AuthContext should now handle the redirection.
       } else {
         toast({
           title: mode === 'login' ? 'Login Failed' : 'Registration Failed',
