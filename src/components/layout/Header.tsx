@@ -6,15 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
-import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig } from 'lucide-react'; // Added BarChartHorizontalBig
+import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass } from 'lucide-react'; // Added Compass for Strategy
 import { useAuth } from '@/contexts/AuthContext';
-import { handleLogout } from '@/actions/auth'; // This will need to be adapted if real auth is restored
+import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
-// import Image from 'next/image'; // Not used currently
 
 const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) => {
   const pathname = usePathname();
-  const isActive = pathname === href;
+  const isActive = pathname === href || (href !== '/' && pathname.startsWith(href)); // Make parent active if child route
   return (
     <Link href={href} passHref>
       <Button
@@ -30,28 +29,19 @@ const NavLink = ({ href, children, onClick }: { href: string; children: React.Re
 
 
 const Header = () => {
-  const { user, loading } = useAuth(); // Using mock user workaround
+  const { user, loading } = useAuth();
   const { toast } = useToast();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // const pathname = usePathname(); // Not explicitly used in this component's logic currently
 
 
   const onLogout = async () => {
-    // This function will need adjustment when real authentication is restored.
-    // For now, with the mock user, "logging out" might mean redirecting or clearing mock state.
-    // However, handleLogout action from actions/auth.ts is designed for real Firebase.
     try {
-      // If we were using real auth, we'd call the server action.
-      // For mock user, we might just redirect or clear local mock state.
-      // For consistency, we can still call handleLogout, but it might not have the desired effect
-      // with a purely mocked AuthContext unless handleLogout is also adapted.
-      // For now, let's assume it clears the (mock) session and redirects.
-      const result = await handleLogout(); // This action expects real Firebase
+      const result = await handleLogout();
       if (result.success) {
-        toast({ title: 'Logged out (mock session ended)!' });
+        toast({ title: 'Logged out successfully!' });
         // AuthContext should handle redirect to login page
       } else {
-         toast({ title: 'Logout Action Called', description: result.message || 'Problem with mock logout.', variant: 'destructive' });
+         toast({ title: 'Logout Failed', description: result.message || 'Could not log out.', variant: 'destructive' });
       }
     } catch (error) {
       toast({ title: 'Logout failed', description: (error as Error).message, variant: 'destructive' });
@@ -63,16 +53,15 @@ const Header = () => {
     { href: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4 mr-2" /> },
   ];
 
-  // Links for logged-in users (mock or real)
   const userNavLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4 mr-2" /> },
+    { href: '/strategy-builder', label: 'Strategy Builder', icon: <Compass className="w-4 h-4 mr-2" /> },
     { href: '/analytics-dashboard', label: 'Analytics', icon: <BarChartHorizontalBig className="w-4 h-4 mr-2" /> },
     { href: '/ai-prompts', label: 'AI Prompts', icon: <Lightbulb className="w-4 h-4 mr-2" /> },
     { href: '/creator-hub', label: 'Creator Hub', icon: <BookOpen className="w-4 h-4 mr-2" /> },
     { href: '/ai-tools', label: 'AI Tools', icon: <Zap className="w-4 h-4 mr-2" /> },
   ];
 
-  // Links for logged-out users
   const authNavLinks = [
     { href: '/login', label: 'Login', icon: <UserCircle className="w-4 h-4 mr-2" /> },
     { href: '/register', label: 'Register', icon: <UserCircle className="w-4 h-4 mr-2" /> },
@@ -90,7 +79,6 @@ const Header = () => {
           <span className="font-bold text-xl text-primary font-dmSans">MarketMaestro</span>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
           {mainNavLinks.map(link => (
              <NavLink key={link.href} href={link.href}>
@@ -99,7 +87,6 @@ const Header = () => {
                 </div>
             </NavLink>
           ))}
-          {/* Conditional rendering based on auth state (mock or real) */}
           {!loading && user && userNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
                 <div className="flex items-center">
@@ -121,7 +108,6 @@ const Header = () => {
           )}
         </nav>
 
-        {/* Mobile Navigation */}
         <div className="md:hidden">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
