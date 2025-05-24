@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useTransition } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -15,30 +16,33 @@ import type { BusinessProfile } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
+// Define the schema for form validation
 const profileSchema = z.object({
-  name: z.string().min(2, { message: 'Business name must be at least 2 characters.' }),
-  niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }),
-  product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }),
-  tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }),
-  targetAudience: z.string().min(3, {message: 'Target audience description must be at least 3 characters.'}).optional().or(z.literal('')),
-  marketingGoals: z.string().min(3, {message: 'Marketing goals must be at least 3 characters.'}).optional().or(z.literal('')),
-  competitors: z.string().min(3, {message: 'Competitors description must be at least 3 characters.'}).optional().or(z.literal('')),
-  uniqueSellingProposition: z.string().min(3, {message: 'USP must be at least 3 characters.'}).optional().or(z.literal('')),
+  name: z.string().min(2, { message: 'Business name must be at least 2 characters.' }).max(100, { message: 'Business name must be 100 characters or less.' }),
+  niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }).max(150, { message: 'Niche must be 150 characters or less.' }),
+  product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }).max(200, { message: 'Product/Service must be 200 characters or less.' }),
+  tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }).max(100, { message: 'Brand tone must be 100 characters or less.' }),
+  targetAudience: z.string().max(500, { message: 'Target audience must be 500 characters or less.' }).optional().or(z.literal('')),
+  marketingGoals: z.string().max(500, { message: 'Marketing goals must be 500 characters or less.' }).optional().or(z.literal('')),
+  competitors: z.string().max(500, { message: 'Competitors description must be 500 characters or less.' }).optional().or(z.literal('')),
+  uniqueSellingProposition: z.string().max(500, { message: 'USP must be 500 characters or less.' }).optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 interface BusinessProfileFormProps {
-  initialProfile: BusinessProfile | null;
+  initialProfile: BusinessProfile | null; // Can be null if not yet fetched or doesn't exist
 }
 
 export default function BusinessProfileForm({ initialProfile }: BusinessProfileFormProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const { setBusinessProfileState } = useAuth(); // To update context after save
+  const { setBusinessProfileState, user } = useAuth(); // Get user to ensure actions are tied to the right (mock) ID
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
+    // Set default values based on initialProfile or empty strings
+    // This ensures the form is controlled even if initialProfile is null
     defaultValues: {
       name: initialProfile?.name || '',
       niche: initialProfile?.niche || '',
@@ -51,36 +55,50 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
     },
   });
 
+  // Effect to reset form when initialProfile changes (e.g., after fetching or saving)
   useEffect(() => {
-    if (initialProfile) {
-      form.reset({
-        name: initialProfile.name,
-        niche: initialProfile.niche,
-        product: initialProfile.product,
-        tone: initialProfile.tone,
-        targetAudience: initialProfile.targetAudience || '',
-        marketingGoals: initialProfile.marketingGoals || '',
-        competitors: initialProfile.competitors || '',
-        uniqueSellingProposition: initialProfile.uniqueSellingProposition || '',
-      });
-    }
-  }, [initialProfile, form]);
+    console.log("[BusinessProfileForm_useEffect] initialProfile changed:", initialProfile);
+    // Reset form with new initialProfile data or empty strings if initialProfile is null
+    form.reset({
+      name: initialProfile?.name || '',
+      niche: initialProfile?.niche || '',
+      product: initialProfile?.product || '',
+      tone: initialProfile?.tone || '',
+      targetAudience: initialProfile?.targetAudience || '',
+      marketingGoals: initialProfile?.marketingGoals || '',
+      competitors: initialProfile?.competitors || '',
+      uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
+    });
+  }, [initialProfile, form]); // form.reset is stable, dependency is on initialProfile
 
   const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
+    console.log("[BusinessProfileForm_onSubmit] Form submitted with data:", data);
+    if (!user?.uid) {
+        toast({ title: 'Error', description: 'User not identified. Cannot save profile.', variant: 'destructive'});
+        return;
+    }
+
     startTransition(async () => {
-      const result = await saveBusinessProfile(data);
+      // Ensure the profile data includes the user's ID for saving, though saveBusinessProfile uses MOCK_ID internally for now
+      const profileToSave: BusinessProfile = { ...data, id: user.uid }; 
+      
+      const result = await saveBusinessProfile(profileToSave);
       if (result.success && result.data) {
         toast({
           title: 'Profile Saved!',
           description: 'Your business information has been updated.',
         });
-        setBusinessProfileState(result.data); // Update context
+        // Update the AuthContext with the newly saved profile data
+        // This will cause initialProfile prop to change, triggering the useEffect to reset form fields
+        setBusinessProfileState(result.data); 
+        console.log("[BusinessProfileForm_onSubmit] Profile saved successfully. Context updated.");
       } else {
         toast({
           title: 'Save Failed',
-          description: result.message || 'Could not save your profile.',
+          description: result.message || 'Could not save your profile. Check server logs for details.',
           variant: 'destructive',
         });
+        console.error("[BusinessProfileForm_onSubmit] Save failed. Result:", result);
       }
     });
   };
@@ -134,7 +152,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Brand Tone</FormLabel>
               <FormControl>
-                <Textarea placeholder="e.g., Friendly, professional, witty" {...field} disabled={isPending} />
+                <Textarea rows={2} placeholder="e.g., Friendly, professional, witty" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -147,7 +165,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Target Audience</FormLabel>
               <FormControl>
-                <Textarea placeholder="Describe your ideal customers (e.g., demographics, interests, pain points)" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="Describe your ideal customers (e.g., demographics, interests, pain points)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -160,7 +178,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Marketing Goals</FormLabel>
               <FormControl>
-                <Textarea placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness, generate leads, drive sales)" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness, generate leads, drive sales)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -173,7 +191,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Key Competitors</FormLabel>
               <FormControl>
-                <Textarea placeholder="List or describe your main competitors and their strengths/weaknesses" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="List or describe your main competitors and their strengths/weaknesses" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -186,16 +204,17 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Unique Selling Proposition (USP)</FormLabel>
               <FormControl>
-                <Textarea placeholder="What makes your business/product unique and stand out from competitors?" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="What makes your business/product unique and stand out from competitors?" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full sm:w-auto" disabled={isPending}>
+        <Button type="submit" className="w-full sm:w-auto" disabled={isPending || !user}>
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Save Profile
+          {isPending ? 'Saving...' : 'Save Profile'}
         </Button>
+         {!user && <p className="text-sm text-destructive">User session not found. Cannot save profile.</p>}
       </form>
     </Form>
   );

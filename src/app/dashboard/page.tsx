@@ -22,63 +22,66 @@ const socialMetrics = [
 
 export default function DashboardPage() {
   const { user, loading, businessProfile, fetchBusinessProfile } = useAuth();
-  const router = useRouter();
+  const router = useRouter(); // Kept for potential future use or if real auth is restored
   const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
   const [isInsightLoading, setIsInsightLoading] = useState(false);
 
-  useEffect(() => {
-    console.log(`[DashboardPage] useEffect triggered. Loading: ${loading}, User: ${user ? user.uid : 'null'}, BusinessProfile: ${businessProfile ? 'exists' : 'null'}`);
-
-    if (!loading && !user) {
-      console.log('[DashboardPage] Condition: !loading && !user is TRUE. Redirecting to /login.');
-      router.push('/login');
-    } else if (user && !businessProfile && !loading) {
-      console.log('[DashboardPage] Condition: user && !businessProfile && !loading is TRUE. Fetching business profile.');
-      fetchBusinessProfile();
-    }
-  }, [user, loading, router, businessProfile, fetchBusinessProfile]);
-
+  // For MOCK user setup, AuthContext handles initial profile fetch.
+  // This useEffect handles fetching niche insight once profile is available.
   useEffect(() => {
     const fetchInsight = async () => {
       if (businessProfile?.niche) {
         setIsInsightLoading(true);
         setNicheInsight(null); 
         try {
-          console.log(`[DashboardPage] Fetching niche insight for: ${businessProfile.niche}`);
+          console.log(`[DashboardPage_NicheInsight] Fetching niche insight for: ${businessProfile.niche}`);
           const insightResult = await generateNicheInsight({ businessNiche: businessProfile.niche });
           setNicheInsight(insightResult);
-          console.log(`[DashboardPage] Niche insight received: ${insightResult?.insight}`);
+          console.log(`[DashboardPage_NicheInsight] Niche insight received: ${insightResult?.insight}`);
         } catch (error) {
-          console.error("[DashboardPage] Error fetching niche insight:", error);
+          console.error("[DashboardPage_NicheInsight] Error fetching niche insight:", error);
+          setNicheInsight(null); // Clear insight on error
         } finally {
           setIsInsightLoading(false);
         }
-      } else {
-        console.log(`[DashboardPage] Not fetching niche insight. BusinessProfile niche: ${businessProfile?.niche}`);
+      } else if (businessProfile && !businessProfile.niche) {
+        console.log(`[DashboardPage_NicheInsight] Niche is empty in profile. Not fetching insight. Profile:`, businessProfile);
+        setNicheInsight(null); // Ensure no stale insight if niche is cleared
+        setIsInsightLoading(false);
       }
     };
 
-    if (user && businessProfile) { // Only fetch insight if user and profile are loaded
+    if (user && businessProfile !== undefined) { // Fetch insight if user exists and profile has been determined (even if null)
       fetchInsight();
     }
-  }, [user, businessProfile, businessProfile?.niche]);
+  }, [user, businessProfile]); // Rerun if user or businessProfile object itself changes
 
 
-  if (loading || (!user && loading)) { // Show loading spinner if auth is loading OR if auth is done but user is still null (e.g. initial load before redirect)
-    console.log(`[DashboardPage] Rendering LoadingSpinner. Loading: ${loading}, User: ${user ? user.uid : 'null'}`);
+  // With mock user, loading should quickly become false and user should be set.
+  // The AuthContext itself shows a loading message if its internal 'loading' is true.
+  if (loading && !user) { 
+    console.log(`[DashboardPage] Still in initial loading phase (AuthContext should handle this). Loading: ${loading}, User: ${user ? user.uid : 'null'}`);
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   
-  // If loading is false, and user is still null here, the useEffect will have redirected.
-  // If user is present, render the dashboard.
+  // If not loading and no user (should not happen with current MOCK setup after initial load),
+  // AuthContext would handle redirection.
   if (!user && !loading) {
-    // This case should ideally be handled by the redirect in useEffect,
-    // but as a fallback, prevent rendering dashboard content.
-    console.log("[DashboardPage] Rendering null because !user && !loading (should have been redirected).");
-    return null; 
+    console.log("[DashboardPage] No user and not loading (AuthContext should have redirected if this was real auth).");
+    // For mock setup, this state implies an issue with mock user initialization in AuthContext
+    return <LoadingSpinner message="Initializing user session..." />;
+  }
+  
+  // If user exists, but businessProfile is still null (meaning it's being fetched by AuthContext)
+  // It's better for AuthContext to show a global loader, or ensure profile is part of initial `loading` state resolution.
+  // However, since `BusinessProfileForm` receives `businessProfile`, it will just show empty fields.
+  // We can show a specific loader for the form if needed, or just let it initialize empty.
+  if (user && businessProfile === null && loading) { // Check if loading is true from AuthContext
+      return <LoadingSpinner message="Fetching your profile for the form..." />;
   }
 
-  console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}`);
+
+  console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}, Profile Loaded: ${!!businessProfile}`);
   return (
     <div className="space-y-8">
       <Card className="shadow-lg">
@@ -87,38 +90,38 @@ export default function DashboardPage() {
           <CardDescription>Keep your business information up-to-date for tailored AI suggestions.</CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Pass businessProfile directly. BusinessProfileForm handles defaultValues if it's null or incomplete */}
           <BusinessProfileForm initialProfile={businessProfile} />
         </CardContent>
       </Card>
 
-      {businessProfile?.niche && (
-        <Card className="shadow-lg">
-          <CardHeader>
-            <div className="flex items-center space-x-3">
-              <Compass className="w-7 h-7 text-accent" />
-              <CardTitle className="text-2xl font-bold text-primary font-dmSans">AI Niche Navigator</CardTitle>
+      {/* AI Niche Navigator Card */}
+      <Card className="shadow-lg">
+        <CardHeader>
+          <div className="flex items-center space-x-3">
+            <Compass className="w-7 h-7 text-accent" />
+            <CardTitle className="text-2xl font-bold text-primary font-dmSans">AI Niche Navigator</CardTitle>
+          </div>
+          <CardDescription>Quick insights from our AI on current trends or opportunities in your niche.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isInsightLoading && (
+            <div className="flex items-center space-x-2 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span>Generating insight for &quot;{businessProfile?.niche || 'your niche'}&quot;...</span>
             </div>
-            <CardDescription>Quick insights from our AI on current trends or opportunities in your niche.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isInsightLoading && (
-              <div className="flex items-center space-x-2 text-muted-foreground">
-                <Loader2 className="h-5 w-5 animate-spin" />
-                <span>Generating insight for &quot;{businessProfile.niche}&quot;...</span>
-              </div>
-            )}
-            {!isInsightLoading && nicheInsight?.insight && (
-              <p className="text-foreground">{nicheInsight.insight}</p>
-            )}
-            {!isInsightLoading && !nicheInsight?.insight && !businessProfile?.niche && ( // This case might be redundant if niche is required for card to show
-              <p className="text-muted-foreground">Please complete your business profile niche to see insights.</p>
-            )}
-             {!isInsightLoading && !nicheInsight?.insight && businessProfile?.niche && (
-              <p className="text-muted-foreground">Could not load insight at this time. Try again later.</p>
-            )}
-          </CardContent>
-        </Card>
-      )}
+          )}
+          {!isInsightLoading && nicheInsight?.insight && (
+            <p className="text-foreground">{nicheInsight.insight}</p>
+          )}
+          {!isInsightLoading && !nicheInsight?.insight && businessProfile?.niche && (
+            <p className="text-muted-foreground">Could not load insight at this time. Try again later or check your niche input.</p>
+          )}
+          {!isInsightLoading && !businessProfile?.niche && (
+             <p className="text-muted-foreground">Please complete your business profile niche above to see insights.</p>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="shadow-lg">
         <CardHeader>

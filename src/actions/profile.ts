@@ -5,23 +5,27 @@ import { auth, db } from '@/lib/firebase/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
 
-const MOCK_USER_ID_FOR_PROFILE_ACTIONS = "MOCK_USER_ID_FOR_APP_ACCESS"; // Must match AuthContext
+// This ID must exactly match the MOCK_USER_ID in AuthContext.tsx for the workaround
+const MOCK_USER_ID_FOR_PROFILE_ACTIONS = "MOCK_USER_ID_FOR_APP_ACCESS"; 
 
 export async function saveBusinessProfile(profileData: BusinessProfile): Promise<{ success: boolean; message?: string; data?: BusinessProfile }> {
-  let currentUserId = auth.currentUser?.uid;
+  let currentUserId = auth?.currentUser?.uid; // Use optional chaining for auth
   let isMockUser = false;
 
   if (!currentUserId) {
-    console.log('[saveBusinessProfile_WORKAROUND] auth.currentUser is null. Using MOCK_USER_ID for save.');
+    console.log('[saveBusinessProfile_WORKAROUND] auth.currentUser is null. Using MOCK_USER_ID_FOR_PROFILE_ACTIONS for save.');
     currentUserId = MOCK_USER_ID_FOR_PROFILE_ACTIONS;
     isMockUser = true;
   }
   
-  if (!currentUserId) { // Should not happen if mock ID is set
-    return { success: false, message: 'User not identified.' };
+  if (!currentUserId) { 
+    console.error(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Critical error: currentUserId is still undefined.`);
+    return { success: false, message: 'User not identified. Cannot save profile.' };
   }
 
   console.log(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Attempting to save profile for UID: ${currentUserId}`);
+  console.log(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Profile data being saved:`, JSON.stringify(profileData));
+
 
   if (!db) {
     console.error(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Firestore (db) is not initialized. Cannot save profile.`);
@@ -31,8 +35,10 @@ export async function saveBusinessProfile(profileData: BusinessProfile): Promise
   try {
     const profileRef = doc(db, 'businessProfiles', currentUserId);
     await setDoc(profileRef, profileData, { merge: true }); 
+    // It's good practice to fetch the document after saving to ensure it's what we expect,
+    // but for simplicity and to match previous behavior, we'll construct it.
     const savedData = { ...profileData, id: currentUserId };
-    console.log(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Profile saved successfully for UID: ${currentUserId}`);
+    console.log(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Profile saved successfully for UID: ${currentUserId}. Returned data:`, JSON.stringify(savedData));
     return { success: true, message: 'Business profile saved successfully!', data: savedData };
   } catch (error: any) {
     console.error(`[saveBusinessProfile${isMockUser ? '_WORKAROUND' : ''}] Error saving business profile for UID ${currentUserId}:`, error);
@@ -45,15 +51,15 @@ export async function getBusinessProfile(userId?: string): Promise<BusinessProfi
   let isMockUserQuery = false;
 
   if (!currentUserId) {
-    currentUserId = auth.currentUser?.uid;
+    currentUserId = auth?.currentUser?.uid; // Use optional chaining for auth
     if (!currentUserId) {
-      console.log('[[getBusinessProfile_WORKAROUND]] No userId passed and auth.currentUser is null. Using MOCK_USER_ID for fetch.');
+      console.log('[[getBusinessProfile_WORKAROUND]] No userId passed and auth.currentUser is null. Using MOCK_USER_ID_FOR_PROFILE_ACTIONS for fetch.');
       currentUserId = MOCK_USER_ID_FOR_PROFILE_ACTIONS;
       isMockUserQuery = true;
     }
   }
   
-  if (!currentUserId) { // Should not happen
+  if (!currentUserId) { 
      console.log('[[getBusinessProfile]] No user identifiable (passed, auth.currentUser, or mock), cannot fetch profile.');
      return null;
   }
@@ -70,12 +76,11 @@ export async function getBusinessProfile(userId?: string): Promise<BusinessProfi
     const docSnap = await getDoc(profileRef);
 
     if (docSnap.exists()) {
-      console.log(`[[getBusinessProfile${isMockUserQuery ? '_WORKAROUND' : ''}]] Profile found for UID: ${currentUserId}`);
-      return { id: docSnap.id, ...docSnap.data() } as BusinessProfile;
+      const fetchedData = { id: docSnap.id, ...docSnap.data() } as BusinessProfile;
+      console.log(`[[getBusinessProfile${isMockUserQuery ? '_WORKAROUND' : ''}]] Profile found for UID: ${currentUserId}. Data:`, JSON.stringify(fetchedData));
+      return fetchedData;
     } else {
       console.log(`[[getBusinessProfile${isMockUserQuery ? '_WORKAROUND' : ''}]] No such business profile document for user: ${currentUserId}`);
-      // For mock user, we might want to return an empty structure so the form isn't totally blank,
-      // or let the form handle default empty values. For now, returning null.
       return null; 
     }
   } catch (error: any) {
