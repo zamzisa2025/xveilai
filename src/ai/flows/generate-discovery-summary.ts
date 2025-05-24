@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const GenerateDiscoverySummaryInputSchema = z.object({
+const GenerateDiscoverySummaryInputSchema = z.object({
   brandStory: z.string().describe("The user's description of their brand's story and history."),
   marketPosition: z.string().describe("The user's description of their current market position and target audience."),
   competitors: z.string().describe("The user's description of their key competitors, including their perceived strengths and weaknesses."),
@@ -20,7 +20,7 @@ export const GenerateDiscoverySummaryInputSchema = z.object({
 });
 export type GenerateDiscoverySummaryInput = z.infer<typeof GenerateDiscoverySummaryInputSchema>;
 
-export const GenerateDiscoverySummaryOutputSchema = z.object({
+const GenerateDiscoverySummaryOutputSchema = z.object({
   overallSummary: z.string().describe("A brief (2-3 sentences) overall assessment of the business's current strategic standing based on the inputs."),
   strengths: z.string().describe("A list of 2-3 key strengths identified from the inputs. Each strength should be a short phrase or sentence."),
   weaknesses: z.string().describe("A list of 2-3 key weaknesses identified from the inputs. Each weakness should be a short phrase or sentence."),
@@ -81,3 +81,4 @@ const generateDiscoverySummaryFlow = ai.defineFlow(
     return output;
   }
 );
+
