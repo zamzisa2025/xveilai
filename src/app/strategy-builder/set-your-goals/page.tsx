@@ -13,7 +13,7 @@ import type { BusinessProfile } from '@/types';
 import { generateGoalSuggestions, type GenerateGoalSuggestionsInput, type GenerateGoalSuggestionsOutput } from '@/ai/flows/generate-goal-suggestions';
 
 export default function SetYourGoalsPage() {
-  const { user, loading: authLoading, businessProfile } = useAuth();
+  const { user, loading: authLoading, businessProfile } = useAuth(); // Using mock user from AuthContext
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -21,8 +21,8 @@ export default function SetYourGoalsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Using the mock user setup, authLoading might be false and user present quickly.
-    // If real auth was re-enabled, this would protect the route.
+    // If real auth were re-enabled, this would protect the route.
+    // With the mock user setup, this primarily handles the initial loading phase.
     if (!authLoading && !user) {
       router.push('/login');
     }
@@ -48,7 +48,7 @@ export default function SetYourGoalsPage() {
       brandVoice: businessProfile.brandVoice,
     };
 
-    // Check if essential fields are present
+    // Check if essential fields are present to provide meaningful suggestions
     if (!input.businessNiche && !input.businessProduct && !input.targetAudience) {
         toast({
             title: 'More Information Needed',
@@ -59,8 +59,8 @@ export default function SetYourGoalsPage() {
     }
 
 
-    setSuggestions(null);
-    setError(null);
+    setSuggestions(null); // Clear previous suggestions
+    setError(null); // Clear previous errors
     startTransition(async () => {
       try {
         const result = await generateGoalSuggestions(input);
@@ -82,8 +82,8 @@ export default function SetYourGoalsPage() {
     });
   };
 
-  // This check ensures component doesn't try to render until auth state is determined (especially relevant if real auth were active)
-  if (authLoading && !user && typeof window !== 'undefined') {
+  // This check ensures component doesn't try to render until auth state is determined
+  if (authLoading && !user && typeof window !== 'undefined') { // Check typeof window for SSR safety
     return <LoadingSpinner message="Loading Goal Setting..." />;
   }
 
@@ -106,7 +106,7 @@ export default function SetYourGoalsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <Button onClick={handleGenerateSuggestions} disabled={isPending} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button onClick={handleGenerateSuggestions} disabled={isPending || !businessProfile} className="bg-accent hover:bg-accent/90 text-accent-foreground">
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -119,6 +119,12 @@ export default function SetYourGoalsPage() {
               </>
             )}
           </Button>
+           {!businessProfile && (
+            <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded-md border border-amber-200">
+              <AlertTriangle className="inline w-4 h-4 mr-1.5" />
+              Please complete your Business Profile on the dashboard to enable AI Goal Suggestions.
+            </p>
+          )}
 
           {error && (
             <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-md text-destructive flex items-center">
@@ -156,17 +162,25 @@ export default function SetYourGoalsPage() {
             </div>
           )}
           
+          {/* "Next Steps" section */}
           <div className="p-6 bg-secondary/30 rounded-lg mt-8">
-            <p className="text-lg font-semibold text-primary mb-2">Next Steps (Coming Soon!)</p>
+            <div className="flex items-center mb-3">
+                <CheckCircle className="w-6 h-6 mr-3 text-primary" />
+                <p className="text-lg font-semibold text-primary">Next Steps (Coming Soon!)</p>
+            </div>
+            <p className="text-muted-foreground mb-2">
+              Once you have your initial goal ideas (either from AI or your own brainstorming):
+            </p>
             <ul className="list-disc list-inside text-muted-foreground space-y-1 text-sm">
-                <li>Select a suggested goal or define your own.</li>
-                <li>Refine it into a SMART objective (Specific, Measurable, Achievable, Relevant, Time-bound).</li>
-                <li>Identify key performance indicators (KPIs) to track progress.</li>
-                <li>Set 30, 60, and 90-day success metrics.</li>
-                <li>Prioritize your goals based on impact and feasibility.</li>
+                <li>Select a suggested goal or define your own primary objectives.</li>
+                <li>Refine each selected goal into a SMART objective (Specific, Measurable, Achievable, Relevant, Time-bound).</li>
+                <li>Identify Key Performance Indicators (KPIs) to track progress for each SMART goal.</li>
+                <li>Set ambitious yet realistic 30, 60, and 90-day success metrics or targets for your KPIs.</li>
+                <li>Prioritize your goals based on their potential impact and feasibility with your current resources.</li>
+                <li>Document these finalized goals, KPIs, and metrics – they will form the foundation of your Marketing Roadmap.</li>
             </ul>
-            <p className="text-muted-foreground mt-2 text-sm">
-              The outcome will be a clear set of objectives that will guide your marketing roadmap.
+            <p className="text-muted-foreground mt-3 text-sm">
+              The outcome of this goal-setting process will be a clear set of objectives that directly guide the strategies and tactics outlined in your Marketing Roadmap.
             </p>
           </div>
         </CardContent>
