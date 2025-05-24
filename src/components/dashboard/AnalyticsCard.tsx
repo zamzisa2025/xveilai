@@ -1,6 +1,7 @@
 
+import * as React from 'react'; // Added React import
 import type { ReactNode } from 'react';
-import { Card } from '@/components/ui/card'; // Removed CardHeader, CardContent, CardTitle as we'll do custom layout
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 interface AnalyticsCardProps {
