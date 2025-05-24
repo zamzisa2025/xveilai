@@ -50,7 +50,7 @@ export default function PromptResults({ results }: PromptResultsProps) {
             </h3>
             <div className="flex flex-wrap gap-2">
               {results.trendingHashtags.map((tag, index) => (
-                <Badge key={`trending-${index}`} variant="secondary" className="text-sm bg-accent/40 text-accent-foreground hover:bg-accent/50 py-1 px-3">
+                <Badge key={`trending-${index}`} variant="secondary" className="text-sm bg-accent text-accent-foreground hover:bg-accent/90 py-1 px-3">
                   #{tag.replace(/^#/, '')}
                 </Badge>
               ))}
