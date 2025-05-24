@@ -26,7 +26,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     console.error("[handleRegister] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
-  // Temporarily removed db check as we are not using it in this diagnostic version
+  // DIAGNOSTIC: Temporarily removed db check as we are not using it in this diagnostic version
   // if (!db) {
   //   console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
   //   return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
@@ -60,7 +60,8 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
 
     return { success: true, userId: user.uid };
   } catch (error: any) {
-    console.error(`[handleRegister] Full error object for email ${email}:`, error);
+    // DIAGNOSTIC: Temporarily comment out logging the full error object
+    // console.error(`[handleRegister] Full error object for email ${email}:`, error);
     console.error(`[handleRegister] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
 
     let errorMessage = 'Registration failed. Please try again.';
@@ -70,7 +71,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
                 errorMessage = 'This email address is already in use. Please try a different email or login.';
                 break;
             case 'auth/weak-password':
-                errorMessage = 'The password is too weak. Please use a stronger password.';
+                errorMessage = 'The password is too weak. Please use a stronger password (at least 6 characters).';
                 break;
             case 'auth/invalid-email':
                 errorMessage = 'The email address is not valid. Please check and try again.';
@@ -81,11 +82,10 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
             case 'auth/network-request-failed':
                 errorMessage = 'A network error occurred while trying to register. Please check your internet connection and try again.';
                 break;
-            default: // Includes other Firebase errors or unexpected errors
+            default: 
                 errorMessage = `An error occurred during registration. (Code: ${error.code || 'UNKNOWN'}) Please try again.`;
         }
     } else if (error.message && typeof error.message === 'string') {
-        // Catch-all for non-Firebase errors that might occur
         errorMessage = `Registration failed: ${error.message}`;
     }
     return { success: false, message: errorMessage };
@@ -113,7 +113,8 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     console.log(`[handleLogin] User signed in successfully. UID: ${userCredential.user.uid}`);
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
-    console.error(`[handleLogin] Full error object for email ${email}:`, error);
+    // DIAGNOSTIC: Temporarily comment out logging the full error object
+    // console.error(`[handleLogin] Full error object for email ${email}:`, error);
     console.error(`[handleLogin] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
@@ -156,7 +157,8 @@ export async function handleLogout(): Promise<AuthResult> {
     console.log('[handleLogout] User signed out successfully.');
     return { success: true };
   } catch (error: any) {
-    console.error(`[handleLogout] Full error object:`, error);
+    // DIAGNOSTIC: Temporarily comment out logging the full error object
+    // console.error(`[handleLogout] Full error object:`, error);
     console.error(`[handleLogout] Error during logout. Code: ${error.code}, Message: ${error.message}`);
     let errorMessage = 'Logout failed due to an unexpected error.';
     if (error.message && typeof error.message === 'string') {
@@ -167,5 +169,3 @@ export async function handleLogout(): Promise<AuthResult> {
     return { success: false, message: errorMessage };
   }
 }
-
-    
