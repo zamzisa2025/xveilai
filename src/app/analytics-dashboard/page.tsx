@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessageSquare, Ghost, Reddit, AtSign, Music, Pinterest } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessageSquare, Ghost, MessagesSquare, AtSign, Music, Pin } from 'lucide-react';
 
 // Demo data for Analytics Overview
 const socialMetrics = [
@@ -25,7 +25,9 @@ export default function AnalyticsDashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    // With mock user, user is always present if not loading
+    // If real auth restored, this check becomes important
+    if (!loading && !user && typeof window !== 'undefined') {
       router.push('/login');
     }
   }, [user, loading, router]);
@@ -69,13 +71,13 @@ export default function AnalyticsDashboardPage() {
               <Music className="w-6 h-6 mr-3" /> Connect TikTok
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-500/10 border-red-500 text-red-600">
-              <Pinterest className="w-6 h-6 mr-3" /> Connect Pinterest
+              <Pin className="w-6 h-6 mr-3" /> Connect Pinterest
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-yellow-400/10 border-yellow-400 text-yellow-500">
               <Ghost className="w-6 h-6 mr-3" /> Connect Snapchat
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-orange-500/10 border-orange-500 text-orange-600">
-              <Reddit className="w-6 h-6 mr-3" /> Connect Reddit
+              <MessagesSquare className="w-6 h-6 mr-3" /> Connect Reddit
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-neutral-800/10 border-neutral-800 text-neutral-900">
               <AtSign className="w-6 h-6 mr-3" /> Connect Threads
