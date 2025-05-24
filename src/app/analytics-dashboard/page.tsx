@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessageSquare, Ghost, MessagesSquare, AtSign, Music, Pin } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot } from 'lucide-react';
 
 // Demo data for Analytics Overview
 const socialMetrics = [
@@ -21,18 +21,18 @@ const socialMetrics = [
 ];
 
 export default function AnalyticsDashboardPage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuth(); // Using mock user from AuthContext workaround
   const router = useRouter();
 
   useEffect(() => {
     // With mock user, user is always present if not loading
     // If real auth restored, this check becomes important
-    if (!loading && !user && typeof window !== 'undefined') {
+    if (!loading && !user && typeof window !== 'undefined') { // Check window to ensure client-side execution for router
       router.push('/login');
     }
   }, [user, loading, router]);
 
-  if (loading || (!user && typeof window !== 'undefined')) {
+  if (loading || (!user && typeof window !== 'undefined')) { // Check window to ensure client-side execution for router
     return <LoadingSpinner message="Loading Analytics Dashboard..." />;
   }
 
@@ -81,6 +81,9 @@ export default function AnalyticsDashboardPage() {
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-neutral-800/10 border-neutral-800 text-neutral-900">
               <AtSign className="w-6 h-6 mr-3" /> Connect Threads
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-indigo-500/10 border-indigo-500 text-indigo-600">
+              <Bot className="w-6 h-6 mr-3" /> Connect Discord
             </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
