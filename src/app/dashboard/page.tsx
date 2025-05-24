@@ -33,13 +33,13 @@ export default function DashboardPage() {
   const [isAudienceInsightsLoading, setIsAudienceInsightsLoading] = useState(false);
 
   useEffect(() => {
-    const fetchNicheInsightForProfile = async (profile: BusinessProfile | null) => {
-      if (profile?.niche) {
+    const fetchNicheInsightForProfile = async (profileData: BusinessProfile | null) => {
+      if (profileData?.niche) {
         setIsInsightLoading(true);
         setNicheInsight(null); 
         try {
-          console.log(`[DashboardPage_NicheInsight] Fetching niche insight for: ${profile.niche}`);
-          const insightResult = await generateNicheInsight({ businessNiche: profile.niche });
+          console.log(`[DashboardPage_NicheInsight] Fetching niche insight for: ${profileData.niche}`);
+          const insightResult = await generateNicheInsight({ businessNiche: profileData.niche });
           setNicheInsight(insightResult);
           console.log(`[DashboardPage_NicheInsight] Niche insight received: ${insightResult?.insight}`);
         } catch (error) {
@@ -48,25 +48,25 @@ export default function DashboardPage() {
         } finally {
           setIsInsightLoading(false);
         }
-      } else if (profile && !profile.niche) {
+      } else if (profileData && !profileData.niche) {
         console.log(`[DashboardPage_NicheInsight] Niche is empty in profile. Not fetching insight.`);
         setNicheInsight(null);
         setIsInsightLoading(false);
       }
     };
 
-    const fetchAudienceInsightsForProfile = async (profile: BusinessProfile | null) => {
-      if (profile && (profile.niche || profile.product || profile.targetAudience)) {
+    const fetchAudienceInsightsForProfile = async (profileData: BusinessProfile | null) => {
+      if (profileData && (profileData.niche || profileData.product || profileData.targetAudience)) {
         setIsAudienceInsightsLoading(true);
         setAudienceInsights(null);
         try {
           const input: GenerateAudienceInsightsInput = {
-            businessNiche: profile.niche || '',
-            businessProduct: profile.product || '',
-            targetAudience: profile.targetAudience,
-            audiencePainPoints: profile.audiencePainPoints,
-            marketingGoals: profile.marketingGoals,
-            brandVoice: profile.brandVoice,
+            businessNiche: profileData.niche || '',
+            businessProduct: profileData.product || '',
+            targetAudience: profileData.targetAudience,
+            audiencePainPoints: profileData.audiencePainPoints,
+            marketingGoals: profileData.marketingGoals,
+            brandVoice: profileData.brandVoice,
           };
           console.log(`[DashboardPage_AudienceInsights] Fetching audience insights with input:`, input);
           const insightsResult = await generateAudienceInsights(input);
@@ -78,7 +78,7 @@ export default function DashboardPage() {
         } finally {
           setIsAudienceInsightsLoading(false);
         }
-      } else if (profile) {
+      } else if (profileData) {
         console.log(`[DashboardPage_AudienceInsights] Not enough info (niche, product, or target audience) in profile for audience insights.`);
         setAudienceInsights(null);
         setIsAudienceInsightsLoading(false);
@@ -103,11 +103,6 @@ export default function DashboardPage() {
     return <LoadingSpinner message="Initializing user session..." />;
   }
   
-  // Handled by the mock setup in AuthContext now
-  // if (user && businessProfile === undefined && loading) { 
-  //     return <LoadingSpinner message="Fetching your profile for the form..." />;
-  // }
-
   console.log(`[DashboardPage] Proceeding to render dashboard content. User: mockUser, Profile Loaded: ${!!businessProfile}`);
   return (
     <div className="space-y-8">
@@ -167,7 +162,7 @@ export default function DashboardPage() {
           {!isAudienceInsightsLoading && audienceInsights && (
             <AudienceInsightsDisplay insights={audienceInsights} />
           )}
-          {!isAudienceInsightsLoading && !audienceInsights && businessProfile && (profile?.niche || profile?.product || profile?.targetAudience) && (
+          {!isAudienceInsightsLoading && !audienceInsights && businessProfile && (businessProfile?.niche || businessProfile?.product || businessProfile?.targetAudience) && (
             <p className="text-muted-foreground">Could not load audience insights at this time. Please try saving your profile again.</p>
           )}
           {!isAudienceInsightsLoading && (!businessProfile || (!businessProfile.niche && !businessProfile.product && !businessProfile.targetAudience)) &&(
