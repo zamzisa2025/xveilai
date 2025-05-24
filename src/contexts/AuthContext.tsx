@@ -2,11 +2,11 @@
 "use client";
 
 import type { User as FirebaseUser } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
+// import { onAuthStateChanged } from 'firebase/auth'; // Real auth disabled for now
 import type { ReactNode} from 'react';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { auth, db } from '@/lib/firebase/firebase';
+// import { auth, db } from '@/lib/firebase/firebase'; // Real auth disabled
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile } from '@/actions/profile';
 
@@ -15,95 +15,101 @@ interface AuthContextType {
   loading: boolean;
   businessProfile: BusinessProfile | null;
   fetchBusinessProfile: (userId?: string) => Promise<void>;
-  setBusinessProfileState: (profile: BusinessProfile | null) => void;
+  setBusinessProfileState: (profile: BusinessProfile | null) => void; // Keep this for form updates
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const MOCK_USER_ID = "MOCK_USER_ID_FOR_APP_ACCESS";
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  console.log('[[AuthContext_Restored]] AuthProvider component rendering...');
-  const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  console.log('[[AuthContext_WORKAROUND]] AuthProvider component rendering with MOCK USER.');
+
+  // Simulate a logged-in user
+  const mockUser: FirebaseUser = {
+    uid: MOCK_USER_ID,
+    email: "mock.user@example.com",
+    displayName: "Mock User",
+    photoURL: null,
+    emailVerified: true,
+    isAnonymous: false,
+    metadata: {},
+    providerData: [],
+    // Add any other required FirebaseUser properties with mock values
+    getIdToken: async () => "mock-token",
+    getIdTokenResult: async () => ({ token: "mock-token", claims: {}, authTime: "", issuedAtTime: "", signInProvider: null, signInSecondFactor: null, expirationTime: "" }),
+    reload: async () => {},
+    delete: async () => {},
+    toJSON: () => ({ uid: MOCK_USER_ID, email: "mock.user@example.com" }), // Ensure toJSON is present
+    providerId: "firebase", // Add providerId
+  } as FirebaseUser;
+
+
+  const [user, setUser] = useState<FirebaseUser | null>(mockUser);
+  const [loading, setLoading] = useState(false); // Start as not loading
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
-    if (!userIdToFetch) {
-      console.log('[[AuthContext_Restored_fetchProfile]] No userId, cannot fetch profile.');
+    const effectiveUserId = userIdToFetch || (user?.uid); // Use current mock user's ID if none provided
+    if (!effectiveUserId) {
+      console.log('[[AuthContext_WORKAROUND_fetchProfile]] No userId (should use mock), cannot fetch profile.');
       setBusinessProfile(null);
       return;
     }
-    console.log(`[[AuthContext_Restored_fetchProfile]] Attempting for UID: ${userIdToFetch}`);
+    console.log(`[[AuthContext_WORKAROUND_fetchProfile]] Attempting for UID: ${effectiveUserId}`);
     try {
-      const profile = await getBusinessProfile(userIdToFetch);
+      const profile = await getBusinessProfile(effectiveUserId);
       if (profile) {
-        console.log(`[[AuthContext_Restored_fetchProfile]] Profile found for ${userIdToFetch}:`, profile.name);
+        console.log(`[[AuthContext_WORKAROUND_fetchProfile]] Profile found for ${effectiveUserId}:`, profile.name);
         setBusinessProfile(profile);
       } else {
-        console.log(`[[AuthContext_Restored_fetchProfile]] No profile for ${userIdToFetch}.`);
+        console.log(`[[AuthContext_WORKAROUND_fetchProfile]] No profile for ${effectiveUserId}.`);
         setBusinessProfile(null);
       }
     } catch (error) {
-      console.error(`[[AuthContext_Restored_fetchProfile]] Error for ${userIdToFetch}:`, error);
+      console.error(`[[AuthContext_WORKAROUND_fetchProfile]] Error for ${effectiveUserId}:`, error);
       setBusinessProfile(null);
     }
-  }, []);
+  }, [user?.uid]); // Depend on user.uid so it refetches if mock user changes (though it won't here)
 
+  // Effect to fetch profile when mock user is set (on initial load)
   useEffect(() => {
-    console.log('[[AuthContext_Restored_Effect1_AuthState]] Subscribing to onAuthStateChanged.');
-    if (!auth) {
-      console.error('[[AuthContext_Restored_Effect1_AuthState]] Firebase auth object NOT available. Auth will fail.');
-      setLoading(false);
-      return;
+    if (user?.uid === MOCK_USER_ID) {
+      console.log('[[AuthContext_WORKAROUND_Effect1_ProfileFetch]] Mock user is set, fetching profile.');
+      fetchBusinessProfileCallback(MOCK_USER_ID);
     }
+  }, [user?.uid, fetchBusinessProfileCallback]); // Run when user.uid changes (i.e., on mount with mockUser)
 
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log(`[[AuthContext_Restored_Effect1_AuthState]] onAuthStateChanged TRIGGERED. User from event: ${firebaseUser?.uid || 'null'}`);
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        await fetchBusinessProfileCallback(firebaseUser.uid);
-      } else {
-        setBusinessProfile(null);
-      }
-      setLoading(false);
-      console.log(`[[AuthContext_Restored_Effect1_AuthState]] State updated: user=${firebaseUser?.uid || 'null'}, loading=false.`);
-    });
-
-    return () => {
-      console.log('[[AuthContext_Restored_Effect1_AuthState]] Unsubscribing from onAuthStateChanged.');
-      unsubscribe();
-    };
-  }, [fetchBusinessProfileCallback]);
-
+  // Effect for redirection
   useEffect(() => {
-    console.log(`[[AuthContext_Restored_Effect2_Redirect]] Path: ${pathname}, User: ${user?.uid || 'null'}, Loading: ${loading}`);
+    console.log(`[[AuthContext_WORKAROUND_Effect2_Redirect]] Path: ${pathname}, User: ${user?.uid || 'null'}, Loading: ${loading}`);
 
     if (loading) {
-      console.log('[[AuthContext_Restored_Effect2_Redirect]] Still loading auth state, no redirection.');
+      console.log('[[AuthContext_WORKAROUND_Effect2_Redirect]] Still loading, no redirection. (Should not happen with mock setup)');
       return;
     }
 
-    const unprotectedRoutes = ['/', '/login', '/register'];
+    const unprotectedRoutes = ['/', '/login', '/register']; // Adjust as needed
 
-    if (user) {
-      console.log(`[[AuthContext_Restored_Effect2_Redirect]] User IS AUTHENTICATED (UID: ${user.uid}).`);
+    if (user && user.uid === MOCK_USER_ID) { // Check for our specific mock user
+      console.log(`[[AuthContext_WORKAROUND_Effect2_Redirect]] MOCK USER IS ACTIVE (UID: ${user.uid}).`);
       if (pathname === '/login' || pathname === '/register') {
-        console.log(`[[AuthContext_Restored_Effect2_Redirect]] User on ${pathname}. REDIRECTING to /dashboard.`);
+        console.log(`[[AuthContext_WORKAROUND_Effect2_Redirect]] Mock user on ${pathname}. REDIRECTING to /dashboard.`);
         router.push('/dashboard');
-        console.log(`[[AuthContext_Restored_Effect2_Redirect]] router.push('/dashboard') CALLED.`);
       }
     } else {
-      console.log('[[AuthContext_Restored_Effect2_Redirect]] User IS NOT AUTHENTICATED.');
+      // This block should ideally not be hit if mockUser is always set
+      console.log('[[AuthContext_WORKAROUND_Effect2_Redirect]] No user (or not mock user). Protecting routes.');
       if (!unprotectedRoutes.includes(pathname) && !pathname.startsWith('/_next/')) {
-        console.log(`[[AuthContext_Restored_Effect2_Redirect]] User on protected page ${pathname}. REDIRECTING to /login.`);
+        console.log(`[[AuthContext_WORKAROUND_Effect2_Redirect]] On protected page ${pathname} without mock user. REDIRECTING to /login.`);
         router.push('/login');
-        console.log(`[[AuthContext_Restored_Effect2_Redirect]] router.push('/login') CALLED.`);
       }
     }
   }, [user, loading, pathname, router]);
 
-  console.log(`[[AuthContext_Restored]] AuthProvider returning. State: loading=${loading}, user=${user?.uid || 'null'}`);
+  console.log(`[[AuthContext_WORKAROUND]] AuthProvider returning Provider. State: loading=${loading}, user=${user?.uid || 'null'}`);
   return (
     <AuthContext.Provider value={{ user, loading, businessProfile, fetchBusinessProfile: fetchBusinessProfileCallback, setBusinessProfileState: setBusinessProfile }}>
       {children}
@@ -114,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    console.error('[[AuthContext_Restored]] useAuth must be used within an AuthProvider');
+    console.error('[[AuthContext_WORKAROUND]] useAuth must be used within an AuthProvider');
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
