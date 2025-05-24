@@ -13,7 +13,7 @@ import type { BusinessProfile } from '@/types';
 import { generateGoalSuggestions, type GenerateGoalSuggestionsInput, type GenerateGoalSuggestionsOutput } from '@/ai/flows/generate-goal-suggestions';
 
 export default function SetYourGoalsPage() {
-  const { user, loading: authLoading, businessProfile } = useAuth(); // Using mock user from AuthContext
+  const { user, loading: authLoading, businessProfile } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -21,9 +21,7 @@ export default function SetYourGoalsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // If real auth were re-enabled, this would protect the route.
-    // With the mock user setup, this primarily handles the initial loading phase.
-    if (!authLoading && !user) {
+    if (!authLoading && !user && typeof window !== 'undefined') { // Added window check for SSR safety
       router.push('/login');
     }
   }, [user, authLoading, router]);
@@ -48,7 +46,6 @@ export default function SetYourGoalsPage() {
       brandVoice: businessProfile.brandVoice,
     };
 
-    // Check if essential fields are present to provide meaningful suggestions
     if (!input.businessNiche && !input.businessProduct && !input.targetAudience) {
         toast({
             title: 'More Information Needed',
@@ -58,9 +55,8 @@ export default function SetYourGoalsPage() {
         return;
     }
 
-
-    setSuggestions(null); // Clear previous suggestions
-    setError(null); // Clear previous errors
+    setSuggestions(null);
+    setError(null);
     startTransition(async () => {
       try {
         const result = await generateGoalSuggestions(input);
@@ -82,11 +78,9 @@ export default function SetYourGoalsPage() {
     });
   };
 
-  // This check ensures component doesn't try to render until auth state is determined
-  if (authLoading && !user && typeof window !== 'undefined') { // Check typeof window for SSR safety
+  if (authLoading || (!user && typeof window !== 'undefined')) { // Added window check
     return <LoadingSpinner message="Loading Goal Setting..." />;
   }
-
 
   return (
     <div className="container mx-auto py-8 px-4 space-y-8">
@@ -155,21 +149,18 @@ export default function SetYourGoalsPage() {
                       </ul>
                     </div>
                   )}
-                  {/* Placeholder for future "Refine to SMART Goal" button */}
-                  {/* <Button variant="outline" size="sm" className="mt-3">Refine to SMART Goal</Button> */}
                 </Card>
               ))}
             </div>
           )}
           
-          {/* "Next Steps" section */}
           <div className="p-6 bg-secondary/30 rounded-lg mt-8">
             <div className="flex items-center mb-3">
                 <CheckCircle className="w-6 h-6 mr-3 text-primary" />
-                <p className="text-lg font-semibold text-primary">Next Steps (Coming Soon!)</p>
+                <p className="text-lg font-semibold text-primary">Guiding Your Goal Setting Process</p>
             </div>
             <p className="text-muted-foreground mb-2">
-              Once you have your initial goal ideas (either from AI or your own brainstorming):
+              With your initial goal ideas (from AI or your own brainstorming), consider the following process to refine them:
             </p>
             <ul className="list-disc list-inside text-muted-foreground space-y-1 text-sm">
                 <li>Select a suggested goal or define your own primary objectives.</li>
@@ -188,5 +179,3 @@ export default function SetYourGoalsPage() {
     </div>
   );
 }
-
-    
