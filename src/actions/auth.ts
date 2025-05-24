@@ -56,8 +56,6 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     
     return { success: true, userId: user.uid };
   } catch (error: any) {
-    // DIAGNOSTIC: Temporarily comment out logging the full error object
-    // console.error(`[handleRegister] Full error object for email ${email}:`, error);
     console.error(`[handleRegister] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
 
     let errorMessage = 'Registration failed. Please try again.';
@@ -109,8 +107,6 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     console.log(`[handleLogin] User signed in successfully. UID: ${userCredential.user.uid}`);
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
-    // DIAGNOSTIC: Temporarily comment out logging the full error object
-    // console.error(`[handleLogin] Full error object for email ${email}:`, error);
     console.error(`[handleLogin] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
@@ -118,8 +114,6 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
             case 'auth/invalid-credential': 
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
-            // auth/user-not-found and auth/wrong-password have been deprecated and replaced by auth/invalid-credential
-            // but keeping them in case older SDK versions might still throw them or for clarity.
             case 'auth/user-not-found': 
             case 'auth/wrong-password': 
                 errorMessage = 'Invalid email or password. Please try again.';
@@ -155,8 +149,6 @@ export async function handleLogout(): Promise<AuthResult> {
     console.log('[handleLogout] User signed out successfully.');
     return { success: true };
   } catch (error: any) {
-    // DIAGNOSTIC: Temporarily comment out logging the full error object
-    // console.error(`[handleLogout] Full error object:`, error);
     console.error(`[handleLogout] Error during logout. Code: ${error.code}, Message: ${error.message}`);
     let errorMessage = 'Logout failed due to an unexpected error.';
     if (error.message && typeof error.message === 'string') {
