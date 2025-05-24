@@ -13,50 +13,55 @@ export interface AuthResult {
 }
 
 export async function handleRegister(formData: FormData): Promise<AuthResult> {
-  console.log('[handleRegister] Action started.');
+  console.log('[handleRegister_V2] Action started.');
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
 
   if (!email || !password) {
-    console.log('[handleRegister] Email or password missing.');
+    console.log('[handleRegister_V2] Email or password missing.');
     return { success: false, message: 'Email and password are required.' };
   }
 
   if (!auth) {
-    console.error("[handleRegister] Firebase auth service is not initialized. This is a critical server-side issue.");
+    console.error("[handleRegister_V2] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
   if (!db) {
-    console.error("[handleRegister] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
+    console.error("[handleRegister_V2] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
   }
 
   try {
-    console.log(`[handleRegister] Attempting to create user with email: ${email}`);
+    console.log(`[handleRegister_V2] Attempting to create user with email: ${email}`);
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    console.log(`[handleRegister] User created successfully. UID: ${user.uid}`);
+    console.log(`[handleRegister_V2] User created successfully. UID: ${user.uid}`);
 
-    // Restore Firestore profile creation
     const initialProfile: BusinessProfile = {
       name: '',
       niche: '',
       product: '',
       tone: '',
       targetAudience: '',
+      audiencePainPoints: '', // New
       marketingGoals: '',
       competitors: '',
       uniqueSellingProposition: '',
+      brandVoice: '', // New
+      brandPillars: '', // New
+      visualIdentityNotes: '', // New
     };
 
-    console.log(`[handleRegister] Attempting to set initial profile for UID: ${user.uid}`);
+    console.log(`[handleRegister_V2] Attempting to set initial profile for UID: ${user.uid}`);
     const profileRef = doc(db, 'businessProfiles', user.uid);
     await setDoc(profileRef, initialProfile);
-    console.log(`[handleRegister] Initial profile set successfully for UID: ${user.uid}`);
+    console.log(`[handleRegister_V2] Initial profile set successfully for UID: ${user.uid}`);
     
     return { success: true, userId: user.uid };
   } catch (error: any) {
-    console.error(`[handleRegister] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
+    console.error(`[handleRegister_V2] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
+    console.error(`[handleRegister_V2] Full error object:`, error);
+
 
     let errorMessage = 'Registration failed. Please try again.';
     if (error.code) {
@@ -87,33 +92,32 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
 }
 
 export async function handleLogin(formData: FormData): Promise<AuthResult> {
-  console.log('[handleLogin] Action started.');
+  console.log('[handleLogin_V2] Action started.');
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
 
   if (!email || !password) {
-    console.log('[handleLogin] Email or password missing.');
+    console.log('[handleLogin_V2] Email or password missing.');
     return { success: false, message: 'Email and password are required.' };
   }
 
   if (!auth) {
-    console.error("[handleLogin] Firebase auth service is not initialized. This is a critical server-side issue.");
+    console.error("[handleLogin_V2] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
 
   try {
-    console.log(`[handleLogin] Attempting to sign in with email: ${email}`);
+    console.log(`[handleLogin_V2] Attempting to sign in with email: ${email}`);
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    console.log(`[handleLogin] User signed in successfully. UID: ${userCredential.user.uid}`);
+    console.log(`[handleLogin_V2] User signed in successfully. UID: ${userCredential.user.uid}`);
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
-    console.error(`[handleLogin] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
+    console.error(`[handleLogin_V2] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
+    console.error(`[handleLogin_V2] Full error object:`, error);
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
             case 'auth/invalid-credential': 
-                errorMessage = 'Invalid email or password. Please try again.';
-                break;
             case 'auth/user-not-found': 
             case 'auth/wrong-password': 
                 errorMessage = 'Invalid email or password. Please try again.';
@@ -138,18 +142,20 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
 }
 
 export async function handleLogout(): Promise<AuthResult> {
-  console.log('[handleLogout] Action started.');
+  console.log('[handleLogout_V2] Action started.');
   if (!auth) {
-    console.error("[handleLogout] Firebase auth service is not initialized. This is a critical server-side issue.");
+    console.error("[handleLogout_V2] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable.' };
   }
   try {
-    console.log('[handleLogout] Attempting to sign out.');
+    console.log('[handleLogout_V2] Attempting to sign out.');
     await firebaseSignOut(auth);
-    console.log('[handleLogout] User signed out successfully.');
+    console.log('[handleLogout_V2] User signed out successfully.');
     return { success: true };
-  } catch (error: any) {
-    console.error(`[handleLogout] Error during logout. Code: ${error.code}, Message: ${error.message}`);
+  } catch (error: any)
+{
+    console.error(`[handleLogout_V2] Error during logout. Code: ${error.code}, Message: ${error.message}`);
+    console.error(`[handleLogout_V2] Full error object:`, error);
     let errorMessage = 'Logout failed due to an unexpected error.';
     if (error.message && typeof error.message === 'string') {
       errorMessage = `Logout failed: ${error.message}`;

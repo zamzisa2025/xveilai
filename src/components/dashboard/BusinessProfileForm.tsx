@@ -22,10 +22,14 @@ const profileSchema = z.object({
   niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }).max(150, { message: 'Niche must be 150 characters or less.' }),
   product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }).max(200, { message: 'Product/Service must be 200 characters or less.' }),
   tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }).max(100, { message: 'Brand tone must be 100 characters or less.' }),
-  targetAudience: z.string().max(500, { message: 'Target audience must be 500 characters or less.' }).optional().or(z.literal('')),
+  targetAudience: z.string().max(1000, { message: 'Target audience description must be 1000 characters or less.' }).optional().or(z.literal('')),
+  audiencePainPoints: z.string().max(1000, { message: 'Audience pain points must be 1000 characters or less.' }).optional().or(z.literal('')),
   marketingGoals: z.string().max(500, { message: 'Marketing goals must be 500 characters or less.' }).optional().or(z.literal('')),
   competitors: z.string().max(500, { message: 'Competitors description must be 500 characters or less.' }).optional().or(z.literal('')),
-  uniqueSellingProposition: z.string().max(500, { message: 'USP must be 500 characters or less.' }).optional().or(z.literal('')),
+  uniqueSellingProposition: z.string().max(1000, { message: 'USP must be 1000 characters or less.' }).optional().or(z.literal('')),
+  brandVoice: z.string().max(500, { message: 'Brand voice must be 500 characters or less.' }).optional().or(z.literal('')),
+  brandPillars: z.string().max(1000, { message: 'Brand pillars/strategy must be 1000 characters or less.' }).optional().or(z.literal('')),
+  visualIdentityNotes: z.string().max(1000, { message: 'Visual identity notes must be 1000 characters or less.' }).optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -37,49 +41,52 @@ interface BusinessProfileFormProps {
 export default function BusinessProfileForm({ initialProfile }: BusinessProfileFormProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
-  const { setBusinessProfileState, user } = useAuth(); // Get user to ensure actions are tied to the right (mock) ID
+  const { setBusinessProfileState, user } = useAuth(); // Get user to ensure actions are tied to the right ID
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
-    // Set default values based on initialProfile or empty strings
-    // This ensures the form is controlled even if initialProfile is null
     defaultValues: {
       name: initialProfile?.name || '',
       niche: initialProfile?.niche || '',
       product: initialProfile?.product || '',
       tone: initialProfile?.tone || '',
       targetAudience: initialProfile?.targetAudience || '',
+      audiencePainPoints: initialProfile?.audiencePainPoints || '',
       marketingGoals: initialProfile?.marketingGoals || '',
       competitors: initialProfile?.competitors || '',
       uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
+      brandVoice: initialProfile?.brandVoice || '',
+      brandPillars: initialProfile?.brandPillars || '',
+      visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
     },
   });
 
-  // Effect to reset form when initialProfile changes (e.g., after fetching or saving)
   useEffect(() => {
-    console.log("[BusinessProfileForm_useEffect] initialProfile changed:", initialProfile);
-    // Reset form with new initialProfile data or empty strings if initialProfile is null
+    console.log("[BusinessProfileForm_useEffect_Expanded] initialProfile changed:", initialProfile);
     form.reset({
       name: initialProfile?.name || '',
       niche: initialProfile?.niche || '',
       product: initialProfile?.product || '',
       tone: initialProfile?.tone || '',
       targetAudience: initialProfile?.targetAudience || '',
+      audiencePainPoints: initialProfile?.audiencePainPoints || '',
       marketingGoals: initialProfile?.marketingGoals || '',
       competitors: initialProfile?.competitors || '',
       uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
+      brandVoice: initialProfile?.brandVoice || '',
+      brandPillars: initialProfile?.brandPillars || '',
+      visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
     });
-  }, [initialProfile, form]); // form.reset is stable, dependency is on initialProfile
+  }, [initialProfile, form]);
 
   const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
-    console.log("[BusinessProfileForm_onSubmit] Form submitted with data:", data);
+    console.log("[BusinessProfileForm_onSubmit_Expanded] Form submitted with data:", data);
     if (!user?.uid) {
         toast({ title: 'Error', description: 'User not identified. Cannot save profile.', variant: 'destructive'});
         return;
     }
 
     startTransition(async () => {
-      // Ensure the profile data includes the user's ID for saving, though saveBusinessProfile uses MOCK_ID internally for now
       const profileToSave: BusinessProfile = { ...data, id: user.uid }; 
       
       const result = await saveBusinessProfile(profileToSave);
@@ -88,17 +95,15 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
           title: 'Profile Saved!',
           description: 'Your business information has been updated.',
         });
-        // Update the AuthContext with the newly saved profile data
-        // This will cause initialProfile prop to change, triggering the useEffect to reset form fields
         setBusinessProfileState(result.data); 
-        console.log("[BusinessProfileForm_onSubmit] Profile saved successfully. Context updated.");
+        console.log("[BusinessProfileForm_onSubmit_Expanded] Profile saved successfully. Context updated.");
       } else {
         toast({
           title: 'Save Failed',
-          description: result.message || 'Could not save your profile. Check server logs for details.',
+          description: result.message || 'Could not save your profile.',
           variant: 'destructive',
         });
-        console.error("[BusinessProfileForm_onSubmit] Save failed. Result:", result);
+        console.error("[BusinessProfileForm_onSubmit_Expanded] Save failed. Result:", result);
       }
     });
   };
@@ -150,9 +155,22 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
           name="tone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Brand Tone</FormLabel>
+              <FormLabel>Desired Marketing Tone</FormLabel>
               <FormControl>
-                <Textarea rows={2} placeholder="e.g., Friendly, professional, witty" {...field} disabled={isPending} />
+                <Textarea rows={2} placeholder="e.g., Friendly, professional, witty, inspiring, informative" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="brandVoice"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Brand Voice</FormLabel>
+              <FormControl>
+                <Textarea rows={3} placeholder="Describe the personality and voice of your brand. How does it speak to customers? (e.g., Authoritative & expert, caring & empathetic, humorous & quirky)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -163,9 +181,22 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
           name="targetAudience"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Target Audience</FormLabel>
+              <FormLabel>Target Audience Demographics & Psychographics</FormLabel>
               <FormControl>
-                <Textarea rows={3} placeholder="Describe your ideal customers (e.g., demographics, interests, pain points)" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="Describe your ideal customers (e.g., age, gender, location, occupation, interests, values, lifestyle)" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="audiencePainPoints"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Audience Pain Points & Needs</FormLabel>
+              <FormControl>
+                <Textarea rows={3} placeholder="What problems, challenges, or unmet needs does your target audience have that your product/service addresses?" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -178,7 +209,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
             <FormItem>
               <FormLabel>Marketing Goals</FormLabel>
               <FormControl>
-                <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness, generate leads, drive sales)" {...field} disabled={isPending} />
+                <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness by X%, generate Y leads per month, drive Z sales)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -186,12 +217,12 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
         />
         <FormField
           control={form.control}
-          name="competitors"
+          name="brandPillars"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Key Competitors</FormLabel>
+              <FormLabel>Brand Pillars / Core Strategy</FormLabel>
               <FormControl>
-                <Textarea rows={3} placeholder="List or describe your main competitors and their strengths/weaknesses" {...field} disabled={isPending} />
+                <Textarea rows={4} placeholder="What are the 3-5 core values, principles, or key messages that define your brand strategy? (e.g., Sustainability, Innovation, Customer Delight, Community Focus)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -202,9 +233,35 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
           name="uniqueSellingProposition"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Unique Selling Proposition (USP)</FormLabel>
+              <FormLabel>Unique Selling Proposition (USP) / Why Choose You?</FormLabel>
               <FormControl>
-                <Textarea rows={3} placeholder="What makes your business/product unique and stand out from competitors?" {...field} disabled={isPending} />
+                <Textarea rows={4} placeholder="What makes your business/product unique and stand out from competitors? Why should customers choose you over others? (e.g., Patented technology, exceptional customer service, unique ingredient, ethical sourcing)" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="competitors"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Key Competitors & Your Differentiation</FormLabel>
+              <FormControl>
+                <Textarea rows={3} placeholder="List your main competitors. What are their strengths/weaknesses? How do you differentiate from them?" {...field} disabled={isPending} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="visualIdentityNotes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Visual Identity Notes</FormLabel>
+              <FormControl>
+                <Textarea rows={4} placeholder="Describe your brand's visual elements. (e.g., Logo description, primary/secondary colors, font styles, imagery style - modern, vintage, minimalist)" {...field} disabled={isPending} />
               </FormControl>
               <FormMessage />
             </FormItem>
