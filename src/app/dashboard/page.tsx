@@ -5,24 +5,16 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
-import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
+// AnalyticsCard is no longer used here
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Compass, Loader2, Brain } from 'lucide-react';
+import { Compass, Loader2, Brain } from 'lucide-react'; // Removed unused analytics icons
 import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 import { generateAudienceInsights, type GenerateAudienceInsightsOutput, type GenerateAudienceInsightsInput } from '@/ai/flows/generate-audience-insights';
 import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisplay';
 import type { BusinessProfile } from '@/types';
 
-
-const socialMetrics = [
-  { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6 text-primary" /> },
-  { label: 'Engagement Rate', value: '4.2%', icon: <Users className="w-6 h-6 text-primary" /> },
-  { label: 'Top Hashtag', value: '#MarketMaestro', icon: <Search className="w-6 h-6 text-primary" /> },
-  { label: 'Sentiment Score', value: 'Positive', icon: <Smile className="w-6 h-6 text-primary" /> },
-  { label: 'Competitor Rank', value: '2nd', icon: <Trophy className="w-6 h-6 text-primary" /> },
-  { label: 'Trending Topic', value: 'AI Marketing', icon: <BarChart3 className="w-6 h-6 text-primary" /> },
-];
+// socialMetrics array is removed from here
 
 export default function DashboardPage() {
   const { user, loading, businessProfile, fetchBusinessProfile } = useAuth(); // Using mock user from AuthContext workaround
@@ -98,8 +90,11 @@ export default function DashboardPage() {
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   
-  if (!user && !loading) {
-    console.log("[DashboardPage] No user and not loading (AuthContext should have redirected).");
+  // With the workaround, user should always be defined if loading is false.
+  // This check can be simplified or removed if the workaround is stable.
+  if (!user && !loading && typeof window !== 'undefined') {
+    console.log("[DashboardPage] No user and not loading (AuthContext should have redirected). This indicates an issue with the auth workaround or state.");
+    // Potentially redirect or show an error, but for workaround, this state should ideally not be reached.
     return <LoadingSpinner message="Initializing user session..." />;
   }
   
@@ -171,20 +166,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary font-dmSans">Analytics Overview</CardTitle>
-          <CardDescription>A quick look at your key social media metrics. (Demo data)</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {socialMetrics.map((metric, i) => (
-              <AnalyticsCard key={i} title={metric.label} value={metric.value} icon={metric.icon} />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      {/* Analytics Overview Card has been moved to /analytics-dashboard */}
     </div>
   );
 }
