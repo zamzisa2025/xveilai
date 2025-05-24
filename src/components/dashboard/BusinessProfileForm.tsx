@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+// Label is not directly used here, FormLabel from '@/components/ui/form' handles it.
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
@@ -113,177 +113,203 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Business Name</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Sparkle Clean Co." {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="niche"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Business Niche</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Eco-friendly home cleaning services" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="product"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Main Product/Service</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g., Deep cleaning subscription" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="tone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Desired Marketing Tone</FormLabel>
-              <FormControl>
-                <Textarea rows={2} placeholder="e.g., Friendly, professional, witty, inspiring, informative" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-         <FormField
-          control={form.control}
-          name="brandVoice"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Brand Voice</FormLabel>
-              <FormControl>
-                <Textarea rows={3} placeholder="Describe the personality and voice of your brand. How does it speak to customers? (e.g., Authoritative & expert, caring & empathetic, humorous & quirky)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="targetAudience"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Target Audience Demographics & Psychographics</FormLabel>
-              <FormControl>
-                <Textarea rows={3} placeholder="Describe your ideal customers (e.g., age, gender, location, occupation, interests, values, lifestyle)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="audiencePainPoints"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Audience Pain Points & Needs</FormLabel>
-              <FormControl>
-                <Textarea rows={3} placeholder="What problems, challenges, or unmet needs does your target audience have that your product/service addresses?" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="marketingGoals"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Marketing Goals</FormLabel>
-              <FormControl>
-                <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness by X%, generate Y leads per month, drive Z sales)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="brandPillars"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Brand Pillars / Core Strategy</FormLabel>
-              <FormControl>
-                <Textarea rows={4} placeholder="What are the 3-5 core values, principles, or key messages that define your brand strategy? (e.g., Sustainability, Innovation, Customer Delight, Community Focus)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="uniqueSellingProposition"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Unique Selling Proposition (USP) / Why Choose You?</FormLabel>
-              <FormControl>
-                <Textarea rows={4} placeholder="What makes your business/product unique and stand out from competitors? Why should customers choose you over others? (e.g., Patented technology, exceptional customer service, unique ingredient, ethical sourcing)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="competitors"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Key Competitors & Your Differentiation</FormLabel>
-              <FormControl>
-                <Textarea rows={3} placeholder="List your main competitors. What are their strengths/weaknesses? How do you differentiate from them?" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="visualIdentityNotes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Visual Identity Notes</FormLabel>
-              <FormControl>
-                <Textarea rows={4} placeholder="Describe your brand's visual elements. (e.g., Logo description, primary/secondary colors, font styles, imagery style - modern, vintage, minimalist)" {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="customPromptsOrNotes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>My Custom Prompts / Notes</FormLabel>
-              <FormControl>
-                <Textarea rows={5} placeholder="Jot down your favorite AI prompts, marketing ideas, or any notes you want to quickly access and copy." {...field} disabled={isPending} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" className="w-full sm:w-auto" disabled={isPending || !user}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> {/* Reduced overall space-y for tighter group boxes */}
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Business Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Sparkle Clean Co." {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="niche"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Business Niche</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Eco-friendly home cleaning services" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="product"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Main Product/Service</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g., Deep cleaning subscription" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="tone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Desired Marketing Tone</FormLabel>
+                <FormControl>
+                  <Textarea rows={2} placeholder="e.g., Friendly, professional, witty, inspiring, informative" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="brandVoice"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Brand Voice</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="Describe the personality and voice of your brand. How does it speak to customers? (e.g., Authoritative & expert, caring & empathetic, humorous & quirky)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="targetAudience"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Target Audience Demographics & Psychographics</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="Describe your ideal customers (e.g., age, gender, location, occupation, interests, values, lifestyle)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="audiencePainPoints"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Audience Pain Points & Needs</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="What problems, challenges, or unmet needs does your target audience have that your product/service addresses?" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="marketingGoals"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Marketing Goals</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness by X%, generate Y leads per month, drive Z sales)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="brandPillars"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Brand Pillars / Core Strategy</FormLabel>
+                <FormControl>
+                  <Textarea rows={4} placeholder="What are the 3-5 core values, principles, or key messages that define your brand strategy? (e.g., Sustainability, Innovation, Customer Delight, Community Focus)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="uniqueSellingProposition"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Unique Selling Proposition (USP) / Why Choose You?</FormLabel>
+                <FormControl>
+                  <Textarea rows={4} placeholder="What makes your business/product unique and stand out from competitors? Why should customers choose you over others? (e.g., Patented technology, exceptional customer service, unique ingredient, ethical sourcing)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="competitors"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Key Competitors & Your Differentiation</FormLabel>
+                <FormControl>
+                  <Textarea rows={3} placeholder="List your main competitors. What are their strengths/weaknesses? How do you differentiate from them?" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="visualIdentityNotes"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Visual Identity Notes</FormLabel>
+                <FormControl>
+                  <Textarea rows={4} placeholder="Describe your brand's visual elements. (e.g., Logo description, primary/secondary colors, font styles, imagery style - modern, vintage, minimalist)" {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <div className="border rounded-md p-4 shadow-sm bg-card">
+          <FormField
+            control={form.control}
+            name="customPromptsOrNotes"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>My Custom Prompts / Notes</FormLabel>
+                <FormControl>
+                  <Textarea rows={5} placeholder="Jot down your favorite AI prompts, marketing ideas, or any notes you want to quickly access and copy." {...field} disabled={isPending} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <Button type="submit" className="w-full sm:w-auto mt-6" disabled={isPending || !user}> {/* Added mt-6 for spacing before button */}
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isPending ? 'Saving...' : 'Save Profile'}
         </Button>
@@ -292,3 +318,5 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
     </Form>
   );
 }
+
+    
