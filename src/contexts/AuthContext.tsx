@@ -5,10 +5,9 @@
 import type { User as FirebaseUser } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import type { ReactNode} from 'react';
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation'; // No need for usePathname if using window.location.pathname
 import { auth, db } from '@/lib/firebase/firebase';
-import { doc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile as getBusinessProfileAction } from '@/actions/profile';
 
@@ -28,114 +27,110 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true); // Initialize loading to true
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const router = useRouter();
-  // const pathname = usePathname(); // We'll use window.location.pathname inside onAuthStateChanged for accuracy
 
+  // Effect 1: Subscribe to Firebase auth state changes
   useEffect(() => {
-    console.log('[[AuthContext]] useEffect for onAuthStateChanged is RUNNING (should be once on mount).');
-
+    console.log('[[AuthContext]] Effect 1: Subscribing to onAuthStateChanged.');
     if (!auth) {
-      console.error('[[AuthContext]] CRITICAL: Firebase auth object is NOT available. Firebase might not have initialized correctly.');
-      setLoading(false); // Allow app to proceed if Firebase auth is broken, to avoid eternal loading
+      console.error('[[AuthContext]] CRITICAL: Firebase auth object is NOT available in Effect 1. Firebase might not have initialized correctly.');
+      setLoading(false); // Avoid eternal loading
       return;
     }
-    console.log('[[AuthContext]] Firebase auth object IS available. Subscribing to onAuthStateChanged.');
 
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      // Use window.location.pathname to get the most current path at the time of this callback execution
-      const currentPath = window.location.pathname;
-      console.log('[[AuthContext]] onAuthStateChanged TRIGGERED. Firebase user:', firebaseUser ? firebaseUser.uid : 'null', 'Current window.location.pathname:', currentPath);
-      
-      setUser(firebaseUser); // Update user state first
-
-      if (firebaseUser) {
-        console.log('[[AuthContext]] User IS authenticated. Attempting to fetch business profile for UID:', firebaseUser.uid);
-        try {
-          const profile = await getBusinessProfileAction();
-          if (profile) {
-            console.log('[[AuthContext]] Business profile FOUND via action:', profile);
-            setBusinessProfile(profile);
-          } else {
-            // Fallback or initial profile setup might have happened in handleRegister
-            // This ensures if it exists, we load it.
-            const profileRef = doc(db, 'businessProfiles', firebaseUser.uid);
-            const docSnap = await getDoc(profileRef);
-            if (docSnap.exists()) {
-              console.log('[[AuthContext]] Business profile FOUND via direct getDoc after action returned null:', docSnap.data());
-              setBusinessProfile({ id: docSnap.id, ...docSnap.data() } as BusinessProfile);
-            } else {
-              console.log('[[AuthContext]] NO business profile document found for user (after action and direct getDoc):', firebaseUser.uid);
-              setBusinessProfile(null);
-            }
-          }
-        } catch (error) {
-          console.error("[[AuthContext]] Error fetching business profile in onAuthStateChanged:", error);
-          setBusinessProfile(null);
-        }
-        
-        // --- REDIRECTION LOGIC for LOGGED-IN USER ---
-        if (currentPath === '/login' || currentPath === '/register') {
-          console.log(`[[AuthContext]] User logged IN and on ${currentPath}. Redirecting to /dashboard.`);
-          router.push('/dashboard');
-        }
-      } else {
-        console.log('[[AuthContext]] No user (null) from onAuthStateChanged, clearing business profile.');
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUserInternal) => {
+      console.log('[[AuthContext]] onAuthStateChanged raw event triggered. User:', firebaseUserInternal ? firebaseUserInternal.uid : 'null');
+      setUser(firebaseUserInternal);
+      // If user logs out, clear profile immediately
+      if (!firebaseUserInternal) {
+        console.log('[[AuthContext]] User logged out (firebaseUserInternal is null), clearing businessProfile.');
         setBusinessProfile(null);
-        // --- REDIRECTION LOGIC for LOGGED-OUT USER ---
-        const unprotectedRoutes = ['/', '/login', '/register']; 
-        if (!unprotectedRoutes.includes(currentPath) && !currentPath.startsWith('/_next/')) {
-             console.log(`[[AuthContext]] User logged OUT and on protected route ${currentPath}. Redirecting to /login.`);
-             router.push('/login');
-        }
       }
-      console.log('[[AuthContext]] Setting loading to FALSE after all onAuthStateChanged logic (user set, profile fetched/cleared, redirects attempted).');
-      setLoading(false); // Set loading to false AFTER all async ops and state updates within this callback
+      // Crucially, set loading to false AFTER user state is updated.
+      setLoading(false); 
+      console.log('[[AuthContext]] Auth state determined. setLoading(false). User state is now:', firebaseUserInternal ? firebaseUserInternal.uid : 'null');
     }, (error) => {
-      console.error('[[AuthContext]] Error in onAuthStateChanged listener subscription itself:', error);
+      console.error('[[AuthContext]] Error in onAuthStateChanged listener subscription:', error);
       setUser(null);
       setBusinessProfile(null);
       setLoading(false);
     });
 
     return () => {
-      console.log('[[AuthContext]] Unsubscribing from onAuthStateChanged.');
+      console.log('[[AuthContext]] Effect 1: Unsubscribing from onAuthStateChanged.');
       unsubscribe();
     };
-  // router is stable, so this effect essentially runs once on mount and cleans up on unmount.
-  // We read currentPath inside the callback to avoid issues with stale `pathname` from the outer scope.
-  }, [router]);
+  }, []); // Empty dependency array: runs once on mount to subscribe
 
-  const fetchBusinessProfileManually = async () => {
+  // Effect 2: Handle redirection and business profile fetching based on user and loading state
+  useEffect(() => {
+    // Use a local variable for currentPath to ensure it's fresh for each run of this effect
+    const currentPath = window.location.pathname;
+    console.log(`[[AuthContext]] Effect 2: Redirection/Profile Check. User: ${user ? user.uid : 'null'}, Loading: ${loading}, Path: ${currentPath}, Profile Loaded: ${!!businessProfile}`);
+
+    if (loading) {
+      console.log('[[AuthContext]] Effect 2: Still loading auth state, no redirection or profile fetch.');
+      return; // Don't do anything if initial auth check is not complete
+    }
+
+    if (user) { // User is logged in (and not loading)
+      // Fetch business profile if user exists and profile isn't loaded or doesn't match current user
+      // This check prevents re-fetching if profile is already loaded for the current user
+      if (!businessProfile || businessProfile.id !== user.uid) {
+        console.log(`[[AuthContext]] Effect 2: User ${user.uid} logged in. Profile not loaded or mismatched (Profile ID: ${businessProfile?.id}). Fetching profile...`);
+        getBusinessProfileAction().then(profile => {
+          if (profile) {
+            console.log('[[AuthContext]] Effect 2: Business profile fetched successfully:', profile);
+            setBusinessProfile(profile);
+          } else {
+            console.log('[[AuthContext]] Effect 2: No business profile found after fetch for user:', user.uid);
+            setBusinessProfile(null); 
+          }
+        }).catch(error => {
+          console.error("[[AuthContext]] Effect 2: Error fetching profile:", error);
+          setBusinessProfile(null);
+        });
+      }
+
+      // Redirect if on login/register page
+      if (currentPath === '/login' || currentPath === '/register') {
+        console.log(`[[AuthContext]] Effect 2: User is logged IN and on ${currentPath}. Redirecting to /dashboard.`);
+        router.push('/dashboard');
+      }
+    } else { // User is logged out (user is null and not loading)
+      const unprotectedRoutes = ['/', '/login', '/register'];
+      // Check if currentPath is defined, not an unprotected route, and not an internal Next.js path
+      if (currentPath && !unprotectedRoutes.includes(currentPath) && !currentPath.startsWith('/_next/')) {
+        console.log(`[[AuthContext]] Effect 2: User is logged OUT and on protected route ${currentPath}. Redirecting to /login.`);
+        router.push('/login');
+      }
+    }
+  }, [user, loading, router, businessProfile]); // Added businessProfile to re-evaluate if it changes externally.
+
+  const fetchBusinessProfileManually = useCallback(async () => {
     console.log('[[AuthContext]] fetchBusinessProfileManually called.');
     if (user && db) {
-      // setLoading(true); // Potentially show loading if manual fetch is slow
-      console.log('[[AuthContext]] User exists, fetching profile manually for UID:', user.uid);
+      setLoading(true); // Indicate loading during manual fetch
       try {
         const profile = await getBusinessProfileAction();
-        if (profile) {
-          console.log('[[AuthContext]] Manual profile fetch SUCCESSFUL:', profile);
-          setBusinessProfile(profile);
-        } else {
-          console.log('[[AuthContext]] Manual profile fetch returned NO profile.');
-          setBusinessProfile(null);
-        }
+        setBusinessProfile(profile);
+        if(profile) console.log('[[AuthContext]] Manual profile fetch SUCCESSFUL:', profile);
+        else console.log('[[AuthContext]] Manual profile fetch returned NO profile.');
       } catch (error) {
         console.error("[[AuthContext]] Error fetching business profile manually:", error);
         setBusinessProfile(null);
       } finally {
-        // setLoading(false);
+        setLoading(false);
       }
     } else {
-      if (!user) console.log('[[AuthContext]] No user, cannot fetch profile manually.');
-      if (!db) console.error('[[AuthContext]] Firestore DB not available for manual profile fetch.');
-      setBusinessProfile(null);
-      // if(loading) setLoading(false); 
+      if(!user) console.log('[[AuthContext]] No user, cannot fetch profile manually.');
+      if(!db) console.error('[[AuthContext]] Firestore DB not available for manual profile fetch.');
     }
-  };
+  }, [user]); // Depends on user
 
-  const setBusinessProfileState = (profile: BusinessProfile | null) => {
+  const setBusinessProfileState = useCallback((profile: BusinessProfile | null) => {
     console.log('[[AuthContext]] setBusinessProfileState called with:', profile ? 'Profile data' : 'null');
     setBusinessProfile(profile);
-  };
+  }, []);
 
   console.log('[[AuthContext]] AuthProvider returning Provider. Current state: loading =', loading, 'user =', user ? user.uid : 'null');
 
