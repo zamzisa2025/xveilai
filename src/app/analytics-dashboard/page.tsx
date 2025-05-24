@@ -8,9 +8,9 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessageSquare, Ghost, Reddit, AtSign, Music, Pinterest } from 'lucide-react';
 
-// Demo data for Analytics Overview - moved here
+// Demo data for Analytics Overview
 const socialMetrics = [
   { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6 text-primary" /> },
   { label: 'Engagement Rate', value: '4.2%', icon: <Users className="w-6 h-6 text-primary" /> },
@@ -21,18 +21,16 @@ const socialMetrics = [
 ];
 
 export default function AnalyticsDashboardPage() {
-  const { user, loading } = useAuth(); // Using mock user from AuthContext workaround
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    // This logic is handled by AuthContext now with the workaround,
-    // but good to keep for when real auth is restored
     if (!loading && !user) {
       router.push('/login');
     }
   }, [user, loading, router]);
 
-  if (loading || (!user && typeof window !== 'undefined')) { // Check for user also on client
+  if (loading || (!user && typeof window !== 'undefined')) {
     return <LoadingSpinner message="Loading Analytics Dashboard..." />;
   }
 
@@ -61,7 +59,27 @@ export default function AnalyticsDashboardPage() {
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-500/10 border-sky-500 text-sky-600">
               <Twitter className="w-6 h-6 mr-3" /> Connect X (Twitter)
             </Button>
-            {/* Add more platforms as needed */}
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-700/10 border-blue-700 text-blue-800">
+              <Linkedin className="w-6 h-6 mr-3" /> Connect LinkedIn
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-600/10 border-red-600 text-red-700">
+              <Youtube className="w-6 h-6 mr-3" /> Connect YouTube
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black">
+              <Music className="w-6 h-6 mr-3" /> Connect TikTok
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-500/10 border-red-500 text-red-600">
+              <Pinterest className="w-6 h-6 mr-3" /> Connect Pinterest
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-yellow-400/10 border-yellow-400 text-yellow-500">
+              <Ghost className="w-6 h-6 mr-3" /> Connect Snapchat
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-orange-500/10 border-orange-500 text-orange-600">
+              <Reddit className="w-6 h-6 mr-3" /> Connect Reddit
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-neutral-800/10 border-neutral-800 text-neutral-900">
+              <AtSign className="w-6 h-6 mr-3" /> Connect Threads
+            </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
             Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature to be implemented.
