@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart'; // New Import
 import type { ChartConfig } from '@/components/ui/chart';
@@ -16,16 +16,16 @@ import type { ChartConfig } from '@/components/ui/chart';
 
 // Demo data for Analytics Overview
 const socialMetrics = [
-  { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6 text-primary" /> },
-  { label: 'Engagement Rate', value: '4.2%', icon: <Users className="w-6 h-6 text-primary" /> },
-  { label: 'Top Hashtag', value: '#MarketMaestro', icon: <Search className="w-6 h-6 text-primary" /> },
-  { label: 'Sentiment Score', value: 'Positive', icon: <Smile className="w-6 h-6 text-primary" /> },
-  { label: 'Competitor Rank', value: '2nd', icon: <Trophy className="w-6 h-6 text-primary" /> },
-  { label: 'Trending Topic', value: 'AI Marketing', icon: <BarChart3 className="w-6 h-6 text-primary" /> },
-  { label: 'Competitor Analysis', value: 'Tracking 3 Competitors', icon: <Telescope className="w-6 h-6 text-primary" /> },
-  { label: 'Lead Generation', value: '27 New Leads', icon: <UserPlus className="w-6 h-6 text-primary" /> },
-  { label: 'Trend Prediction', value: 'Upward Trend Forecast', icon: <LineChart className="w-6 h-6 text-primary" /> },
-  { label: 'Content Performance', value: 'Top Post: +25% Engagement', icon: <FileText className="w-6 h-6 text-primary" /> },
+  { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6" style={{ color: 'hsl(var(--chart-1))' }} /> },
+  { label: 'Engagement Rate', value: '4.2%', icon: <Heart className="w-6 h-6" style={{ color: 'hsl(var(--chart-2))' }} /> },
+  { label: 'Top Hashtag', value: '#MarketMaestro', icon: <Search className="w-6 h-6" style={{ color: 'hsl(var(--chart-3))' }} /> },
+  { label: 'Sentiment Score', value: 'Positive', icon: <Smile className="w-6 h-6" style={{ color: 'hsl(var(--chart-8))' }} /> },
+  { label: 'Competitor Rank', value: '2nd', icon: <Trophy className="w-6 h-6" style={{ color: 'hsl(var(--chart-7))' }} /> },
+  { label: 'Trending Topic', value: 'AI Marketing', icon: <BarChart3 className="w-6 h-6" style={{ color: 'hsl(var(--chart-5))' }} /> },
+  { label: 'Competitor Analysis', value: 'Tracking 3 Competitors', icon: <Telescope className="w-6 h-6" style={{ color: 'hsl(var(--chart-4))' }} /> },
+  { label: 'Lead Generation', value: '27 New Leads', icon: <UserPlus className="w-6 h-6" style={{ color: 'hsl(var(--chart-6))' }} /> },
+  { label: 'Trend Prediction', value: 'Upward Trend Forecast', icon: <LineChart className="w-6 h-6" style={{ color: 'hsl(var(--primary))' }} /> },
+  { label: 'Content Performance', value: 'Top Post: +25% Engagement', icon: <FileText className="w-6 h-6" style={{ color: 'hsl(var(--muted-foreground))' }} /> },
 ];
 
 // Demo data for Follower Growth Bar Chart
