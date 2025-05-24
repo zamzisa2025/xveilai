@@ -40,9 +40,11 @@ body {
     --chart-1: 193 88% 34%; /* Primary Teal - LinkedIn */
     --chart-2: 318 100% 50%; /* Accent Pink - Instagram */
     --chart-3: 199 100% 50%; /* Original Bright Blue #00b8ff - Facebook */
-    --chart-4: 279 100% 50%; /* Purple  */
+    --chart-4: 279 100% 50%; /* Purple - YouTube */
     --chart-5: 257 100% 50%; /* Blue-Purple - Twitter/X */
     --chart-6: 130 55% 55%; /* Green - TikTok */
+    --chart-7: 0 70% 45%;   /* Dark Red - Pinterest */
+    --chart-8: 30 100% 50%; /* Orange - Reddit */
     --radius: 0.5rem;
 
     /* Sidebar variables - kept for shadcn/ui default */
@@ -88,10 +90,11 @@ body {
     --chart-1: 193 75% 45%;
     --chart-2: 318 90% 60%;
     --chart-3: 199 90% 60%;
-    --chart-4: 279 90% 60%; /* Purple for dark mode charts */
-    --chart-5: 257 90% 60%; /* Blue-Purple for dark mode charts */
-    --chart-6: 130 50% 65%; /* Green for dark mode charts */
-
+    --chart-4: 279 90% 60%;   /* Purple for dark mode charts - YouTube */
+    --chart-5: 257 90% 60%;   /* Blue-Purple for dark mode charts - Twitter/X */
+    --chart-6: 130 50% 65%;   /* Green for dark mode charts - TikTok */
+    --chart-7: 0 65% 55%;     /* Dark Red for dark mode charts - Pinterest */
+    --chart-8: 30 90% 60%;    /* Orange for dark mode charts - Reddit */
 
     --sidebar-background: 210 20% 10%;
     --sidebar-foreground: 210 40% 94%;
