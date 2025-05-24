@@ -50,7 +50,7 @@ export default function PromptResults({ results }: PromptResultsProps) {
             </h3>
             <div className="flex flex-wrap gap-2">
               {results.trendingHashtags.map((tag, index) => (
-                <Badge key={`trending-${index}`} variant="secondary" className="text-sm bg-accent text-accent-foreground hover:bg-accent/90 py-1 px-3">
+                <Badge key={`trending-${index}`} variant="secondary" className="text-xs bg-accent text-accent-foreground hover:bg-accent/90 py-0.5 px-2">
                   #{tag.replace(/^#/, '')}
                 </Badge>
               ))}
@@ -66,7 +66,7 @@ export default function PromptResults({ results }: PromptResultsProps) {
             </h3>
             <div className="flex flex-wrap gap-2">
               {results.relevantHashtags.map((tag, index) => (
-                <Badge key={`relevant-${index}`} variant="outline" className="text-sm border-primary/50 text-primary hover:bg-primary/10 py-1 px-3">
+                <Badge key={`relevant-${index}`} variant="outline" className="text-xs border-primary/50 text-primary hover:bg-primary/10 py-0.5 px-2">
                   #{tag.replace(/^#/, '')}
                 </Badge>
               ))}
