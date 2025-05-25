@@ -10,6 +10,7 @@ export const firebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY, // VAPID key for web push notifications
 };
 
 export const facebookConfig = {
@@ -22,6 +23,13 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
     'CRITICAL FIREBASE CONFIG ERROR: API Key or Project ID is missing. Check your .env.local file and ensure NEXT_PUBLIC_FIREBASE_API_KEY and NEXT_PUBLIC_FIREBASE_PROJECT_ID are set.'
   );
 }
+
+if (!firebaseConfig.vapidKey) {
+  console.warn(
+    '[Firebase Config] VAPID key for FCM is missing. Web push notifications will not work. Please set NEXT_PUBLIC_FIREBASE_VAPID_KEY in your .env.local file. You can generate this key in your Firebase Project Settings > Cloud Messaging > Web Push certificates.'
+  );
+}
+
 // We won't make Facebook App ID critical for the app to load, but features using it will fail.
 if (!facebookConfig.appId || facebookConfig.appId === "YOUR_FACEBOOK_APP_ID_HERE") {
   console.warn(
