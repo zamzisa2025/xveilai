@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart'; // New Import
 import type { ChartConfig } from '@/components/ui/chart';
@@ -174,6 +174,9 @@ export default function AnalyticsDashboardPage() {
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-indigo-500/10 border-indigo-500 text-indigo-600">
               <Bot className="w-6 h-6 mr-3" /> Connect Discord
+            </Button>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-400/10 border-sky-400 text-sky-500">
+              <Cloud className="w-6 h-6 mr-3" /> Connect Bluesky
             </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
