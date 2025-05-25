@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -11,31 +11,30 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Separator } from '@/components/ui/separator';
-import { BellRing, Mail, MessageSquare, AlertTriangle, Zap, BarChart2 } from 'lucide-react';
+import { BellRing, Mail, MessageSquare, AlertTriangle, Zap, BarChart2, Loader2 } from 'lucide-react';
+import type { NotificationPreferencesData } from '@/types';
+import { saveNotificationPreferences, getNotificationPreferences } from '@/actions/notificationPreferences';
+import { useToast } from '@/hooks/use-toast';
 
-// Placeholder for where user preferences would be saved/loaded if implemented
-interface NotificationPreferences {
-  enableInAppNotifications: boolean;
-  enableEmailSummaries: boolean;
-  emailSummaryFrequency: 'daily' | 'weekly' | 'off';
-  alertForPerformanceDips: boolean;
-  alertForNewCompetitors: boolean;
-  alertForOpportunities: boolean;
-}
+const defaultPreferences: NotificationPreferencesData = {
+  enableInAppNotifications: true,
+  enableEmailSummaries: true,
+  emailSummaryFrequency: 'weekly',
+  alertForPerformanceDips: true,
+  alertForNewCompetitors: false,
+  alertForOpportunities: true,
+};
 
 export default function SettingsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+  const [isLoadingPrefs, setIsLoadingPrefs] = useState(true);
 
-  // For now, these states are local and not persisted
-  const [prefs, setPrefs] = useState<NotificationPreferences>({
-    enableInAppNotifications: true,
-    enableEmailSummaries: true,
-    emailSummaryFrequency: 'weekly',
-    alertForPerformanceDips: true,
-    alertForNewCompetitors: false,
-    alertForOpportunities: true,
-  });
+  const [prefs, setPrefs] = useState<NotificationPreferencesData>(defaultPreferences);
+
+  const currentUserId = user?.uid; // This will be MOCK_USER_ID_FOR_APP_ACCESS
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -43,18 +42,74 @@ export default function SettingsPage() {
     }
   }, [user, authLoading, router]);
 
-  const handleSwitchChange = (field: keyof NotificationPreferences) => {
-    setPrefs((currentPrefs) => ({ ...currentPrefs, [field]: !currentPrefs[field] }));
-    // In a real app, you would call a server action here to save the preference
+  useEffect(() => {
+    if (currentUserId) {
+      setIsLoadingPrefs(true);
+      getNotificationPreferences(currentUserId)
+        .then((loadedPrefs) => {
+          if (loadedPrefs) {
+            setPrefs(loadedPrefs);
+          } else {
+            // If null is returned (error or no doc), set to defaults
+            setPrefs(defaultPreferences); 
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching notification preferences:", error);
+          toast({
+            title: 'Error Loading Preferences',
+            description: 'Could not load your saved settings. Defaults are applied.',
+            variant: 'destructive',
+          });
+          setPrefs(defaultPreferences);
+        })
+        .finally(() => {
+          setIsLoadingPrefs(false);
+        });
+    } else if (!authLoading) {
+      // If no user and auth is not loading (e.g., initial state before mock user might be set)
+      setIsLoadingPrefs(false);
+    }
+  }, [currentUserId, toast, authLoading]);
+
+  const handlePreferenceChange = (updatedPrefs: NotificationPreferencesData) => {
+    setPrefs(updatedPrefs);
+    if (currentUserId) {
+      startTransition(async () => {
+        const result = await saveNotificationPreferences(updatedPrefs, currentUserId);
+        if (!result.success) {
+          toast({
+            title: 'Save Failed',
+            description: result.message || 'Could not save your preferences.',
+            variant: 'destructive',
+          });
+          // Optionally revert state or re-fetch if save fails
+        } else {
+          toast({
+            title: 'Preferences Saved',
+            description: 'Your notification settings have been updated.',
+            duration: 2000,
+          });
+        }
+      });
+    }
+  };
+
+  const handleSwitchChange = (field: keyof NotificationPreferencesData) => {
+    const newPrefs = { ...prefs, [field]: !prefs[field] };
+    handlePreferenceChange(newPrefs);
   };
 
   const handleRadioChange = (value: 'daily' | 'weekly' | 'off') => {
-    setPrefs((currentPrefs) => ({ ...currentPrefs, emailSummaryFrequency: value }));
-    // In a real app, save this preference
+    const newPrefs = { ...prefs, emailSummaryFrequency: value };
+    handlePreferenceChange(newPrefs);
   };
 
   if (authLoading || (!user && typeof window !== 'undefined')) {
     return <LoadingSpinner message="Loading Settings..." />;
+  }
+  if (isLoadingPrefs) {
+    return <LoadingSpinner message="Loading your preferences..." />;
   }
 
   return (
@@ -66,9 +121,7 @@ export default function SettingsPage() {
             <CardTitle className="text-2xl font-bold text-primary font-dmSans">Notification Preferences</CardTitle>
           </div>
           <CardDescription className="text-md text-muted-foreground">
-            Manage how and when you receive updates and alerts from MarketMaestro.
-            <br />
-            <span className="text-xs italic">(Note: These settings are currently visual placeholders and do not save.)</span>
+            Manage how and when you receive updates and alerts from MarketMaestro. Changes are saved automatically.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
@@ -90,6 +143,7 @@ export default function SettingsPage() {
                   id="inAppNotifications"
                   checked={prefs.enableInAppNotifications}
                   onCheckedChange={() => handleSwitchChange('enableInAppNotifications')}
+                  disabled={isPending || !currentUserId}
                 />
               </div>
             </div>
@@ -115,6 +169,7 @@ export default function SettingsPage() {
                   id="emailSummaries"
                   checked={prefs.enableEmailSummaries}
                   onCheckedChange={() => handleSwitchChange('enableEmailSummaries')}
+                  disabled={isPending || !currentUserId}
                 />
               </div>
               {prefs.enableEmailSummaries && (
@@ -124,6 +179,7 @@ export default function SettingsPage() {
                     value={prefs.emailSummaryFrequency}
                     onValueChange={handleRadioChange}
                     className="mt-2 space-y-1"
+                    disabled={isPending || !currentUserId}
                   >
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="daily" id="freq-daily" />
@@ -164,6 +220,7 @@ export default function SettingsPage() {
                   id="alertPerformanceDips"
                   checked={prefs.alertForPerformanceDips}
                   onCheckedChange={() => handleSwitchChange('alertForPerformanceDips')}
+                  disabled={isPending || !currentUserId}
                 />
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg bg-card shadow-sm">
@@ -178,6 +235,7 @@ export default function SettingsPage() {
                   id="alertNewCompetitors"
                   checked={prefs.alertForNewCompetitors}
                   onCheckedChange={() => handleSwitchChange('alertForNewCompetitors')}
+                  disabled={isPending || !currentUserId}
                 />
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg bg-card shadow-sm">
@@ -192,19 +250,21 @@ export default function SettingsPage() {
                   id="alertOpportunities"
                   checked={prefs.alertForOpportunities}
                   onCheckedChange={() => handleSwitchChange('alertForOpportunities')}
+                  disabled={isPending || !currentUserId}
                 />
               </div>
             </div>
           </section>
           
-          <div className="pt-4 text-center">
-            <Button 
-              onClick={() => alert("In a real app, preferences would be saved!")}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground"
-            >
-              Save Preferences (Placeholder)
-            </Button>
-          </div>
+          {isPending && (
+            <div className="flex items-center text-sm text-muted-foreground mt-4">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Saving preferences...
+            </div>
+          )}
+          {!currentUserId && !authLoading && (
+             <p className="text-sm text-destructive mt-4">User session not found. Cannot save preferences.</p>
+          )}
         </CardContent>
       </Card>
     </div>

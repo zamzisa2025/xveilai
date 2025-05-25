@@ -38,3 +38,13 @@ export interface CourseItem {
 
 // Type for CRM Checklist item progress
 export type CrmChecklistProgress = Record<string, boolean>;
+
+// Type for User Notification Preferences
+export interface NotificationPreferencesData {
+  enableInAppNotifications: boolean;
+  enableEmailSummaries: boolean;
+  emailSummaryFrequency: 'daily' | 'weekly' | 'off';
+  alertForPerformanceDips: boolean;
+  alertForNewCompetitors: boolean;
+  alertForOpportunities: boolean;
+}
