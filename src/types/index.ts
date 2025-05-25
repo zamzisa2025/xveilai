@@ -35,3 +35,6 @@ export interface CourseItem {
   description?: string;
   icon?: React.ReactNode;
 }
+
+// Type for CRM Checklist item progress
+export type CrmChecklistProgress = Record<string, boolean>;
