@@ -1,6 +1,6 @@
-// src/lib/firebase/config.ts
 
-// This file holds the configuration for your Firebase project.
+// src/lib/firebase/config.ts
+// This file holds the configuration for your Firebase project and other third-party services.
 // It reads values from environment variables.
 
 export const firebaseConfig = {
@@ -13,9 +13,19 @@ export const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
+export const facebookConfig = {
+  appId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID,
+};
+
 // Basic validation to ensure essential keys are present
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   console.error(
     'CRITICAL FIREBASE CONFIG ERROR: API Key or Project ID is missing. Check your .env.local file and ensure NEXT_PUBLIC_FIREBASE_API_KEY and NEXT_PUBLIC_FIREBASE_PROJECT_ID are set.'
+  );
+}
+// We won't make Facebook App ID critical for the app to load, but features using it will fail.
+if (!facebookConfig.appId || facebookConfig.appId === "YOUR_FACEBOOK_APP_ID_HERE") {
+  console.warn(
+    '[Facebook Config] Facebook App ID is not configured or is set to the placeholder. Facebook integration will not work. Please set NEXT_PUBLIC_FACEBOOK_APP_ID in your .env.local file.'
   );
 }

@@ -10,8 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
-import EngagementRateChart from '@/components/dashboard/EngagementRateChart'; // New Import
+import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { facebookConfig } from '@/lib/firebase/config'; // Import Facebook config
 
 
 // Demo data for Analytics Overview
@@ -52,7 +53,7 @@ const followerChartConfig = {
     label: 'Instagram',
     color: 'hsl(var(--chart-2))',
   },
-  twitter: { 
+  twitter: {
     label: 'Twitter/X',
     color: 'hsl(var(--chart-5))',
   },
@@ -96,11 +97,10 @@ const engagementRateChartConfig = {
   rate: {
     label: "Engagement Rate",
   },
-  engagementRate: { // This key will be used for the line/area color
+  engagementRate: {
     label: "Engagement Rate",
-    color: "hsl(var(--chart-8))", // Orange
+    color: "hsl(var(--chart-8))",
   },
-  // Optional: define individual platform colors if needed for other chart types or more complex tooltips
   facebook: { label: "Facebook" },
   instagram: { label: "Instagram" },
   twitter: { label: "Twitter/X" },
@@ -108,21 +108,39 @@ const engagementRateChartConfig = {
   linkedin: { label: "LinkedIn" },
 } satisfies ChartConfig;
 
+const handleFacebookConnect = () => {
+  const appId = facebookConfig.appId; // Use imported config
+  if (!appId || appId === "YOUR_FACEBOOK_APP_ID_HERE") {
+    alert("Facebook App ID is not configured. Please check the .env.local file or contact support.");
+    // In a real app, you might show a nicer modal or toast here
+    return;
+  }
+
+  // Ensure this matches what you configure in your Facebook App settings
+  const redirectUri = `${window.location.origin}/auth/facebook/callback`;
+  // 'state' should be a unique, unguessable string stored in session/localStorage and verified on callback
+  const state = 'facebook_oauth_state_placeholder'; // For demo; replace with dynamic state generation
+  // Define the permissions your app needs. Adjust as necessary.
+  const scope = 'public_profile,email,pages_show_list,pages_read_engagement,read_insights';
+
+  const oauthUrl = `https://www.facebook.com/v19.0/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${state}&scope=${encodeURIComponent(scope)}&response_type=code`;
+
+  console.log('[Facebook Connect] Redirecting to:', oauthUrl);
+  window.location.href = oauthUrl;
+};
+
 
 export default function AnalyticsDashboardPage() {
-  const { user, loading } = useAuth(); 
+  const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    // The AuthContext will handle redirection if user is not authenticated
-    // This check is mostly for the initial load phase
-    if (!loading && !user && typeof window !== 'undefined') { 
+    if (!loading && !user && typeof window !== 'undefined') {
       router.push('/login');
     }
   }, [user, loading, router]);
 
-  // AuthContext will show its own loading spinner or InitialLoading component will handle it
-  if (loading || (!user && typeof window !== 'undefined')) { 
+  if (loading || (!user && typeof window !== 'undefined')) {
     return <LoadingSpinner message="Loading Analytics Dashboard..." />;
   }
 
@@ -142,7 +160,7 @@ export default function AnalyticsDashboardPage() {
             and get insights into your audience engagement.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-500/10 border-blue-500 text-blue-600">
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-500/10 border-blue-500 text-blue-600" onClick={handleFacebookConnect}>
               <Facebook className="w-6 h-6 mr-3" /> Connect Facebook
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-pink-500/10 border-pink-500 text-pink-600">
@@ -180,7 +198,7 @@ export default function AnalyticsDashboardPage() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
-            Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature to be implemented.
+            Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature. Facebook connection will redirect to Facebook if configured.
           </p>
         </CardContent>
       </Card>
