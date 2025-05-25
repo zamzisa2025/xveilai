@@ -8,40 +8,51 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Compass, FileText, Target, Route } from 'lucide-react';
+import { Compass, FileText, Target, Route, CheckSquare } from 'lucide-react'; // Added CheckSquare
 
 export default function StrategyBuilderPage() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuth(); // Using mock user from AuthContext workaround
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
+    // This logic is for the temporary workaround.
+    // If real auth were in place, AuthContext would handle redirection.
+    if (!loading && !user && typeof window !== 'undefined') {
+      console.log("[StrategyBuilderPage] No user and not loading (AuthContext workaround). This check might be redundant if AuthContext correctly redirects.");
+      // Consider if redirection is even needed here if AuthContext is robust
+      // router.push('/login');
     }
   }, [user, loading, router]);
 
-  if (loading || (!user && typeof window !== 'undefined')) {
+  // This logic is for the temporary workaround.
+  if (loading || (!user && typeof window !== 'undefined')) { // Added window check for SSR safety
     return <LoadingSpinner message="Loading Strategy Builder..." />;
   }
 
   const strategySections = [
     {
       title: 'Discovery Questionnaire',
-      description: 'Understand your brand, market, and competitors to build a solid foundation.',
+      description: 'Understand your brand, market, and competitors to build a solid foundation for your strategy.',
       link: '/strategy-builder/discovery-questionnaire',
       icon: <FileText className="w-6 h-6" style={{ color: '#00fff9' }} />,
     },
     {
       title: 'Set Your Goals',
-      description: 'Define clear, measurable objectives for your marketing efforts.',
+      description: 'Define clear, measurable objectives for your marketing efforts with AI-powered suggestions.',
       link: '/strategy-builder/set-your-goals',
       icon: <Target className="w-6 h-6" style={{ color: '#00fff9' }} />,
     },
     {
       title: 'Marketing Roadmap',
-      description: 'Develop a strategic plan with actionable steps and timelines.',
+      description: 'Develop a strategic plan with actionable steps and timelines, drafted with AI assistance.',
       link: '/strategy-builder/marketing-roadmap',
       icon: <Route className="w-6 h-6" style={{ color: '#00fff9' }} />,
+    },
+    {
+      title: 'CRM Best Practices',
+      description: 'Learn how to effectively manage customer relationships with a comprehensive checklist and tips.',
+      link: '/strategy-builder/crm-best-practices',
+      icon: <CheckSquare className="w-6 h-6" style={{ color: '#00fff9' }} />,
     },
   ];
 
@@ -68,7 +79,10 @@ export default function StrategyBuilderPage() {
               <CardDescription className="text-sm text-muted-foreground flex-grow">{section.description}</CardDescription>
             </CardHeader>
             <CardContent className="mt-auto">
-              <Button asChild className="w-full text-white bg-[#00b8ff] hover:bg-[#00a0e0]">
+              <Button asChild className="w-full text-white" style={{ backgroundColor: '#00b8ff' }}
+                onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#00a0e0')}
+                onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#00b8ff')}
+              >
                 <Link href={section.link}>Go to {section.title}</Link>
               </Button>
             </CardContent>
