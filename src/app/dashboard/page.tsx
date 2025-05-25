@@ -5,19 +5,19 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
-// AnalyticsCard is no longer used here
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Compass, Loader2, Brain } from 'lucide-react'; // Removed unused analytics icons
+import { Compass, Loader2, Brain, Zap, ShieldAlert } from 'lucide-react'; 
 import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 import { generateAudienceInsights, type GenerateAudienceInsightsOutput, type GenerateAudienceInsightsInput } from '@/ai/flows/generate-audience-insights';
 import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisplay';
 import type { BusinessProfile } from '@/types';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-// socialMetrics array is removed from here
 
 export default function DashboardPage() {
-  const { user, loading, businessProfile, fetchBusinessProfile } = useAuth(); // Using mock user from AuthContext workaround
+  const { user, loading, businessProfile, fetchBusinessProfile } = useAuth(); 
   const router = useRouter(); 
   const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
   const [isInsightLoading, setIsInsightLoading] = useState(false);
@@ -78,30 +78,24 @@ export default function DashboardPage() {
     };
     
     // This now runs when businessProfile changes (e.g. after save or initial load)
-    if (businessProfile !== undefined) { // businessProfile can be null if no profile exists, or an object if it does
+    if (businessProfile !== undefined) { 
         fetchNicheInsightForProfile(businessProfile);
         fetchAudienceInsightsForProfile(businessProfile);
     }
-  }, [businessProfile]); // Re-run when the businessProfile object changes
+  }, [businessProfile]); 
 
 
-  // This logic is for the temporary workaround, where loading is false and user is mockUser
-  // If real auth were in place, the initial loading would be handled by AuthContext
   if (loading && !user) { 
-    console.log(`[DashboardPage] Initial loading phase (AuthContext should handle this). Loading: ${loading}, User: ${user ? 'mockUser' : 'null'}`);
-    // This return will likely not be hit with the workaround as loading starts false
+    console.log(`[DashboardPage] Initial loading phase. Loading: ${loading}, User: ${user ? 'mockUser' : 'null'}`);
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
   
-  // With the workaround, user should always be defined if loading is false.
-  // This check can be simplified or removed if the workaround is stable.
   if (!user && !loading && typeof window !== 'undefined') {
-    console.log("[DashboardPage] No user and not loading (AuthContext should have redirected). This indicates an issue with the auth workaround or state.");
-    // Potentially redirect or show an error, but for workaround, this state should ideally not be reached.
+    console.log("[DashboardPage] No user and not loading. This indicates an issue with the auth workaround or state.");
     return <LoadingSpinner message="Initializing user session..." />;
   }
   
-  console.log(`[DashboardPage] Proceeding to render dashboard content. User: mockUser, Profile Loaded: ${!!businessProfile}`);
+  console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}, Profile Loaded: ${!!businessProfile}`);
   return (
     <div className="space-y-8">
       <Card className="shadow-lg">
@@ -169,7 +163,57 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Analytics Overview Card has been moved to /analytics-dashboard */}
+      {/* Proactive Insights & Alerts Card */}
+      <Card className="shadow-lg border-accent/30">
+        <CardHeader>
+          <div className="flex items-center space-x-3">
+            <ShieldAlert className="w-7 h-7 text-accent" /> {/* Changed icon to ShieldAlert for better "alert" connotation */}
+            <CardTitle className="text-2xl font-bold text-primary font-dmSans">Proactive Insights & Alerts</CardTitle>
+          </div>
+          <CardDescription>
+            Stay ahead with AI-powered alerts and actionable recommendations based on your analytics and market data.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Important updates, performance shifts, and new opportunities identified by our AI will appear here. These insights are drawn from your connected accounts and market trends.
+          </p>
+          <div className="space-y-3">
+            <div className="p-3 bg-card border rounded-md shadow-sm">
+              <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: Engagement Dip</h4>
+              <p className="text-xs text-muted-foreground">
+                Your average engagement rate on Instagram posts has decreased by 12% in the last 7 days. 
+                <Link href="/analytics-dashboard" passHref>
+                  <Button variant="link" size="sm" className="text-accent p-0 ml-1 h-auto">View Analytics</Button>
+                </Link>
+              </p>
+            </div>
+            <div className="p-3 bg-card border rounded-md shadow-sm">
+              <h4 className="font-semibold text-foreground text-sm mb-1">Example Opportunity: Trending Topic</h4>
+              <p className="text-xs text-muted-foreground">
+                The topic "Sustainable DIY Home Decor" is gaining traction in your niche. Consider creating content around this.
+                <Link href="/ai-prompts" passHref>
+                  <Button variant="link" size="sm" className="text-accent p-0 ml-1 h-auto">Get AI Prompts</Button>
+                </Link>
+              </p>
+            </div>
+             <div className="p-3 bg-card border rounded-md shadow-sm">
+              <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: New Competitor Activity</h4>
+              <p className="text-xs text-muted-foreground">
+                A new brand "EcoCrafters" has launched with a similar product line. Initial sentiment appears positive.
+                 {/* Link to a future competitor analysis section in analytics */}
+              </p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground mt-4">
+            Customize how you receive these alerts (in-app, email) in your 
+            <Link href="/settings" passHref>
+              <Button variant="link" size="sm" className="text-accent p-0 ml-1 h-auto">Notification Settings</Button>
+            </Link>.
+          </p>
+        </CardContent>
+      </Card>
+
     </div>
   );
 }
