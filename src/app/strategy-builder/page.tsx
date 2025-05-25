@@ -59,7 +59,7 @@ export default function StrategyBuilderPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {strategySections.map((section) => (
-          <Card key={section.title} className="shadow-2xl border-none hover:shadow-2xl transition-shadow duration-300 flex flex-col">
+          <Card key={section.title} className="border-none shadow-2xl hover:shadow-2xl transition-shadow duration-300 flex flex-col">
             <CardHeader>
               <div className="flex items-center space-x-3 mb-3">
                 {section.icon}
