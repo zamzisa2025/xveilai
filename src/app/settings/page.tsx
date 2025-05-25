@@ -34,7 +34,7 @@ export default function SettingsPage() {
 
   const [prefs, setPrefs] = useState<NotificationPreferencesData>(defaultPreferences);
 
-  const currentUserId = user?.uid; // This will be MOCK_USER_ID_FOR_APP_ACCESS
+  const currentUserId = user?.uid; 
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -50,7 +50,6 @@ export default function SettingsPage() {
           if (loadedPrefs) {
             setPrefs(loadedPrefs);
           } else {
-            // If null is returned (error or no doc), set to defaults
             setPrefs(defaultPreferences); 
           }
         })
@@ -67,7 +66,6 @@ export default function SettingsPage() {
           setIsLoadingPrefs(false);
         });
     } else if (!authLoading) {
-      // If no user and auth is not loading (e.g., initial state before mock user might be set)
       setIsLoadingPrefs(false);
     }
   }, [currentUserId, toast, authLoading]);
@@ -83,7 +81,6 @@ export default function SettingsPage() {
             description: result.message || 'Could not save your preferences.',
             variant: 'destructive',
           });
-          // Optionally revert state or re-fetch if save fails
         } else {
           toast({
             title: 'Preferences Saved',
@@ -96,7 +93,7 @@ export default function SettingsPage() {
   };
 
   const handleSwitchChange = (field: keyof NotificationPreferencesData) => {
-    const newPrefs = { ...prefs, [field]: !prefs[field] };
+    const newPrefs = { ...prefs, [field]: !(prefs[field] as boolean) };
     handlePreferenceChange(newPrefs);
   };
 
@@ -210,9 +207,11 @@ export default function SettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 border rounded-lg bg-card shadow-sm">
                 <Label htmlFor="alertPerformanceDips" className="flex flex-col space-y-1">
-                  <span>Performance Dips</span>
-                  <BarChart2 className="w-4 h-4 mr-1 inline-block text-muted-foreground" />
-                  <span className="font-normal leading-snug text-muted-foreground text-sm">
+                  <div className="flex items-center">
+                    <BarChart2 className="w-4 h-4 mr-2 text-muted-foreground" />
+                    <span>Performance Dips</span>
+                  </div>
+                  <span className="font-normal leading-snug text-muted-foreground text-sm pl-6">
                     Notify me of significant drops in campaign performance or key metrics.
                   </span>
                 </Label>
@@ -225,9 +224,11 @@ export default function SettingsPage() {
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg bg-card shadow-sm">
                 <Label htmlFor="alertNewCompetitors" className="flex flex-col space-y-1">
-                  <span>New Competitor Activity</span>
-                   <Zap className="w-4 h-4 mr-1 inline-block text-muted-foreground" />
-                  <span className="font-normal leading-snug text-muted-foreground text-sm">
+                  <div className="flex items-center">
+                    <Zap className="w-4 h-4 mr-2 text-muted-foreground" />
+                    <span>New Competitor Activity</span>
+                  </div>
+                  <span className="font-normal leading-snug text-muted-foreground text-sm pl-6">
                     Alert me about new major competitors or significant actions by existing ones.
                   </span>
                 </Label>
@@ -240,9 +241,11 @@ export default function SettingsPage() {
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg bg-card shadow-sm">
                 <Label htmlFor="alertOpportunities" className="flex flex-col space-y-1">
-                  <span>High-Impact Opportunities</span>
-                  <Zap className="w-4 h-4 mr-1 inline-block text-muted-foreground" />
-                  <span className="font-normal leading-snug text-muted-foreground text-sm">
+                  <div className="flex items-center">
+                    <Zap className="w-4 h-4 mr-2 text-muted-foreground" />
+                    <span>High-Impact Opportunities</span>
+                  </div>
+                  <span className="font-normal leading-snug text-muted-foreground text-sm pl-6">
                     Inform me about potential high-impact marketing opportunities or trends.
                   </span>
                 </Label>
