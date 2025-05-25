@@ -6,14 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
-import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass } from 'lucide-react'; // Added Compass for Strategy
+import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass, SettingsIcon } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
 
 const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) => {
   const pathname = usePathname();
-  const isActive = pathname === href || (href !== '/' && pathname.startsWith(href)); // Make parent active if child route
+  const isActive = pathname === href || (href !== '/' && pathname.startsWith(href));
   return (
     <Link href={href} passHref>
       <Button
@@ -60,6 +60,7 @@ const Header = () => {
     { href: '/ai-prompts', label: 'AI Prompts', icon: <Lightbulb className="w-4 h-4 mr-2" /> },
     { href: '/creator-hub', label: 'Creator Hub', icon: <BookOpen className="w-4 h-4 mr-2" /> },
     { href: '/ai-tools', label: 'AI Tools', icon: <Zap className="w-4 h-4 mr-2" /> },
+    { href: '/settings', label: 'Settings', icon: <SettingsIcon className="w-4 h-4 mr-2" /> },
   ];
 
   const authNavLinks = [
