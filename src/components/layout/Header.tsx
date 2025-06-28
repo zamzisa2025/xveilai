@@ -6,10 +6,17 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
-import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass, SettingsIcon } from 'lucide-react';
+import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass, SettingsIcon, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
 
 const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) => {
   const pathname = usePathname();
@@ -53,11 +60,14 @@ const Header = () => {
     { href: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4 mr-2" /> },
   ];
 
-  const userNavLinks = [
+  const primaryUserNavLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4 mr-2" /> },
     { href: '/strategy-builder', label: 'Strategy Builder', icon: <Compass className="w-4 h-4 mr-2" /> },
     { href: '/analytics-dashboard', label: 'Analytics', icon: <BarChartHorizontalBig className="w-4 h-4 mr-2" /> },
     { href: '/ai-prompts', label: 'AI Prompts', icon: <Lightbulb className="w-4 h-4 mr-2" /> },
+  ];
+  
+  const secondaryUserNavLinks = [
     { href: '/creator-hub', label: 'Creator Hub', icon: <BookOpen className="w-4 h-4 mr-2" /> },
     { href: '/ai-tools', label: 'AI Tools', icon: <Zap className="w-4 h-4 mr-2" /> },
     { href: '/settings', label: 'Settings', icon: <SettingsIcon className="w-4 h-4 mr-2" /> },
@@ -88,13 +98,32 @@ const Header = () => {
                 </div>
             </NavLink>
           ))}
-          {!loading && user && userNavLinks.map(link => (
+          {!loading && user && primaryUserNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
                 <div className="flex items-center">
                     {link.icon} {link.label}
                 </div>
             </NavLink>
           ))}
+           {!loading && user && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-sm px-3">
+                  More <ChevronDown className="w-4 h-4 ml-1" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {secondaryUserNavLinks.map(link => (
+                  <Link href={link.href} passHref key={link.href}>
+                    <DropdownMenuItem className="cursor-pointer">
+                      {link.icon}
+                      <span>{link.label}</span>
+                    </DropdownMenuItem>
+                  </Link>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {!loading && !user && authNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
                 <div className="flex items-center">
@@ -140,13 +169,24 @@ const Header = () => {
                     </div>
                   </NavLink>
                 ))}
-                {!loading && user && userNavLinks.map(link => (
-                  <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                    <div className="flex items-center">
-                        {link.icon} {link.label}
-                    </div>
-                  </NavLink>
-                ))}
+                {!loading && user && (
+                  <>
+                    {primaryUserNavLinks.map(link => (
+                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                        <div className="flex items-center">
+                            {link.icon} {link.label}
+                        </div>
+                      </NavLink>
+                    ))}
+                    {secondaryUserNavLinks.map(link => (
+                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                        <div className="flex items-center">
+                            {link.icon} {link.label}
+                        </div>
+                      </NavLink>
+                    ))}
+                  </>
+                )}
                 {!loading && !user && authNavLinks.map(link => (
                   <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
                     <div className="flex items-center">
