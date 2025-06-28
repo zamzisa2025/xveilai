@@ -4,12 +4,13 @@
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { useRouter, usePathname } from 'next/navigation';
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile, saveBusinessProfile as saveBusinessProfileToServer } from '@/actions/profile';
-import { auth, messaging } from '@/lib/firebase/firebase'; // Import messaging
-import { firebaseConfig } from '@/lib/firebase/config'; // Import firebaseConfig for VAPID key
-import { getToken, onMessage } from 'firebase/messaging'; // FCM functions
+import { auth, messaging } from '@/lib/firebase/firebase';
+import { firebaseConfig } from '@/lib/firebase/config';
+import { getToken, onMessage } from 'firebase/messaging';
 
 interface AuthContextType {
   user: FirebaseUser | null;
@@ -21,79 +22,40 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const MOCK_USER_ID = "MOCK_USER_ID_FOR_APP_ACCESS";
-const MOCK_USER_EMAIL = "mock.user@marketmaestro.app";
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  console.log('[[AuthContext_MOCK_WORKAROUND_V2]] AuthProvider component rendering with MOCK USER.');
-
-  const mockUserObject = {
-    uid: MOCK_USER_ID,
-    email: MOCK_USER_EMAIL,
-    displayName: "Mock User",
-    emailVerified: true,
-    isAnonymous: false,
-    metadata: {},
-    providerData: [],
-    getIdToken: async () => "mock-firebase-token",
-    getIdTokenResult: async () => ({ token: "mock-firebase-token", claims: {}, authTime: "", issuedAtTime: "", expirationTime: "", signInProvider: null, signInSecondFactor: null }),
-    reload: async () => {},
-    delete: async () => {},
-    toJSON: () => ({ uid: MOCK_USER_ID, email: MOCK_USER_EMAIL }),
-    providerId: "firebase",
-  } as unknown as FirebaseUser;
-
-  const [user, setUser] = useState<FirebaseUser | null>(mockUserObject);
-  const [loading, setLoading] = useState(true); // Start as true for initial setup
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
-    const effectiveUserId = userIdToFetch || MOCK_USER_ID;
-    if (!effectiveUserId) {
-      console.warn('[[AuthContext_MOCK_fetchProfile_V2]] No effectiveUserId, cannot fetch profile.');
+    if (!userIdToFetch) {
+      console.warn('[[AuthContext_fetchProfile]] No userId provided, cannot fetch profile.');
       setBusinessProfile(null);
       return;
     }
-    console.log(`[[AuthContext_MOCK_fetchProfile_V2]] Attempting for UID: ${effectiveUserId}`);
+    console.log(`[[AuthContext_fetchProfile]] Attempting for UID: ${userIdToFetch}`);
     try {
-      const profile = await getBusinessProfile(effectiveUserId);
+      const profile = await getBusinessProfile(userIdToFetch);
       if (profile) {
-        console.log(`[[AuthContext_MOCK_fetchProfile_V2]] Profile found for ${effectiveUserId}:`, profile.name);
+        console.log(`[[AuthContext_fetchProfile]] Profile found for ${userIdToFetch}:`, profile.name);
         setBusinessProfile(profile);
       } else {
-        console.log(`[[AuthContext_MOCK_fetchProfile_V2]] No profile found for ${effectiveUserId}. Setting default empty profile.`);
-        const defaultProfile: BusinessProfile = {
-          id: effectiveUserId, name: '', niche: '', product: '', tone: '',
-          targetAudience: '', audiencePainPoints: '', marketingGoals: '',
-          competitors: '', uniqueSellingProposition: '', brandVoice: '',
-          brandPillars: '', visualIdentityNotes: '', customPromptsOrNotes: '',
-        };
-        await saveBusinessProfileToServer(defaultProfile);
-        setBusinessProfile(defaultProfile);
-        console.log(`[[AuthContext_MOCK_fetchProfile_V2]] Default profile created and set for ${effectiveUserId}.`);
+        console.log(`[[AuthContext_fetchProfile]] No profile found for ${userIdToFetch}. A default will be created upon registration.`);
+        setBusinessProfile(null); // Explicitly set to null if not found
       }
     } catch (error) {
-      console.error(`[[AuthContext_MOCK_fetchProfile_V2]] Error fetching/creating profile for ${effectiveUserId}:`, error);
+      console.error(`[[AuthContext_fetchProfile]] Error fetching/creating profile for ${userIdToFetch}:`, error);
       setBusinessProfile(null);
     }
   }, []);
 
-  useEffect(() => {
-    console.log('[[AuthContext_MOCK_InitialSetup_V2_useEffect]] Running effect for mock user setup and FCM.');
-    setUser(mockUserObject); // Set mock user
-    fetchBusinessProfileCallback(MOCK_USER_ID).finally(() => {
-      console.log('[[AuthContext_MOCK_InitialSetup_V2_useEffect]] Business profile fetch attempt complete, setting loading to false.');
-      setLoading(false); // Set loading to false after profile fetch attempt
-    });
-
-    const setupFCM = async () => {
+  const setupFCM = useCallback(async () => {
       console.log('[[AuthContext_FCM_Setup]] Attempting to set up FCM.');
       if (typeof window !== 'undefined' && messaging && firebaseConfig.vapidKey && firebaseConfig.vapidKey !== "YOUR_VAPID_KEY_HERE" && Notification) {
-        console.log('[[AuthContext_FCM_Setup]] FCM prerequisites met (window, messaging, VAPID key, Notification API).');
+        console.log('[[AuthContext_FCM_Setup]] FCM prerequisites met.');
         try {
-          console.log('[[AuthContext_FCM_Setup]] Requesting notification permission...');
           const permission = await Notification.requestPermission();
           console.log(`[[AuthContext_FCM_Setup]] Notification permission status: ${permission}`);
 
@@ -104,51 +66,58 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               console.log('[[AuthContext_FCM_Setup]] FCM Token obtained:', currentToken);
               // TODO: Send this token to your server and store it associated with the user
             } else {
-              console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available. Request permission to generate one, or check service worker.');
+              console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available.');
             }
-          } else {
-            console.warn('[[AuthContext_FCM_Setup]] Notification permission denied by user.');
           }
         } catch (err) {
-          console.error('[[AuthContext_FCM_Setup]] An error occurred during FCM setup (permission or token retrieval):', err);
+          console.error('[[AuthContext_FCM_Setup]] An error occurred during FCM setup:', err);
         }
 
         onMessage(messaging, (payload) => {
           console.log('[[AuthContext_FCM_onMessage]] Foreground message received: ', payload);
-          // Customize how you want to handle the foreground message
           alert(`Foreground Message: ${payload.notification?.title} - ${payload.notification?.body}`);
         });
       } else {
         console.warn('[[AuthContext_FCM_Setup]] FCM prerequisites NOT met.');
-        if (typeof window === 'undefined') console.warn('[[AuthContext_FCM_Setup]] Reason: Not in browser environment (window is undefined).');
-        if (!messaging) console.warn('[[AuthContext_FCM_Setup]] Reason: Firebase Messaging (messaging) object is not available.');
-        if (!firebaseConfig.vapidKey || firebaseConfig.vapidKey === "YOUR_VAPID_KEY_HERE") {
-            console.warn('[[AuthContext_FCM_Setup]] Reason: VAPID key is not configured.');
-        }
-        if(!Notification) console.warn('[[AuthContext_FCM_Setup]] Reason: Notification API not available in this browser/context.');
       }
-    };
-
-    setupFCM();
-  }, [fetchBusinessProfileCallback]); // fetchBusinessProfileCallback is stable
+  }, []);
 
   useEffect(() => {
-    console.log(`[[AuthContext_MOCK_RedirectLogic_V2_useEffect]] Path: ${pathname}, User: ${user?.uid}, Loading: ${loading}`);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        console.log(`[AuthContext] onAuthStateChanged: User is signed in. UID: ${firebaseUser.uid}`);
+        setUser(firebaseUser);
+        await fetchBusinessProfileCallback(firebaseUser.uid);
+        await setupFCM(); // Setup FCM for the logged-in user
+      } else {
+        console.log('[AuthContext] onAuthStateChanged: User is signed out.');
+        setUser(null);
+        setBusinessProfile(null);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [fetchBusinessProfileCallback, setupFCM]);
+
+  useEffect(() => {
     if (!loading) {
-      if (user) { // User is "logged in" (mock user)
-        if (pathname === '/login' || pathname === '/register') {
-          console.log(`[[AuthContext_MOCK_RedirectLogic_V2_useEffect]] Mock user on ${pathname}. REDIRECTING to /dashboard.`);
+      const isAuthPage = pathname === '/login' || pathname === '/register';
+      if (user) {
+        if (isAuthPage) {
+          console.log(`[AuthContext] User logged in, redirecting from auth page to /dashboard.`);
           router.push('/dashboard');
         }
-      } else { // No user (should not happen in current mock setup but good for real auth)
-        const unprotectedRoutes = ['/', '/login', '/register'];
-        if (!unprotectedRoutes.includes(pathname) && !pathname.startsWith('/_next/')) {
-          console.log(`[[AuthContext_MOCK_RedirectLogic_V2_useEffect]] No user on protected page ${pathname}. REDIRECTING to /login.`);
+      } else {
+        const isHomePage = pathname === '/';
+        if (!isAuthPage && !isHomePage) {
+          console.log(`[AuthContext] No user, redirecting from protected page ${pathname} to /login.`);
           router.push('/login');
         }
       }
     }
   }, [user, loading, pathname, router]);
+
 
   const value = {
     user,
@@ -158,14 +127,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setBusinessProfileState: setBusinessProfile,
   };
 
-  console.log(`[[AuthContext_MOCK_WORKAROUND_V2_Render]] AuthProvider returning Provider. State: loading=${loading}, user=${user?.uid || 'null'}`);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    console.error('[[AuthContext_MOCK_WORKAROUND_V2_useAuth]] useAuth must be used within an AuthProvider');
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
