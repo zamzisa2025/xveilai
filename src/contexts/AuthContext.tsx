@@ -7,7 +7,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { onAuthStateChanged } from 'firebase/auth';
 import { useRouter, usePathname } from 'next/navigation';
 import type { BusinessProfile } from '@/types';
-import { getBusinessProfile, saveBusinessProfile as saveBusinessProfileToServer } from '@/actions/profile';
+import { getBusinessProfile } from '@/actions/profile';
 import { auth, messaging } from '@/lib/firebase/firebase';
 import { firebaseConfig } from '@/lib/firebase/config';
 import { getToken, onMessage } from 'firebase/messaging';
@@ -103,13 +103,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!loading) {
       const isAuthPage = pathname === '/login' || pathname === '/register';
+      const isHomePage = pathname === '/';
+      
       if (user) {
+        // If user is logged in and on an auth page, redirect them away.
         if (isAuthPage) {
           console.log(`[AuthContext] User logged in, redirecting from auth page to /dashboard.`);
           router.push('/dashboard');
         }
       } else {
-        const isHomePage = pathname === '/';
+        // If user is not logged in, and not on a public page, redirect to login.
         if (!isAuthPage && !isHomePage) {
           console.log(`[AuthContext] No user, redirecting from protected page ${pathname} to /login.`);
           router.push('/login');
