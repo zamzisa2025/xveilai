@@ -92,7 +92,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
     startTransition(async () => {
       const profileToSave: BusinessProfile = { ...data, id: user.uid }; 
       
-      const result = await saveBusinessProfile(profileToSave);
+      const result = await saveBusinessProfile(profileToSave, user.uid);
       if (result.success && result.data) {
         toast({
           title: 'Profile Saved!',
@@ -318,5 +318,3 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
     </Form>
   );
 }
-
-    

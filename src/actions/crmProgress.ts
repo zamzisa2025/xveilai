@@ -1,18 +1,15 @@
 
 'use server';
 
-import { db } from '@/lib/firebase/firebase'; // Assuming MOCK_USER_ID is handled by auth context or passed in
+import { db } from '@/lib/firebase/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { CrmChecklistProgress } from '@/types';
 
-const MOCK_USER_ID_FOR_CRM_PROGRESS = "MOCK_USER_ID_FOR_APP_ACCESS"; // Consistent mock user ID
-
 export async function saveCrmChecklistProgress(
   progress: CrmChecklistProgress,
-  userId?: string // Optional userId, defaults to mock if not provided
+  userId: string
 ): Promise<{ success: boolean; message?: string }> {
-  const currentUserId = userId || MOCK_USER_ID_FOR_CRM_PROGRESS;
-  if (!currentUserId) {
+  if (!userId) {
     console.error('[saveCrmChecklistProgress] User ID is missing.');
     return { success: false, message: 'User not identified. Cannot save progress.' };
   }
@@ -22,22 +19,20 @@ export async function saveCrmChecklistProgress(
   }
 
   try {
-    const progressRef = doc(db, 'crmChecklistProgress', currentUserId);
-    await setDoc(progressRef, { items: progress }, { merge: true }); // Store progress under an 'items' field
-    console.log(`[saveCrmChecklistProgress] Progress saved for UID: ${currentUserId}`);
+    const progressRef = doc(db, 'crmChecklistProgress', userId);
+    await setDoc(progressRef, { items: progress }, { merge: true });
+    console.log(`[saveCrmChecklistProgress] Progress saved for UID: ${userId}`);
     return { success: true, message: 'CRM Checklist progress saved.' };
   } catch (error: any) {
-    console.error(`[saveCrmChecklistProgress] Error saving progress for UID ${currentUserId}:`, error);
+    console.error(`[saveCrmChecklistProgress] Error saving progress for UID ${userId}:`, error);
     return { success: false, message: error.message || 'Failed to save CRM checklist progress.' };
   }
 }
 
 export async function getCrmChecklistProgress(
-  userId?: string // Optional userId, defaults to mock if not provided
+  userId: string
 ): Promise<CrmChecklistProgress | null> {
-  const currentUserId = userId || MOCK_USER_ID_FOR_CRM_PROGRESS;
-
-  if (!currentUserId) {
+  if (!userId) {
     console.error('[getCrmChecklistProgress] User ID is missing.');
     return null;
   }
@@ -47,19 +42,19 @@ export async function getCrmChecklistProgress(
   }
 
   try {
-    const progressRef = doc(db, 'crmChecklistProgress', currentUserId);
+    const progressRef = doc(db, 'crmChecklistProgress', userId);
     const docSnap = await getDoc(progressRef);
 
     if (docSnap.exists()) {
       const data = docSnap.data();
-      console.log(`[getCrmChecklistProgress] Progress found for UID: ${currentUserId}`);
-      return (data?.items as CrmChecklistProgress) || null; // Progress is stored under 'items' field
+      console.log(`[getCrmChecklistProgress] Progress found for UID: ${userId}`);
+      return (data?.items as CrmChecklistProgress) || null;
     } else {
-      console.log(`[getCrmChecklistProgress] No progress document found for UID: ${currentUserId}`);
+      console.log(`[getCrmChecklistProgress] No progress document found for UID: ${userId}`);
       return null;
     }
   } catch (error: any) {
-    console.error(`[getCrmChecklistProgress] Error fetching progress for UID ${currentUserId}:`, error);
+    console.error(`[getCrmChecklistProgress] Error fetching progress for UID ${userId}:`, error);
     return null;
   }
 }
