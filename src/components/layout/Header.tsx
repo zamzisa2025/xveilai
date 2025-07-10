@@ -16,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import Image from 'next/image';
 
 
 const NavLink = ({ href, children, onClick }: { href: string; children: React.ReactNode; onClick?: () => void }) => {
@@ -84,10 +85,14 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between px-4">
         <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-          </svg>
-          <span className="font-bold text-xl text-primary font-dmSans">xveil.ai</span>
+          <Image
+            src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
+            alt="xveil.ai logo"
+            width={100}
+            height={30}
+            className="h-auto"
+            priority
+          />
         </Link>
 
         <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
@@ -149,10 +154,14 @@ const Header = () => {
             <SheetContent side="right" className="w-[300px] sm:w-[340px] p-6 bg-background">
               <div className="flex justify-between items-center mb-6">
                  <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary">
-                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-                    </svg>
-                    <span className="font-bold text-xl text-primary font-dmSans">xveil.ai</span>
+                    <Image
+                      src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
+                      alt="xveil.ai logo"
+                      width={100}
+                      height={30}
+                      className="h-auto"
+                      priority
+                    />
                 </Link>
                 <SheetClose asChild>
                     <Button variant="ghost" size="icon">
