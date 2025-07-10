@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass, SettingsIcon, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
@@ -155,7 +155,8 @@ const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[340px] p-0 flex flex-col bg-background">
-              <div className="p-6">
+              <SheetHeader className="p-6 pb-0">
+                <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
                   <div className="flex justify-between items-center mb-6">
                      <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
                         <Image
@@ -175,6 +176,8 @@ const Header = () => {
                         </Button>
                     </SheetClose>
                   </div>
+              </SheetHeader>
+              <div className="flex-grow p-6 pt-0 overflow-y-auto">
                   <nav className="flex flex-col space-y-2">
                     {mainNavLinks.map(link => (
                       <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
@@ -210,7 +213,7 @@ const Header = () => {
                     ))}
                   </nav>
               </div>
-              <div className="mt-auto p-6">
+              <div className="mt-auto p-6 border-t">
                 {!loading && user && (
                   <Button variant="ghost" onClick={onLogout} className="justify-start w-full text-sm">
                     <LogOut className="w-4 h-4 mr-2" /> Logout
