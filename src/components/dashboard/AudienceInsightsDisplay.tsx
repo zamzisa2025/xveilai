@@ -121,8 +121,8 @@ export default function AudienceInsightsDisplay({ insights }: AudienceInsightsDi
                         <Badge variant="outline" className="border-accent/70 text-accent py-0.5 px-2">Type: {idea.contentType}</Badge>
                     </div>
                     {idea.callToActionExample && (
-                    <p className="text-sm font-semibold text-foreground pt-1">
-                      Example CTA: <span className="font-normal text-muted-foreground">&quot;{idea.callToActionExample}&quot;</span>
+                    <p className="text-sm text-foreground pt-1">
+                      <span className="font-semibold">Example CTA:</span> <span className="font-normal text-muted-foreground">&quot;{idea.callToActionExample}&quot;</span>
                     </p>
                     )}
                 </CardContent>
