@@ -32,7 +32,7 @@ const MOCK_USER: FirebaseUser = {
   toJSON: () => ({}),
 };
 // Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
-export const USE_REAL_AUTH = true; 
+export const USE_REAL_AUTH = false; 
 // --- END MOCK USER ---
 
 
