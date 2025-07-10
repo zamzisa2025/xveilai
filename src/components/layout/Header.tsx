@@ -84,7 +84,7 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
+        <Link href="/" className="flex items-center space-x-2 mr-6" onClick={closeMobileMenu}>
           <Image
             src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
             alt="xveil.ai logo"
@@ -96,48 +96,51 @@ const Header = () => {
           <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
-        <nav className="hidden md:flex flex-1 items-center justify-end space-x-1">
-          {mainNavLinks.map(link => (
-             <NavLink key={link.href} href={link.href}>
-                {link.label}
-            </NavLink>
-          ))}
-          {!loading && user && (
-            <>
-              {primaryUserNavLinks.map(link => (
-                <NavLink key={link.href} href={link.href}>
-                    {link.label}
-                </NavLink>
-              ))}
-               <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="text-sm px-3">
-                      More 
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {secondaryUserNavLinks.map(link => (
-                      <Link href={link.href} passHref key={link.href}>
-                        <DropdownMenuItem className="cursor-pointer">
-                          <span>{link.label}</span>
-                        </DropdownMenuItem>
-                      </Link>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-            </>
-          )}
-          {!loading && !user && authNavLinks.map(link => (
-            <NavLink key={link.href} href={link.href}>
-                {link.label}
-            </NavLink>
-          ))}
-          {!loading && user && (
-            <Button variant="ghost" onClick={onLogout} className="text-sm px-3">
-              Logout
-            </Button>
-          )}
-        </nav>
+        <div className="flex-1 flex items-center justify-end">
+          <nav className="hidden md:flex items-center space-x-1">
+            {mainNavLinks.map(link => (
+               <NavLink key={link.href} href={link.href}>
+                  {link.label}
+              </NavLink>
+            ))}
+            {!loading && user && (
+              <>
+                {primaryUserNavLinks.map(link => (
+                  <NavLink key={link.href} href={link.href}>
+                      {link.label}
+                  </NavLink>
+                ))}
+                 <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="text-sm px-3">
+                        More 
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {secondaryUserNavLinks.map(link => (
+                        <Link href={link.href} passHref key={link.href}>
+                          <DropdownMenuItem className="cursor-pointer">
+                            <span>{link.label}</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+              </>
+            )}
+            {!loading && !user && authNavLinks.map(link => (
+              <NavLink key={link.href} href={link.href}>
+                  {link.label}
+              </NavLink>
+            ))}
+            {!loading && user && (
+              <Button variant="ghost" onClick={onLogout} className="text-sm px-3 ml-2">
+                Logout
+              </Button>
+            )}
+          </nav>
+        </div>
+
 
         <div className="md:hidden">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
