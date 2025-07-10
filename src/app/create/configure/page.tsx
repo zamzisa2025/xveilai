@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -10,11 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FileText, Send, Facebook, Instagram, Music, Cloud, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
+import { FileText, Send, Facebook, Instagram, Music, Cloud, ArrowLeft, Sparkles, Loader2, Lightbulb } from 'lucide-react';
 import { useImageStore } from '@/store/imageStore';
 import Image from 'next/image';
-
+import { useToast } from '@/hooks/use-toast';
+import { generateCaptionSuggestions, type GenerateCaptionSuggestionsInput, type GenerateCaptionSuggestionsOutput } from '@/ai/flows/generate-caption-suggestions';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { v4 as uuidv4 } from 'uuid';
 
 const socialPlatforms = [
   { id: 'facebook', name: 'Facebook', icon: <Facebook className="w-5 h-5 text-blue-600" /> },
@@ -24,28 +26,71 @@ const socialPlatforms = [
 ];
 
 export default function ConfigurePage() {
-  const { user, loading } = useAuth();
+  const { user, loading, businessProfile } = useAuth();
   const router = useRouter();
   const { imageUrl } = useImageStore();
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+  const [caption, setCaption] = useState('');
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
     }
-    // If user lands here without an image, send them back to start
     if (!loading && !imageUrl) {
         router.push('/create/design');
     }
   }, [user, loading, router, imageUrl]);
+
+  const handleGenerateCaptions = () => {
+    if (!businessProfile) {
+        toast({
+            title: 'Business Profile Needed',
+            description: 'Please complete your business profile on the dashboard to generate captions.',
+            variant: 'destructive',
+        });
+        return;
+    }
+    
+    startTransition(async () => {
+        try {
+            const input: GenerateCaptionSuggestionsInput = {
+                businessNiche: businessProfile.niche || '',
+                businessProduct: businessProfile.product || '',
+                brandVoice: businessProfile.brandVoice || businessProfile.tone,
+                imageDescription: 'A user-uploaded image for a social media post.', // Basic description
+            };
+            const result = await generateCaptionSuggestions(input);
+            setSuggestions(result.suggestedCaptions);
+            setIsDialogOpen(true);
+            toast({
+                title: 'Suggestions Ready!',
+                description: 'AI has generated some caption ideas for you.',
+            });
+        } catch (error) {
+            console.error('Error generating captions:', error);
+            toast({
+                title: 'Generation Failed',
+                description: (error as Error).message || 'Could not generate captions.',
+                variant: 'destructive',
+            });
+        }
+    });
+  };
+  
+  const handleSelectSuggestion = (suggestion: string) => {
+    setCaption(suggestion);
+    setIsDialogOpen(false);
+  };
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Configuration..." />;
   }
   
   const handlePublish = () => {
-    // In the future, this will trigger the Cloud Function to publish the post.
     console.log('Simulating publish...');
-    // On success, you might redirect to a success page or the dashboard.
     alert("This would trigger the publishing process!");
   };
 
@@ -64,7 +109,6 @@ export default function ConfigurePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Left Column: Preview */}
           <div className="space-y-4">
             <Label className="font-semibold text-lg">Content Preview</Label>
             <div className="w-full aspect-square bg-muted/50 border rounded-lg flex items-center justify-center overflow-hidden">
@@ -79,11 +123,33 @@ export default function ConfigurePage() {
             </div>
           </div>
 
-          {/* Right Column: Configuration */}
           <div className="space-y-6">
             <div>
-              <Label htmlFor="caption" className="font-semibold text-lg">Caption</Label>
-              <Textarea id="caption" placeholder="Write something amazing..." className="mt-2" rows={8} />
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="caption" className="font-semibold text-lg">Caption</Label>
+                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <Button type="button" variant="outline" size="sm" onClick={handleGenerateCaptions} disabled={isPending}>
+                       {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                       AI Suggest
+                    </Button>
+                    <DialogContent>
+                        <DialogHeader>
+                        <DialogTitle className="flex items-center"><Lightbulb className="w-5 h-5 mr-2 text-yellow-400" /> AI Caption Suggestions</DialogTitle>
+                        <DialogDescription>
+                            Click a suggestion to use it as your caption.
+                        </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-3 max-h-[400px] overflow-y-auto p-1">
+                            {suggestions.map((s) => (
+                                <div key={uuidv4()} onClick={() => handleSelectSuggestion(s)} className="p-3 border rounded-md hover:bg-secondary cursor-pointer transition-colors">
+                                    <p className="text-sm text-foreground whitespace-pre-wrap">{s}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </DialogContent>
+                </Dialog>
+              </div>
+              <Textarea id="caption" placeholder="Write something amazing..." className="mt-2" rows={8} value={caption} onChange={(e) => setCaption(e.target.value)} />
             </div>
 
             <div>
