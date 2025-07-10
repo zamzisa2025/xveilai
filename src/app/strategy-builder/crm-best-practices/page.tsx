@@ -13,6 +13,7 @@ import { ChevronLeft, ListChecks, Users, DatabaseZap, BarChartBig, Briefcase, Me
 import { useToast } from '@/hooks/use-toast';
 import type { CrmChecklistProgress } from '@/types';
 import { getCrmChecklistProgress, saveCrmChecklistProgress } from '@/actions/crmProgress';
+import { USE_REAL_AUTH } from '@/contexts/AuthContext';
 
 interface ChecklistItem {
   id: string;
