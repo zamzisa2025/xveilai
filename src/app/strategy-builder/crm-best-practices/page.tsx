@@ -27,6 +27,8 @@ interface ChecklistSectionData {
   items: ChecklistItem[];
 }
 
+const COMPLETION_KEY = 'strategyBuilder_crmCompleted';
+
 const crmSectionsData: ChecklistSectionData[] = [
   {
     id: 'strategy',
@@ -138,6 +140,10 @@ export default function CrmBestPracticesPage() {
         .then((progress) => {
           if (progress) {
             setCheckedItems(progress);
+            // If any item is checked, ensure the module is marked as complete
+            if (Object.values(progress).some(v => v)) {
+                localStorage.setItem(COMPLETION_KEY, 'true');
+            }
           }
         })
         .catch((error) => {
@@ -162,6 +168,13 @@ export default function CrmBestPracticesPage() {
       [itemId]: !checkedItems[itemId],
     };
     setCheckedItems(newCheckedItems);
+
+    // Mark as "complete" for the progress bar once the first item is checked
+    if (newCheckedItems[itemId] && localStorage.getItem(COMPLETION_KEY) !== 'true') {
+        localStorage.setItem(COMPLETION_KEY, 'true');
+        // Manually dispatch a storage event to trigger the progress bar update in the same tab
+        window.dispatchEvent(new Event('storage'));
+    }
 
     if (currentUserId) {
       startTransition(async () => {
