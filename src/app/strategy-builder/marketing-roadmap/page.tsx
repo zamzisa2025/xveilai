@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { BusinessProfile } from '@/types';
 import { generateMarketingRoadmap, type GenerateMarketingRoadmapInput, type GenerateMarketingRoadmapOutput } from '@/ai/flows/generate-marketing-roadmap';
 import ReactMarkdown from 'react-markdown'; // For rendering markdown content
+import { cn } from "@/lib/utils";
 
 const COMPLETION_KEY = 'strategyBuilder_roadmapCompleted';
 
@@ -148,8 +149,10 @@ export default function MarketingRoadmapPage() {
                   This is a starting point. Review, refine, and adapt this roadmap to your specific needs.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none dark:prose-invert text-foreground">
-                {/* Using ReactMarkdown to render the roadmapText. Install if not already: npm install react-markdown */}
+              <CardContent className={cn(
+                "prose prose-sm sm:prose lg:prose-lg xl:prose-xl max-w-none dark:prose-invert text-foreground",
+                "prose-headings:text-primary prose-strong:text-foreground prose-a:text-accent hover:prose-a:text-accent/80"
+              )}>
                 <ReactMarkdown>{roadmapOutput.roadmapText}</ReactMarkdown>
               </CardContent>
             </Card>
