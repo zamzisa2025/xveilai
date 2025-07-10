@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
-import { Menu, X, LogOut, ChevronDown } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -26,7 +26,7 @@ const NavLink = ({ href, children, onClick }: { href: string; children: React.Re
     <Link href={href} passHref>
       <Button
         variant={isActive ? 'secondary' : 'ghost'}
-        className={`justify-start w-full text-sm px-2 ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
+        className={`justify-start w-full text-sm px-3 ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
         onClick={onClick}
       >
         {children}
@@ -62,6 +62,7 @@ const Header = () => {
 
   const primaryUserNavLinks = [
     { href: '/dashboard', label: 'Dashboard' },
+    { href: '/create/design', label: 'Create' },
     { href: '/strategy-builder', label: 'Strategy Builder' },
     { href: '/analytics-dashboard', label: 'Analytics' },
     { href: '/ai-prompts', label: 'AI Prompts' },
@@ -110,8 +111,8 @@ const Header = () => {
               ))}
                <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="text-sm px-2">
-                      More <ChevronDown className="w-4 h-4 ml-1" />
+                    <Button variant="ghost" className="text-sm px-3">
+                      More 
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -132,8 +133,8 @@ const Header = () => {
             </NavLink>
           ))}
           {!loading && user && (
-            <Button variant="ghost" onClick={onLogout} className="text-sm px-2">
-              <LogOut className="w-4 h-4 mr-2" /> Logout
+            <Button variant="ghost" onClick={onLogout} className="text-sm px-3">
+              Logout
             </Button>
           )}
         </nav>
@@ -147,7 +148,8 @@ const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[340px] p-0 flex flex-col bg-background">
-               <SheetHeader className="p-4 flex flex-row justify-between items-center space-y-0">
+               <SheetHeader className="p-4 flex flex-row justify-between items-center space-y-0 border-b">
+                  <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
                   <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
                       <Image
                         src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
@@ -165,9 +167,8 @@ const Header = () => {
                           <span className="sr-only">Close menu</span>
                       </Button>
                   </SheetClose>
-                  <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex flex-col h-full">
+              <div className="flex flex-col flex-grow">
                 <nav className="flex-grow p-4 space-y-2">
                     {mainNavLinks.map(link => (
                       <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
@@ -197,7 +198,7 @@ const Header = () => {
                 <div className="mt-auto p-4 border-t">
                   {!loading && user && (
                     <Button variant="ghost" onClick={onLogout} className="justify-start w-full text-sm">
-                      <LogOut className="w-4 h-4 mr-2" /> Logout
+                      Logout
                     </Button>
                   )}
                 </div>
