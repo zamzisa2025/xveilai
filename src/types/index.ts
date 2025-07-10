@@ -11,15 +11,15 @@ export interface BusinessProfile {
   niche: string;
   product: string;
   tone: string;
-  targetAudience?: string;
-  audiencePainPoints?: string; 
-  marketingGoals?: string;
-  competitors?: string; 
-  uniqueSellingProposition?: string;
-  brandVoice?: string; 
-  brandPillars?: string; 
-  visualIdentityNotes?: string;
-  customPromptsOrNotes?: string; // New field
+  targetAudience: string;
+  audiencePainPoints: string; 
+  marketingGoals: string;
+  competitors: string; 
+  uniqueSellingProposition: string;
+  brandVoice: string; 
+  brandPillars: string; 
+  visualIdentityNotes: string;
+  customPromptsOrNotes: string;
 }
 
 export interface LinkItem {

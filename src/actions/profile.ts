@@ -27,7 +27,11 @@ export async function saveBusinessProfile(profileData: BusinessProfile, userId: 
     const profileRef = doc(db, 'businessProfiles', effectiveUserId);
     // Ensure the id field from the data object doesn't overwrite the document ref id
     const dataToSave = { ...profileData };
-    delete dataToSave.id; // Remove id from the object to be saved, as it's the doc name
+    
+    // Firestore does not allow 'id' field to be written with setDoc when it's the document's name
+    if ('id' in dataToSave) {
+        delete (dataToSave as { id?: string }).id;
+    }
     
     await setDoc(profileRef, dataToSave, { merge: true });
     
@@ -70,7 +74,24 @@ export async function getBusinessProfile(userId: string): Promise<BusinessProfil
       return fetchedData;
     } else {
       console.log(`[[getBusinessProfile]] No such business profile document for user: ${effectiveUserId}`);
-      return null;
+      // If no profile exists, create and return an empty one with default strings
+      const defaultProfile: BusinessProfile = {
+        id: effectiveUserId,
+        name: '',
+        niche: '',
+        product: '',
+        tone: '',
+        targetAudience: '',
+        audiencePainPoints: '',
+        marketingGoals: '',
+        competitors: '',
+        uniqueSellingProposition: '',
+        brandVoice: '',
+        brandPillars: '',
+        visualIdentityNotes: '',
+        customPromptsOrNotes: '',
+      };
+      return defaultProfile;
     }
   } catch (error: any) {
     console.error(`[[getBusinessProfile]] Error fetching business profile for UID ${effectiveUserId}:`, error);
