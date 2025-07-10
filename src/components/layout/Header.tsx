@@ -96,7 +96,7 @@ const Header = () => {
           <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
-        <nav className="hidden md:flex items-center space-x-1">
+        <nav className="hidden md:flex flex-1 items-center justify-end space-x-1">
           {mainNavLinks.map(link => (
              <NavLink key={link.href} href={link.href}>
                 {link.label}
