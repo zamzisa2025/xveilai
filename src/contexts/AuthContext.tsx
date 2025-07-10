@@ -11,6 +11,8 @@ import { getBusinessProfile } from '@/actions/profile';
 import { auth, messaging } from '@/lib/firebase/firebase';
 import { firebaseConfig } from '@/lib/firebase/config';
 import { getToken, onMessage } from 'firebase/messaging';
+import { saveFcmToken } from '@/actions/fcm'; // Import the new action
+import { useToast } from '@/hooks/use-toast'; // Import useToast
 
 // --- MOCK USER FOR DEVELOPMENT ---
 export const MOCK_USER_ID_FOR_APP_ACCESS = "DEV_USER_001";
@@ -52,6 +54,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast(); // Get the toast function
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
     const effectiveId = USE_REAL_AUTH ? userIdToFetch : MOCK_USER_ID_FOR_APP_ACCESS;
@@ -76,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const setupFCM = useCallback(async () => {
+  const setupFCM = useCallback(async (currentUserId: string) => {
       if (typeof window !== 'undefined' && messaging && firebaseConfig.vapidKey && firebaseConfig.vapidKey !== "YOUR_VAPID_KEY_HERE" && 'Notification' in window) {
         try {
           const permission = await Notification.requestPermission();
@@ -85,7 +88,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const currentToken = await getToken(messaging, { vapidKey: firebaseConfig.vapidKey });
             if (currentToken) {
               console.log('[[AuthContext_FCM_Setup]] FCM Token obtained:', currentToken);
-              // TODO: Send this token to your server to store it against the user
+              // Save the token to Firestore
+              await saveFcmToken(currentToken, currentUserId);
             } else {
               console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available. Request a new one.');
             }
@@ -98,13 +102,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         onMessage(messaging, (payload) => {
           console.log('[[AuthContext_FCM_onMessage]] Foreground message received: ', payload);
-          // For now, we'll just use a simple alert. A custom toast would be better.
-          alert(`New Message: ${payload.notification?.title}\n${payload.notification?.body}`);
+          // Use our toast component for a nicer notification
+          toast({
+            title: payload.notification?.title || 'New Notification',
+            description: payload.notification?.body,
+          });
         });
       } else {
           console.log('[[AuthContext_FCM_Setup]] FCM setup skipped. Conditions not met (missing messaging, vapidKey, or Notification API).');
       }
-  }, []);
+  }, [toast]); // Added toast to dependency array
 
   useEffect(() => {
     if (USE_REAL_AUTH) {
@@ -113,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           console.log(`[AuthContext] onAuthStateChanged: User is signed in. UID: ${firebaseUser.uid}`);
           setUser(firebaseUser);
           await fetchBusinessProfileCallback(firebaseUser.uid);
-          await setupFCM();
+          await setupFCM(firebaseUser.uid); // Pass user ID to FCM setup
         } else {
           console.log('[AuthContext] onAuthStateChanged: User is signed out.');
           setUser(null);
@@ -126,7 +133,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Use the mock user for development
       console.log(`[AuthContext] Using MOCK_USER with UID: ${MOCK_USER.uid}`);
       setUser(MOCK_USER);
-      fetchBusinessProfileCallback(MOCK_USER.uid).finally(() => {
+      fetchBusinessProfileCallback(MOCK_USER.uid).then(() => {
+        setupFCM(MOCK_USER.uid); // Pass mock user ID to FCM setup
+      }).finally(() => {
         setLoading(false);
       });
     }
@@ -134,7 +143,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     // This effect handles redirection logic based on the auth state
-    if (!loading) { // Removed USE_REAL_AUTH check to allow redirects even in mock mode if desired
+    if (!loading) { 
       const isAuthPage = pathname === '/login' || pathname === '/register';
       const isHomePage = pathname === '/';
       
