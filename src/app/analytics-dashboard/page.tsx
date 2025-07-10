@@ -35,6 +35,7 @@ const followerChartData = [
   { platform: 'Instagram', followers: 7800 },
   { platform: 'TikTok', followers: 15500 },
   { platform: 'YouTube', followers: 6700 },
+  { platform: 'Bluesky', followers: 2300 },
 ];
 
 const followerChartConfig = {
@@ -57,6 +58,10 @@ const followerChartConfig = {
     label: 'YouTube',
     color: 'hsl(var(--chart-4))',
   },
+  bluesky: {
+    label: 'Bluesky',
+    color: 'hsl(var(--chart-5))',
+  },
 } satisfies ChartConfig;
 
 const socialPlatformChartData = followerChartData.map(item => ({
@@ -70,6 +75,7 @@ const engagementRateData = [
   { platform: 'Instagram', rate: 5.2 },
   { platform: 'TikTok', rate: 12.5 },
   { platform: 'YouTube', rate: 4.8 },
+  { platform: 'Bluesky', rate: 2.1 },
 ];
 
 const engagementRateChartConfig = {
@@ -84,6 +90,7 @@ const engagementRateChartConfig = {
   instagram: { label: "Instagram" },
   tiktok: { label: "TikTok" },
   youtube: { label: "YouTube" },
+  bluesky: { label: "Bluesky" },
 } satisfies ChartConfig;
 
 const handleFacebookConnect = () => {
