@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Compass, FileText, Target, Route, CheckSquare } from 'lucide-react';
+import ProgressCard from '@/components/strategy-builder/ProgressCard';
 
 export default function StrategyBuilderPage() {
   const { user, loading } = useAuth();
@@ -17,8 +18,7 @@ export default function StrategyBuilderPage() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      // In a real app with enforced auth, you would redirect
-      // router.push('/login');
+      router.push('/login');
     }
   }, [user, loading, router]);
 
@@ -33,37 +33,37 @@ export default function StrategyBuilderPage() {
       description: 'Understand your brand, market, and competitors to build a solid foundation for your strategy.',
       link: '/strategy-builder/discovery-questionnaire',
       icon: <FileText className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      completionKey: 'strategyBuilder_discoveryCompleted',
     },
     {
       title: 'Set Your Goals',
       description: 'Define clear, measurable objectives for your marketing efforts with AI-powered suggestions.',
       link: '/strategy-builder/set-your-goals',
       icon: <Target className="w-6 h-6" style={{ color: '#00fff9' }} />,
-    },
-    {
-      title: 'Marketing Roadmap',
-      description: 'Develop a strategic plan with actionable steps and timelines, drafted with AI assistance.',
-      link: '/strategy-builder/marketing-roadmap',
-      icon: <Route className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      completionKey: 'strategyBuilder_goalsCompleted',
     },
     {
       title: 'CRM Best Practices',
       description: 'Learn how to effectively manage customer relationships with a comprehensive checklist and tips.',
       link: '/strategy-builder/crm-best-practices',
       icon: <CheckSquare className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      completionKey: 'strategyBuilder_crmCompleted',
     },
   ];
 
   return (
     <div className="container mx-auto py-8 px-4 space-y-12">
-      <Card className="shadow-lg border-none">
+      <Card className="shadow-lg border-none bg-transparent">
         <CardHeader className="text-center">
           <Compass className="w-16 h-16 text-primary mx-auto mb-4" />
           <CardTitle className="text-3xl font-bold text-primary font-dmSans">Strategy Builder Hub</CardTitle>
           <CardDescription className="text-lg text-muted-foreground">
-            Craft a winning marketing strategy with our guided tools and insights.
+            Craft a winning marketing strategy with our guided tools. Complete all sections to unlock your success badge!
           </CardDescription>
         </CardHeader>
+        <CardContent>
+          <ProgressCard sections={strategySections} />
+        </CardContent>
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
