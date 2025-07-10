@@ -88,11 +88,12 @@ const Header = () => {
           <Image
             src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
             alt="xveil.ai logo"
-            width={100}
+            width={30}
             height={30}
             className="h-auto"
             priority
           />
+          <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
         <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
@@ -157,11 +158,12 @@ const Header = () => {
                     <Image
                       src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
                       alt="xveil.ai logo"
-                      width={100}
+                      width={30}
                       height={30}
                       className="h-auto"
                       priority
                     />
+                    <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
                 </Link>
                 <SheetClose asChild>
                     <Button variant="ghost" size="icon">
