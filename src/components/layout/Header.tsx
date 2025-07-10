@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -96,7 +96,7 @@ const Header = () => {
           <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
-        <div className="flex-1 flex items-center justify-end">
+        <div className="flex items-center justify-end">
           <nav className="hidden md:flex items-center space-x-1">
             {mainNavLinks.map(link => (
                <NavLink key={link.href} href={link.href}>
@@ -112,8 +112,9 @@ const Header = () => {
                 ))}
                  <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="text-sm px-3">
+                      <Button variant="ghost" className="text-sm px-3 flex items-center gap-1">
                         More 
+                        <ChevronDown className="w-4 h-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
