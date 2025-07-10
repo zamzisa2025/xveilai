@@ -103,7 +103,7 @@ const Header = () => {
             </NavLink>
           ))}
           {!loading && user && (
-            <div className="flex items-center gap-x-1">
+            <>
               {primaryUserNavLinks.map(link => (
                 <NavLink key={link.href} href={link.href}>
                     {link.label}
@@ -125,7 +125,7 @@ const Header = () => {
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
-            </div>
+            </>
           )}
           {!loading && !user && authNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
