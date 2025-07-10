@@ -33,12 +33,8 @@ const socialMetrics = [
 const followerChartData = [
   { platform: 'Facebook', followers: 5200 },
   { platform: 'Instagram', followers: 7800 },
-  { platform: 'Twitter/X', followers: 2300 },
   { platform: 'TikTok', followers: 15500 },
-  { platform: 'LinkedIn', followers: 1800 },
   { platform: 'YouTube', followers: 6700 },
-  { platform: 'Pinterest', followers: 3100 },
-  { platform: 'Reddit', followers: 950 },
 ];
 
 const followerChartConfig = {
@@ -53,30 +49,14 @@ const followerChartConfig = {
     label: 'Instagram',
     color: 'hsl(var(--chart-2))',
   },
-  twitter: {
-    label: 'Twitter/X',
-    color: 'hsl(var(--chart-5))',
-  },
   tiktok: {
     label: 'TikTok',
     color: 'hsl(var(--chart-6))',
-  },
-  linkedin: {
-    label: 'LinkedIn',
-    color: 'hsl(var(--chart-1))',
   },
   youtube: {
     label: 'YouTube',
     color: 'hsl(var(--chart-4))',
   },
-  pinterest: {
-    label: 'Pinterest',
-    color: 'hsl(var(--chart-7))',
-  },
-  reddit: {
-    label: 'Reddit',
-    color: 'hsl(var(--chart-8))',
-  }
 } satisfies ChartConfig;
 
 const socialPlatformChartData = followerChartData.map(item => ({
@@ -88,9 +68,8 @@ const socialPlatformChartData = followerChartData.map(item => ({
 const engagementRateData = [
   { platform: 'Facebook', rate: 3.5 },
   { platform: 'Instagram', rate: 5.2 },
-  { platform: 'Twitter/X', rate: 1.8 },
   { platform: 'TikTok', rate: 12.5 },
-  { platform: 'LinkedIn', rate: 2.2 },
+  { platform: 'YouTube', rate: 4.8 },
 ];
 
 const engagementRateChartConfig = {
@@ -103,9 +82,8 @@ const engagementRateChartConfig = {
   },
   facebook: { label: "Facebook" },
   instagram: { label: "Instagram" },
-  twitter: { label: "Twitter/X" },
   tiktok: { label: "TikTok" },
-  linkedin: { label: "LinkedIn" },
+  youtube: { label: "YouTube" },
 } satisfies ChartConfig;
 
 const handleFacebookConnect = () => {
