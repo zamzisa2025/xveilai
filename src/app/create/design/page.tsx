@@ -8,6 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Palette, ArrowRight } from 'lucide-react';
+import CanvaEmbed from '@/components/canva/CanvaEmbed';
 
 export default function DesignPage() {
   const { user, loading } = useAuth();
@@ -23,10 +24,13 @@ export default function DesignPage() {
     return <LoadingSpinner message="Loading Design Editor..." />;
   }
 
-  const handleSaveAndContinue = () => {
+  const handleSaveAndContinue = (designId: string) => {
+    // This function will be triggered by the CanvaEmbed component when the design is complete.
     // In the future, this will trigger the Canva export and upload logic.
     // For now, it just navigates to the next step.
-    console.log('Simulating save and continue...');
+    console.log(`Simulating save and continue for design ID: ${designId}...`);
+    // Here we would pass the designId or resulting image URL to the next page.
+    // For now, we just navigate.
     router.push('/create/configure');
   };
 
@@ -41,22 +45,17 @@ export default function DesignPage() {
                 1. Create Your Design
               </CardTitle>
             </div>
-            <Button onClick={handleSaveAndContinue}>
-              Save & Continue
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
+            {/* The primary action is now implicitly handled by closing the Canva editor */}
+            <p className="text-sm text-muted-foreground">Close the editor when you're done to continue.</p>
           </div>
           <CardDescription className="text-md text-muted-foreground pl-12">
-            Use the editor below to create your visual content. When you're done, click "Save & Continue".
+            Use the editor below to create your visual content.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {/* This is the placeholder for the embedded Canva experience. */}
           <div className="w-full h-[70vh] bg-muted/50 border-2 border-dashed rounded-lg flex items-center justify-center">
-            <div className="text-center text-muted-foreground">
-              <h3 className="text-lg font-semibold">Canva Editor Goes Here</h3>
-              <p>This is the placeholder for the embedded Canva experience.</p>
-            </div>
+             <CanvaEmbed onSaveAndContinue={handleSaveAndContinue} />
           </div>
         </CardContent>
       </Card>
