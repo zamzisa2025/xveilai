@@ -16,53 +16,12 @@ export default function CanvaEmbed({ onSaveAndContinue }: CanvaEmbedProps) {
 
   useEffect(() => {
     const createDesign = async () => {
-      try {
-        const response = await fetch('/api/canva', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ designType: 'SocialMediaPost' }), // Defaulting to square post
-        });
-
-        const data = await response.json();
-
-        if (data.success) {
-          setEmbedUrl(data.embedUrl);
-          setDesignId(data.designId);
-        } else {
-          setError(data.error || 'An unknown error occurred while creating the design.');
-        }
-      } catch (err) {
-        console.error("Failed to fetch from Canva API route:", err);
-        setError('Failed to connect to the server to create a design.');
-      } finally {
-        setLoading(false);
-      }
+      setError('The Canva integration is temporarily unavailable due to a package issue. We are working on a fix.');
+      setLoading(false);
     };
 
     createDesign();
   }, []);
-
-  // Handling the message from the Canva iFrame when the design is "completed" (closed)
-  useEffect(() => {
-    const handleCanvaMessage = (event: MessageEvent) => {
-      if (event.origin !== 'https://www.canva.com') {
-        return;
-      }
-      
-      const { type, data } = event.data;
-
-      if (type === 'COMPLETION' && data.status === 'SUCCESS' && designId) {
-        console.log(`[CanvaEmbed] Canva design process completed for designId: ${designId}. Triggering save and continue.`);
-        onSaveAndContinue(designId);
-      }
-    };
-
-    window.addEventListener('message', handleCanvaMessage);
-    return () => {
-      window.removeEventListener('message', handleCanvaMessage);
-    };
-  }, [designId, onSaveAndContinue]);
-
 
   if (loading) {
     return <LoadingSpinner message="Initializing Canva Editor..." />;
@@ -72,14 +31,14 @@ export default function CanvaEmbed({ onSaveAndContinue }: CanvaEmbedProps) {
     return (
       <div className="w-full h-full bg-destructive/10 border-2 border-dashed border-destructive/50 rounded-lg flex items-center justify-center p-4">
         <div className="text-center text-destructive">
-          <h3 className="text-lg font-semibold">Error Loading Editor</h3>
+          <h3 className="text-lg font-semibold">Editor Unavailable</h3>
           <p>{error}</p>
-          <p className="text-xs mt-2">Please ensure the `CANVA_API_KEY` is correctly set in your .env file and the server is running.</p>
         </div>
       </div>
     );
   }
 
+  // This part will not be reached in the current state
   if (embedUrl) {
     return (
       <iframe
@@ -91,5 +50,5 @@ export default function CanvaEmbed({ onSaveAndContinue }: CanvaEmbedProps) {
     );
   }
 
-  return null; // Should not happen if loading/error states are handled
+  return null;
 }
