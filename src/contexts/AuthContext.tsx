@@ -32,7 +32,7 @@ const MOCK_USER: FirebaseUser = {
   toJSON: () => ({}),
 };
 // Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
-export const USE_REAL_AUTH = false; 
+export const USE_REAL_AUTH = true; 
 // --- END MOCK USER ---
 
 
@@ -77,16 +77,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setupFCM = useCallback(async () => {
-      if (typeof window !== 'undefined' && messaging && firebaseConfig.vapidKey && firebaseConfig.vapidKey !== "YOUR_VAPID_KEY_HERE" && Notification) {
+      if (typeof window !== 'undefined' && messaging && firebaseConfig.vapidKey && firebaseConfig.vapidKey !== "YOUR_VAPID_KEY_HERE" && 'Notification' in window) {
         try {
           const permission = await Notification.requestPermission();
           if (permission === 'granted') {
+            console.log('[[AuthContext_FCM_Setup]] Notification permission granted.');
             const currentToken = await getToken(messaging, { vapidKey: firebaseConfig.vapidKey });
             if (currentToken) {
               console.log('[[AuthContext_FCM_Setup]] FCM Token obtained:', currentToken);
+              // TODO: Send this token to your server to store it against the user
             } else {
-              console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available.');
+              console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available. Request a new one.');
             }
+          } else {
+            console.log('[[AuthContext_FCM_Setup]] Notification permission denied.');
           }
         } catch (err) {
           console.error('[[AuthContext_FCM_Setup]] An error occurred during FCM setup:', err);
@@ -94,8 +98,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         onMessage(messaging, (payload) => {
           console.log('[[AuthContext_FCM_onMessage]] Foreground message received: ', payload);
-          alert(`Foreground Message: ${payload.notification?.title} - ${payload.notification?.body}`);
+          // For now, we'll just use a simple alert. A custom toast would be better.
+          alert(`New Message: ${payload.notification?.title}\n${payload.notification?.body}`);
         });
+      } else {
+          console.log('[[AuthContext_FCM_Setup]] FCM setup skipped. Conditions not met (missing messaging, vapidKey, or Notification API).');
       }
   }, []);
 
@@ -127,7 +134,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     // This effect handles redirection logic based on the auth state
-    if (!loading && USE_REAL_AUTH) {
+    if (!loading) { // Removed USE_REAL_AUTH check to allow redirects even in mock mode if desired
       const isAuthPage = pathname === '/login' || pathname === '/register';
       const isHomePage = pathname === '/';
       
@@ -136,7 +143,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           router.push('/dashboard');
         }
       } else {
-        if (!isAuthPage && !isHomePage) {
+        // Only redirect non-authed users if real auth is enabled
+        if (USE_REAL_AUTH && !isAuthPage && !isHomePage) {
           router.push('/login');
         }
       }

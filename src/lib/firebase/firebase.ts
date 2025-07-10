@@ -1,15 +1,14 @@
-
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
-import { getMessaging, type Messaging } from 'firebase/messaging'; // Import Messaging
+import { getMessaging, type Messaging } from 'firebase/messaging';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from './config';
 
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 let db: Firestore | undefined;
-let messaging: Messaging | undefined; // Declare messaging variable
+let messaging: Messaging | undefined;
 let storage: FirebaseStorage | undefined;
 
 console.log('[Firebase] File loaded. Attempting to initialize Firebase...');
@@ -36,8 +35,6 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
       storage = getStorage(app);
       console.log('[Firebase] Storage instance obtained successfully.');
       
-      // Initialize Firebase Messaging
-      // Check if window is defined for client-side execution
       if (typeof window !== 'undefined') {
         try {
             messaging = getMessaging(app);
@@ -55,8 +52,7 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
     console.log('[Firebase] Firebase Initialization Attempt COMPLETE.');
   } catch (error: any) {
     console.error('[Firebase] CRITICAL: Firebase Initialization FAILED. Error_Name:', error.name, 'Error_Message:', error.message);
-    // console.error("[Firebase] Full error object:", error); // Temporarily commented for cleaner logs
   }
 }
 
-export { app, auth, db, messaging, storage }; // Export messaging and storage
+export { app, auth, db, messaging, storage };

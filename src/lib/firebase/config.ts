@@ -24,9 +24,9 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   );
 }
 
-if (!firebaseConfig.vapidKey) {
+if (!firebaseConfig.vapidKey || firebaseConfig.vapidKey === 'YOUR_VAPID_KEY_HERE') {
   console.warn(
-    '[Firebase Config] VAPID key for FCM is missing. Web push notifications will not work. Please set NEXT_PUBLIC_FIREBASE_VAPID_KEY in your .env.local file. You can generate this key in your Firebase Project Settings > Cloud Messaging > Web Push certificates.'
+    '[Firebase Config] VAPID key for FCM is missing or is a placeholder. Web push notifications will not work. Please set NEXT_PUBLIC_FIREBASE_VAPID_KEY in your .env.local file. You can generate this key in your Firebase Project Settings > Cloud Messaging > Web Push certificates.'
   );
 }
 
