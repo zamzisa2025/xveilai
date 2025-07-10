@@ -76,14 +76,14 @@ export default function DiscoverySummaryDisplay({ summary }: DiscoverySummaryDis
                     The AI's summary is only as good as the information you provide. For a more accurate analysis, try refining your Business Profile.
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <ul className="list-disc list-outside pl-5 space-y-2 text-muted-foreground text-sm">
-                    <li>If Strengths are missing, try being more specific in your `Unique Selling Proposition` or `Brand Pillars`.</li>
-                    <li>If Weaknesses seem generic, be more candid about your `Competitors` and their advantages.</li>
-                    <li>If Opportunities aren't relevant, provide more detail on your `Target Audience` and their `Audience Pain Points`.</li>
-                    <li>If Threats are unclear, expand on the `Competitors` and any challenges you see in your `Niche`.</li>
+            <CardContent>
+                <ul className="list-disc list-outside pl-5 space-y-3 text-muted-foreground text-sm">
+                    <li>If the <strong>Strengths</strong> are missing, try elaborating on what makes your business unique in the `Unique Selling Proposition` or `Brand Pillars` sections of your profile.</li>
+                    <li>If the <strong>Weaknesses</strong> seem too generic, provide a more candid description of your `Key Competitors` and what they do well.</li>
+                    <li>For more relevant <strong>Opportunities</strong>, enhance the description of your `Target Audience` and the specific `Audience Pain Points` they face.</li>
+                    <li>If the <strong>Threats</strong> are unclear, expand on your `Key Competitors` and mention any challenges you foresee in your `Business Niche`.</li>
                 </ul>
-                <Button asChild className="mt-4">
+                <Button asChild className="mt-6">
                     <Link href="/dashboard">
                         <Edit className="w-4 h-4 mr-2" />
                         Tweak Your Business Profile
