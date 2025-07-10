@@ -12,6 +12,9 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FileText, Send, Facebook, Instagram, Music, Cloud } from 'lucide-react';
 import Link from 'next/link';
+import { useImageStore } from '@/store/imageStore';
+import Image from 'next/image';
+
 
 const socialPlatforms = [
   { id: 'facebook', name: 'Facebook', icon: <Facebook className="w-5 h-5 text-blue-600" /> },
@@ -23,12 +26,17 @@ const socialPlatforms = [
 export default function ConfigurePage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const { imageUrl } = useImageStore();
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
     }
-  }, [user, loading, router]);
+    // If user lands here without an image, send them back to start
+    if (!loading && !imageUrl) {
+        router.push('/create/design');
+    }
+  }, [user, loading, router, imageUrl]);
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Configuration..." />;
@@ -59,11 +67,15 @@ export default function ConfigurePage() {
           {/* Left Column: Preview */}
           <div className="space-y-4">
             <Label className="font-semibold text-lg">Content Preview</Label>
-            <div className="w-full aspect-square bg-muted/50 border rounded-lg flex items-center justify-center">
-              <div className="text-center text-muted-foreground">
-                <p className="font-semibold">Your uploaded image will be displayed here.</p>
-                <p className="text-sm">This is a placeholder.</p>
-              </div>
+            <div className="w-full aspect-square bg-muted/50 border rounded-lg flex items-center justify-center overflow-hidden">
+                {imageUrl ? (
+                    <Image src={imageUrl} alt="Uploaded design preview" width={500} height={500} className="object-contain w-full h-full" />
+                ) : (
+                    <div className="text-center text-muted-foreground">
+                        <p className="font-semibold">Your uploaded image will be displayed here.</p>
+                        <p className="text-sm">Go back to upload an image.</p>
+                    </div>
+                )}
             </div>
           </div>
 

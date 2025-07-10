@@ -8,17 +8,23 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Palette, ArrowRight, UploadCloud, ExternalLink, FileImage } from 'lucide-react';
+import { useImageStore } from '@/store/imageStore';
+
 
 export default function DesignPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const { setImageUrl, clearImageUrl } = useImageStore();
+
 
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
     }
-  }, [user, loading, router]);
+     // Clear any previous image when mounting this page
+    clearImageUrl();
+  }, [user, loading, router, clearImageUrl]);
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Design Step..." />;
@@ -28,15 +34,14 @@ export default function DesignPage() {
     const file = event.target.files?.[0];
     if (file) {
       setUploadedFile(file);
-      // In a real app, you would start the upload process here.
-      // For now, we just set the state to enable the next step.
+      // Create a temporary local URL for preview and store it
+      const localUrl = URL.createObjectURL(file);
+      setImageUrl(localUrl);
       console.log(`File selected: ${file.name}`);
     }
   };
 
   const handleContinue = () => {
-    // In a real app, this would be enabled after a successful upload.
-    // It would navigate to the next step with the URL of the uploaded image.
     if (uploadedFile) {
         console.log("Proceeding to configure page...");
         router.push('/create/configure');
@@ -87,7 +92,7 @@ export default function DesignPage() {
                  {uploadedFile && (
                     <div className="mt-4 flex items-center justify-center text-sm text-green-600">
                         <FileImage className="w-4 h-4 mr-2" />
-                        <span>{uploadedFile.name} ready for upload.</span>
+                        <span>{uploadedFile.name} selected and ready.</span>
                     </div>
                  )}
             </div>
