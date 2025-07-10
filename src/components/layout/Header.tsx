@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Menu, X, LogOut, UserCircle, LayoutDashboard, Lightbulb, Zap, BookOpen, HomeIcon, BarChartHorizontalBig, Compass, SettingsIcon, ChevronDown } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from '@/components/ui/sheet';
+import { Menu, X, LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { handleLogout } from '@/actions/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -26,7 +26,7 @@ const NavLink = ({ href, children, onClick }: { href: string; children: React.Re
     <Link href={href} passHref>
       <Button
         variant={isActive ? 'secondary' : 'ghost'}
-        className={`justify-start w-full text-sm px-3 ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
+        className={`justify-start w-full text-sm px-2 ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
         onClick={onClick}
       >
         {children}
@@ -47,7 +47,6 @@ const Header = () => {
       const result = await handleLogout();
       if (result.success) {
         toast({ title: 'Logged out successfully!' });
-        // AuthContext should handle redirect to login page
       } else {
          toast({ title: 'Logout Failed', description: result.message || 'Could not log out.', variant: 'destructive' });
       }
@@ -58,25 +57,25 @@ const Header = () => {
   };
 
   const mainNavLinks = [
-    { href: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4 mr-2" /> },
+    { href: '/', label: 'Home' },
   ];
 
   const primaryUserNavLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4 mr-2" /> },
-    { href: '/strategy-builder', label: 'Strategy Builder', icon: <Compass className="w-4 h-4 mr-2" /> },
-    { href: '/analytics-dashboard', label: 'Analytics', icon: <BarChartHorizontalBig className="w-4 h-4 mr-2" /> },
-    { href: '/ai-prompts', label: 'AI Prompts', icon: <Lightbulb className="w-4 h-4 mr-2" /> },
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/strategy-builder', label: 'Strategy Builder' },
+    { href: '/analytics-dashboard', label: 'Analytics' },
+    { href: '/ai-prompts', label: 'AI Prompts' },
   ];
   
   const secondaryUserNavLinks = [
-    { href: '/creator-hub', label: 'Creator Hub', icon: <BookOpen className="w-4 h-4 mr-2" /> },
-    { href: '/ai-tools', label: 'AI Tools', icon: <Zap className="w-4 h-4 mr-2" /> },
-    { href: '/settings', label: 'Settings', icon: <SettingsIcon className="w-4 h-4 mr-2" /> },
+    { href: '/creator-hub', label: 'Creator Hub' },
+    { href: '/ai-tools', label: 'AI Tools' },
+    { href: '/settings', label: 'Settings' },
   ];
 
   const authNavLinks = [
-    { href: '/login', label: 'Login', icon: <UserCircle className="w-4 h-4 mr-2" /> },
-    { href: '/register', label: 'Register', icon: <UserCircle className="w-4 h-4 mr-2" /> },
+    { href: '/login', label: 'Login' },
+    { href: '/register', label: 'Register' },
   ];
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
@@ -99,23 +98,19 @@ const Header = () => {
         <nav className="hidden md:flex items-center space-x-1">
           {mainNavLinks.map(link => (
              <NavLink key={link.href} href={link.href}>
-                <div className="flex items-center">
-                    {link.icon} {link.label}
-                </div>
+                {link.label}
             </NavLink>
           ))}
           {!loading && user && (
             <div className="flex items-center gap-x-1">
               {primaryUserNavLinks.map(link => (
                 <NavLink key={link.href} href={link.href}>
-                    <div className="flex items-center">
-                        {link.icon} {link.label}
-                    </div>
+                    {link.label}
                 </NavLink>
               ))}
                <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="text-sm px-3">
+                    <Button variant="ghost" className="text-sm px-2">
                       More <ChevronDown className="w-4 h-4 ml-1" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -123,7 +118,6 @@ const Header = () => {
                     {secondaryUserNavLinks.map(link => (
                       <Link href={link.href} passHref key={link.href}>
                         <DropdownMenuItem className="cursor-pointer">
-                          {link.icon}
                           <span>{link.label}</span>
                         </DropdownMenuItem>
                       </Link>
@@ -134,13 +128,11 @@ const Header = () => {
           )}
           {!loading && !user && authNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
-                <div className="flex items-center">
-                    {link.icon} {link.label}
-                </div>
+                {link.label}
             </NavLink>
           ))}
           {!loading && user && (
-            <Button variant="ghost" onClick={onLogout} className="text-sm px-3">
+            <Button variant="ghost" onClick={onLogout} className="text-sm px-2">
               <LogOut className="w-4 h-4 mr-2" /> Logout
             </Button>
           )}
@@ -155,70 +147,60 @@ const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[340px] p-0 flex flex-col bg-background">
-              <SheetHeader className="p-6 pb-0">
-                <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
-                  <div className="flex justify-between items-center mb-6">
-                     <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
-                        <Image
-                          src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
-                          alt="xveil.ai logo"
-                          width={30}
-                          height={30}
-                          className="h-auto"
-                          priority
-                        />
-                        <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
-                    </Link>
-                    <SheetClose asChild>
-                        <Button variant="ghost" size="icon">
-                            <X className="h-6 w-6" />
-                            <span className="sr-only">Close menu</span>
-                        </Button>
-                    </SheetClose>
-                  </div>
+               <SheetHeader className="p-4 flex flex-row justify-between items-center space-y-0">
+                  <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
+                      <Image
+                        src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
+                        alt="xveil.ai logo"
+                        width={30}
+                        height={30}
+                        className="h-auto"
+                        priority
+                      />
+                      <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
+                  </Link>
+                  <SheetClose asChild>
+                      <Button variant="ghost" size="icon">
+                          <X className="h-6 w-6" />
+                          <span className="sr-only">Close menu</span>
+                      </Button>
+                  </SheetClose>
+                  <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
               </SheetHeader>
-              <div className="flex-grow p-6 pt-0 overflow-y-auto">
-                  <nav className="flex flex-col space-y-2">
+              <div className="flex flex-col h-full">
+                <nav className="flex-grow p-4 space-y-2">
                     {mainNavLinks.map(link => (
                       <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                        <div className="flex items-center">
-                            {link.icon} {link.label}
-                        </div>
+                        {link.label}
                       </NavLink>
                     ))}
                     {!loading && user && (
                       <>
                         {primaryUserNavLinks.map(link => (
                           <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                            <div className="flex items-center">
-                                {link.icon} {link.label}
-                            </div>
+                            {link.label}
                           </NavLink>
                         ))}
                         {secondaryUserNavLinks.map(link => (
                           <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                            <div className="flex items-center">
-                                {link.icon} {link.label}
-                            </div>
+                            {link.label}
                           </NavLink>
                         ))}
                       </>
                     )}
                     {!loading && !user && authNavLinks.map(link => (
                       <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                        <div className="flex items-center">
-                            {link.icon} {link.label}
-                        </div>
+                        {link.label}
                       </NavLink>
                     ))}
-                  </nav>
-              </div>
-              <div className="mt-auto p-6 border-t">
-                {!loading && user && (
-                  <Button variant="ghost" onClick={onLogout} className="justify-start w-full text-sm">
-                    <LogOut className="w-4 h-4 mr-2" /> Logout
-                  </Button>
-                )}
+                </nav>
+                <div className="mt-auto p-4 border-t">
+                  {!loading && user && (
+                    <Button variant="ghost" onClick={onLogout} className="justify-start w-full text-sm">
+                      <LogOut className="w-4 h-4 mr-2" /> Logout
+                    </Button>
+                  )}
+                </div>
               </div>
             </SheetContent>
           </Sheet>
