@@ -13,6 +13,8 @@ import type { BusinessProfile } from '@/types';
 import { generateMarketingRoadmap, type GenerateMarketingRoadmapInput, type GenerateMarketingRoadmapOutput } from '@/ai/flows/generate-marketing-roadmap';
 import ReactMarkdown from 'react-markdown'; // For rendering markdown content
 
+const COMPLETION_KEY = 'strategyBuilder_roadmapCompleted';
+
 export default function MarketingRoadmapPage() {
   const { user, loading: authLoading, businessProfile } = useAuth();
   const router = useRouter();
@@ -64,6 +66,7 @@ export default function MarketingRoadmapPage() {
       try {
         const result = await generateMarketingRoadmap(input);
         setRoadmapOutput(result);
+        localStorage.setItem(COMPLETION_KEY, 'true'); // Mark as completed
         toast({
           title: 'AI Draft Roadmap Generated!',
           description: 'Review your suggested roadmap below.',
@@ -127,7 +130,7 @@ export default function MarketingRoadmapPage() {
             <Card className="mt-6 bg-destructive/10 border-destructive/30">
               <CardHeader>
                 <CardTitle className="text-destructive flex items-center"><AlertTriangle className="w-5 h-5 mr-2" /> Error Generating Roadmap</CardTitle>
-              </CardHeader>
+              </Header>
               <CardContent>
                 <p>{error}</p>
               </CardContent>

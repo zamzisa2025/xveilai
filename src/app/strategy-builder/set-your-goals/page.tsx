@@ -12,6 +12,8 @@ import { useToast } from '@/hooks/use-toast';
 import type { BusinessProfile } from '@/types';
 import { generateGoalSuggestions, type GenerateGoalSuggestionsInput, type GenerateGoalSuggestionsOutput } from '@/ai/flows/generate-goal-suggestions';
 
+const COMPLETION_KEY = 'strategyBuilder_goalsCompleted';
+
 export default function SetYourGoalsPage() {
   const { user, loading: authLoading, businessProfile } = useAuth();
   const router = useRouter();
@@ -61,6 +63,7 @@ export default function SetYourGoalsPage() {
       try {
         const result = await generateGoalSuggestions(input);
         setSuggestions(result);
+        localStorage.setItem(COMPLETION_KEY, 'true'); // Mark as completed
         toast({
           title: 'AI Goal Suggestions Generated!',
           description: 'Review the suggestions below.',

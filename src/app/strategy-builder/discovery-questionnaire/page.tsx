@@ -26,6 +26,8 @@ const questionnaireSchema = z.object({
 
 type QuestionnaireFormData = z.infer<typeof questionnaireSchema>;
 
+const COMPLETION_KEY = 'strategyBuilder_discoveryCompleted';
+
 export default function DiscoveryQuestionnairePage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -56,6 +58,7 @@ export default function DiscoveryQuestionnairePage() {
       try {
         const result = await generateDiscoverySummary(data as GenerateDiscoverySummaryInput);
         setAiSummary(result);
+        localStorage.setItem(COMPLETION_KEY, 'true'); // Mark as completed
         toast({
           title: 'AI Summary Generated!',
           description: 'Your SWOT-lite analysis is ready below.',

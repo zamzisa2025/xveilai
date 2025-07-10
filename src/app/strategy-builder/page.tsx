@@ -1,31 +1,78 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Compass, FileText, Target, Route, CheckSquare } from 'lucide-react'; // Added CheckSquare
+import { Compass, FileText, Target, Route, CheckSquare } from 'lucide-react';
+import ProgressCard from '@/components/strategy-builder/ProgressCard';
+import { getCrmChecklistProgress } from '@/actions/crmProgress';
+import type { CrmChecklistProgress } from '@/types';
+
+// Define keys for tracking completion in localStorage
+const COMPLETION_KEYS = {
+  discovery: 'strategyBuilder_discoveryCompleted',
+  goals: 'strategyBuilder_goalsCompleted',
+  roadmap: 'strategyBuilder_roadmapCompleted',
+};
 
 export default function StrategyBuilderPage() {
-  const { user, loading } = useAuth(); // Using mock user from AuthContext workaround
+  const { user, loading } = useAuth();
   const router = useRouter();
+  const [progress, setProgress] = useState(0);
+  const [loadingProgress, setLoadingProgress] = useState(true);
 
   useEffect(() => {
-    // This logic is for the temporary workaround.
-    // If real auth were in place, AuthContext would handle redirection.
-    if (!loading && !user && typeof window !== 'undefined') {
-      console.log("[StrategyBuilderPage] No user and not loading (AuthContext workaround). This check might be redundant if AuthContext correctly redirects.");
-      // Consider if redirection is even needed here if AuthContext is robust
-      // router.push('/login');
+    if (loading) return;
+    if (!user) {
+      // No redirection needed in dev mode with mock user
+      // if (USE_REAL_AUTH) router.push('/login'); 
+    } else {
+      calculateProgress();
     }
-  }, [user, loading, router]);
+  }, [user, loading]);
 
-  // This logic is for the temporary workaround.
-  if (loading || (!user && typeof window !== 'undefined')) { // Added window check for SSR safety
+  const calculateProgress = async () => {
+    setLoadingProgress(true);
+    let completedSections = 0;
+    
+    // 1. Check Discovery Questionnaire
+    if (localStorage.getItem(COMPLETION_KEYS.discovery) === 'true') {
+      completedSections++;
+    }
+
+    // 2. Check Set Your Goals
+    if (localStorage.getItem(COMPLETION_KEYS.goals) === 'true') {
+      completedSections++;
+    }
+
+    // 3. Check Marketing Roadmap
+    if (localStorage.getItem(COMPLETION_KEYS.roadmap) === 'true') {
+      completedSections++;
+    }
+    
+    // 4. Check CRM Best Practices
+    try {
+      if (user?.uid) {
+        const crmProgress: CrmChecklistProgress | null = await getCrmChecklistProgress(user.uid);
+        if (crmProgress && Object.values(crmProgress).some(val => val === true)) {
+          completedSections++;
+        }
+      }
+    } catch (error) {
+      console.error("Failed to fetch CRM progress:", error);
+    }
+
+    setProgress((completedSections / 4) * 100);
+    setLoadingProgress(false);
+  };
+
+
+  if (loading || (!user && typeof window !== 'undefined') || loadingProgress) {
     return <LoadingSpinner message="Loading Strategy Builder..." />;
   }
 
@@ -67,6 +114,8 @@ export default function StrategyBuilderPage() {
           </CardDescription>
         </CardHeader>
       </Card>
+
+      <ProgressCard progress={progress} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {strategySections.map((section) => (
