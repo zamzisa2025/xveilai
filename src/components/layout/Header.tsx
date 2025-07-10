@@ -26,7 +26,7 @@ const NavLink = ({ href, children, onClick }: { href: string; children: React.Re
     <Link href={href} passHref>
       <Button
         variant={isActive ? 'secondary' : 'ghost'}
-        className={`justify-start w-full text-sm ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
+        className={`justify-start w-full text-sm px-3 ${isActive ? 'font-semibold text-primary' : 'text-foreground'}`}
         onClick={onClick}
       >
         {children}
@@ -140,7 +140,7 @@ const Header = () => {
             </NavLink>
           ))}
           {!loading && user && (
-            <Button variant="ghost" onClick={onLogout} className="text-sm">
+            <Button variant="ghost" onClick={onLogout} className="text-sm px-3">
               <LogOut className="w-4 h-4 mr-2" /> Logout
             </Button>
           )}
