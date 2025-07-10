@@ -19,8 +19,8 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'MarketMaestro',
-  description: 'Your AI-Powered Marketing Agency in One Place',
+  title: 'xveil.ai',
+  description: 'Your AI-Powered Platform for Growth',
 };
 
 export default function RootLayout({

@@ -118,7 +118,7 @@ export default function SettingsPage() {
             <CardTitle className="text-2xl font-bold text-primary font-dmSans">Notification Preferences</CardTitle>
           </div>
           <CardDescription className="text-md text-muted-foreground">
-            Manage how and when you receive updates and alerts from MarketMaestro. Changes are saved automatically.
+            Manage how and when you receive updates and alerts from xveil.ai. Changes are saved automatically.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
@@ -133,7 +133,7 @@ export default function SettingsPage() {
                 <Label htmlFor="inAppNotifications" className="flex flex-col space-y-1">
                   <span>Enable In-App Notifications</span>
                   <span className="font-normal leading-snug text-muted-foreground text-sm">
-                    Receive alerts and updates directly within the MarketMaestro app.
+                    Receive alerts and updates directly within the xveil.ai app.
                   </span>
                 </Label>
                 <Switch

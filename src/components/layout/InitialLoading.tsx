@@ -9,7 +9,7 @@ const InitialLoading = ({ children }: { children: ReactNode }) => {
   const { loading: authLoading } = useAuth(); // Use the loading state from context
 
   if (authLoading) {
-    return <LoadingSpinner message="Initializing MarketMaestro..." />;
+    return <LoadingSpinner message="Initializing xveil.ai..." />;
   }
 
   return <>{children}</>;

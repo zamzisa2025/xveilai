@@ -60,7 +60,7 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
             {mode === 'login' ? 'Welcome Back!' : 'Create Your Account'}
           </CardTitle>
           <CardDescription className="text-center text-muted-foreground">
-            {mode === 'login' ? 'Log in to access your dashboard.' : 'Sign up to get started with MarketMaestro.'}
+            {mode === 'login' ? 'Log in to access your dashboard.' : 'Sign up to get started with xveil.ai.'}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>

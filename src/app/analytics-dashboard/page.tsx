@@ -19,7 +19,7 @@ import { facebookConfig } from '@/lib/firebase/config'; // Import Facebook confi
 const socialMetrics = [
   { label: 'Follower Growth', value: '+12.5%', icon: <TrendingUp className="w-6 h-6" style={{ color: 'hsl(var(--chart-1))' }} /> },
   { label: 'Engagement Rate', value: '4.2%', icon: <Heart className="w-6 h-6" style={{ color: 'hsl(var(--chart-2))' }} /> },
-  { label: 'Top Hashtag', value: '#MarketMaestro', icon: <Search className="w-6 h-6" style={{ color: 'hsl(var(--chart-3))' }} /> },
+  { label: 'Top Hashtag', value: '#xveilAI', icon: <Search className="w-6 h-6" style={{ color: 'hsl(var(--chart-3))' }} /> },
   { label: 'Sentiment Score', value: 'Positive', icon: <Smile className="w-6 h-6" style={{ color: 'hsl(var(--chart-8))' }} /> },
   { label: 'Competitor Rank', value: '2nd', icon: <Trophy className="w-6 h-6" style={{ color: 'hsl(var(--chart-7))' }} /> },
   { label: 'Trending Topic', value: 'AI Marketing', icon: <BarChart3 className="w-6 h-6" style={{ color: 'hsl(var(--chart-5))' }} /> },

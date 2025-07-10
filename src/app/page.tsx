@@ -31,10 +31,10 @@ export default function HomePage() {
       <section className="w-full py-16 md:py-24 text-center">
         <div className="container mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-primary font-dmSans">
-            Your AI-Powered Marketing Agency <span className="text-accent">in One Place</span>
+            Supercharge Your Growth with <span className="text-accent">xveil.ai</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
-            MarketMaestro gives you all the tools you need to grow your brand — from AI content creation to social media analytics and more.
+            xveil.ai gives you all the tools you need to grow your brand — from AI content creation to social media analytics and more.
           </p>
           <Button asChild size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90 transition-opacity text-lg font-medium">
             <Link href="/register">Get Started Free</Link>
@@ -61,7 +61,7 @@ export default function HomePage() {
 
        <section className="w-full py-12 md:py-20 text-center">
         <div className="container mx-auto px-6">
-          <h2 className="text-3xl font-bold text-primary font-dmSans mb-6">Ready to Become a MarketMaestro?</h2>
+          <h2 className="text-3xl font-bold text-primary font-dmSans mb-6">Ready to join xveil.ai?</h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
             Join thousands of creators and businesses transforming their marketing strategy.
           </p>
