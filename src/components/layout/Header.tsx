@@ -96,7 +96,7 @@ const Header = () => {
           <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
-        <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <nav className="hidden md:flex items-center space-x-1">
           {mainNavLinks.map(link => (
              <NavLink key={link.href} href={link.href}>
                 <div className="flex items-center">
@@ -104,31 +104,33 @@ const Header = () => {
                 </div>
             </NavLink>
           ))}
-          {!loading && user && primaryUserNavLinks.map(link => (
-            <NavLink key={link.href} href={link.href}>
-                <div className="flex items-center">
-                    {link.icon} {link.label}
-                </div>
-            </NavLink>
-          ))}
-           {!loading && user && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-sm px-3">
-                  More <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {secondaryUserNavLinks.map(link => (
-                  <Link href={link.href} passHref key={link.href}>
-                    <DropdownMenuItem className="cursor-pointer">
-                      {link.icon}
-                      <span>{link.label}</span>
-                    </DropdownMenuItem>
-                  </Link>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+          {!loading && user && (
+            <div className="flex items-center gap-x-1">
+              {primaryUserNavLinks.map(link => (
+                <NavLink key={link.href} href={link.href}>
+                    <div className="flex items-center">
+                        {link.icon} {link.label}
+                    </div>
+                </NavLink>
+              ))}
+               <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="text-sm px-3">
+                      More <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {secondaryUserNavLinks.map(link => (
+                      <Link href={link.href} passHref key={link.href}>
+                        <DropdownMenuItem className="cursor-pointer">
+                          {link.icon}
+                          <span>{link.label}</span>
+                        </DropdownMenuItem>
+                      </Link>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
           )}
           {!loading && !user && authNavLinks.map(link => (
             <NavLink key={link.href} href={link.href}>
