@@ -78,10 +78,10 @@ export default function DiscoverySummaryDisplay({ summary }: DiscoverySummaryDis
             </CardHeader>
             <CardContent className="space-y-4">
                 <ul className="list-disc list-outside pl-5 space-y-2 text-muted-foreground text-sm">
-                    <li>If **Strengths** are missing, try being more specific in your `Unique Selling Proposition` or `Brand Pillars`.</li>
-                    <li>If **Weaknesses** seem generic, be more candid about your `Competitors` and their advantages.</li>
-                    <li>If **Opportunities** aren't relevant, provide more detail on your `Target Audience` and their `Audience Pain Points`.</li>
-                    <li>If **Threats** are unclear, expand on the `Competitors` and any challenges you see in your `Niche`.</li>
+                    <li>If Strengths are missing, try being more specific in your `Unique Selling Proposition` or `Brand Pillars`.</li>
+                    <li>If Weaknesses seem generic, be more candid about your `Competitors` and their advantages.</li>
+                    <li>If Opportunities aren't relevant, provide more detail on your `Target Audience` and their `Audience Pain Points`.</li>
+                    <li>If Threats are unclear, expand on the `Competitors` and any challenges you see in your `Niche`.</li>
                 </ul>
                 <Button asChild className="mt-4">
                     <Link href="/dashboard">
