@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FileText, Send, Facebook, Instagram, Music, Cloud } from 'lucide-react';
+import { FileText, Send, Facebook, Instagram, Music, Cloud, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useImageStore } from '@/store/imageStore';
 import Image from 'next/image';
@@ -103,9 +103,10 @@ export default function ConfigurePage() {
               </div>
             </div>
             
-            <div className="flex justify-end space-x-4">
+            <div className="flex justify-between items-center">
                 <Button variant="outline" onClick={() => router.push('/create/design')}>
-                    Back to Upload
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back
                 </Button>
                 <Button onClick={handlePublish}>
                   Publish Now <Send className="w-4 h-4 ml-2" />

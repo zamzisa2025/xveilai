@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Palette, ArrowRight, UploadCloud, ExternalLink, FileImage } from 'lucide-react';
+import { Palette, ArrowRight, UploadCloud, ExternalLink, FileImage, ArrowLeft } from 'lucide-react';
 import { useImageStore } from '@/store/imageStore';
 
 
@@ -97,7 +97,11 @@ export default function DesignPage() {
                  )}
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-between items-center">
+                <Button variant="outline" onClick={() => router.push('/dashboard')}>
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back
+                </Button>
                 <Button onClick={handleContinue} disabled={!uploadedFile}>
                     Save & Continue <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
