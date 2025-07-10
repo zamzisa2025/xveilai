@@ -22,7 +22,7 @@ const LinkCard = ({ title, description, link, icon, categoryColor = 'bg-primary'
         {description && <CardDescription className="text-sm text-muted-foreground flex-grow">{description}</CardDescription>}
       </CardHeader>
       <CardContent className="mt-auto pt-0">
-        <Button variant="outline" asChild className="w-full border-primary text-primary hover:bg-primary/10">
+        <Button variant="outline" asChild className="w-full border-primary text-primary hover:bg-primary/10 hover:text-foreground">
           <a href={link} target="_blank" rel="noopener noreferrer">
             Open Link <ExternalLink className="ml-2 h-4 w-4" />
           </a>
