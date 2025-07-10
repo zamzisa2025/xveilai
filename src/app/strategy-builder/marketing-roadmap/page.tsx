@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext'; // Using mock user from AuthContext workaround
+import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { ChevronLeft, Route, Lightbulb, Loader2, Sparkles, AlertTriangle } from 
 import { useToast } from '@/hooks/use-toast';
 import type { BusinessProfile } from '@/types';
 import { generateMarketingRoadmap, type GenerateMarketingRoadmapInput, type GenerateMarketingRoadmapOutput } from '@/ai/flows/generate-marketing-roadmap';
-import ReactMarkdown from 'react-markdown'; // For rendering markdown content
+import ReactMarkdown from 'react-markdown';
 import { cn } from "@/lib/utils";
 
 const COMPLETION_KEY = 'strategyBuilder_roadmapCompleted';
@@ -24,12 +24,9 @@ export default function MarketingRoadmapPage() {
   const [roadmapOutput, setRoadmapOutput] = useState<GenerateMarketingRoadmapOutput | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-
-  // This useEffect handles redirection if the user is not authenticated
-  // For now, with the mock user, it mainly ensures the component doesn't try to operate without context
   useEffect(() => {
-    if (!authLoading && !user && typeof window !== 'undefined') {
-      router.push('/login'); // Or back to strategy builder, or show an error
+    if (!authLoading && !user) {
+      router.push('/login');
     }
   }, [user, authLoading, router]);
 
@@ -67,7 +64,7 @@ export default function MarketingRoadmapPage() {
       try {
         const result = await generateMarketingRoadmap(input);
         setRoadmapOutput(result);
-        localStorage.setItem(COMPLETION_KEY, 'true'); // Mark as completed
+        localStorage.setItem(COMPLETION_KEY, 'true');
         toast({
           title: 'AI Draft Roadmap Generated!',
           description: 'Review your suggested roadmap below.',
