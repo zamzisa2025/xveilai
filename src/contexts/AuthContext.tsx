@@ -12,6 +12,30 @@ import { auth, messaging } from '@/lib/firebase/firebase';
 import { firebaseConfig } from '@/lib/firebase/config';
 import { getToken, onMessage } from 'firebase/messaging';
 
+// --- MOCK USER FOR DEVELOPMENT ---
+const MOCK_USER_ID_FOR_APP_ACCESS = "DEV_USER_001";
+const MOCK_USER: FirebaseUser = {
+  uid: MOCK_USER_ID_FOR_APP_ACCESS,
+  email: 'dev@example.com',
+  displayName: 'Dev User',
+  photoURL: null,
+  emailVerified: true,
+  isAnonymous: false,
+  metadata: {},
+  providerData: [],
+  providerId: 'firebase',
+  // Required stubs for FirebaseUser type
+  delete: async () => {},
+  getIdToken: async () => 'mock-token',
+  getIdTokenResult: async () => ({ token: 'mock-token', expirationTime: '', authTime: '', issuedAtTime: '', signInProvider: null, signInSecondFactor: null, claims: {} }),
+  reload: async () => {},
+  toJSON: () => ({}),
+};
+// Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
+const USE_REAL_AUTH = false; 
+// --- END MOCK USER ---
+
+
 interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
@@ -42,29 +66,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         console.log(`[[AuthContext_fetchProfile]] Profile found for ${userIdToFetch}:`, profile.name);
         setBusinessProfile(profile);
       } else {
-        console.log(`[[AuthContext_fetchProfile]] No profile found for ${userIdToFetch}. A default will be created upon registration.`);
-        setBusinessProfile(null); // Explicitly set to null if not found
+        console.log(`[[AuthContext_fetchProfile]] No profile found for ${userIdToFetch}.`);
+        setBusinessProfile(null);
       }
     } catch (error) {
-      console.error(`[[AuthContext_fetchProfile]] Error fetching/creating profile for ${userIdToFetch}:`, error);
+      console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${userIdToFetch}:`, error);
       setBusinessProfile(null);
     }
   }, []);
 
   const setupFCM = useCallback(async () => {
-      console.log('[[AuthContext_FCM_Setup]] Attempting to set up FCM.');
       if (typeof window !== 'undefined' && messaging && firebaseConfig.vapidKey && firebaseConfig.vapidKey !== "YOUR_VAPID_KEY_HERE" && Notification) {
-        console.log('[[AuthContext_FCM_Setup]] FCM prerequisites met.');
         try {
           const permission = await Notification.requestPermission();
-          console.log(`[[AuthContext_FCM_Setup]] Notification permission status: ${permission}`);
-
           if (permission === 'granted') {
-            console.log('[[AuthContext_FCM_Setup]] Notification permission granted. Attempting to get FCM token...');
             const currentToken = await getToken(messaging, { vapidKey: firebaseConfig.vapidKey });
             if (currentToken) {
               console.log('[[AuthContext_FCM_Setup]] FCM Token obtained:', currentToken);
-              // TODO: Send this token to your server and store it associated with the user
             } else {
               console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available.');
             }
@@ -77,50 +95,52 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           console.log('[[AuthContext_FCM_onMessage]] Foreground message received: ', payload);
           alert(`Foreground Message: ${payload.notification?.title} - ${payload.notification?.body}`);
         });
-      } else {
-        console.warn('[[AuthContext_FCM_Setup]] FCM prerequisites NOT met.');
       }
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        console.log(`[AuthContext] onAuthStateChanged: User is signed in. UID: ${firebaseUser.uid}`);
-        setUser(firebaseUser);
-        await fetchBusinessProfileCallback(firebaseUser.uid);
-        await setupFCM(); // Setup FCM for the logged-in user
-      } else {
-        console.log('[AuthContext] onAuthStateChanged: User is signed out.');
-        setUser(null);
-        setBusinessProfile(null);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+    if (USE_REAL_AUTH) {
+      const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+          console.log(`[AuthContext] onAuthStateChanged: User is signed in. UID: ${firebaseUser.uid}`);
+          setUser(firebaseUser);
+          await fetchBusinessProfileCallback(firebaseUser.uid);
+          await setupFCM();
+        } else {
+          console.log('[AuthContext] onAuthStateChanged: User is signed out.');
+          setUser(null);
+          setBusinessProfile(null);
+        }
+        setLoading(false);
+      });
+      return () => unsubscribe();
+    } else {
+      // Use the mock user for development
+      console.log(`[AuthContext] Using MOCK_USER with UID: ${MOCK_USER.uid}`);
+      setUser(MOCK_USER);
+      fetchBusinessProfileCallback(MOCK_USER.uid).finally(() => {
+        setLoading(false);
+      });
+    }
   }, [fetchBusinessProfileCallback, setupFCM]);
 
   useEffect(() => {
-    if (!loading) {
+    // This effect handles redirection logic based on the auth state
+    if (!loading && USE_REAL_AUTH) {
       const isAuthPage = pathname === '/login' || pathname === '/register';
       const isHomePage = pathname === '/';
       
       if (user) {
-        // If user is logged in and on an auth page, redirect them away.
         if (isAuthPage) {
-          console.log(`[AuthContext] User logged in, redirecting from auth page to /dashboard.`);
           router.push('/dashboard');
         }
       } else {
-        // If user is not logged in, and not on a public page, redirect to login.
         if (!isAuthPage && !isHomePage) {
-          console.log(`[AuthContext] No user, redirecting from protected page ${pathname} to /login.`);
           router.push('/login');
         }
       }
     }
   }, [user, loading, pathname, router]);
-
 
   const value = {
     user,
