@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ListChecks, Users, DatabaseZap, BarChartBig, Briefcase, MessageCircle, UserCheck, Settings2, TrendingUp, Loader2 } from 'lucide-react';
+import { ChevronLeft, ListChecks, Users, DatabaseZap, BarChartBig, Briefcase, MessageCircle, UserCheck, Settings2, TrendingUp, Loader2, Target, Heart, Bot, FileText, PiggyBank, Route as RouteIcon, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import type { CrmChecklistProgress } from '@/types';
 import { getCrmChecklistProgress, saveCrmChecklistProgress } from '@/actions/crmProgress';
@@ -29,94 +29,85 @@ interface ChecklistSectionData {
 const crmSectionsData: ChecklistSectionData[] = [
   {
     id: 'strategy',
-    title: 'Strategy & Planning',
-    icon: <Settings2 className="w-6 h-6 text-accent" />,
+    title: '1. Getting Started: The Plan',
+    icon: <RouteIcon className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'strategy_define_goals', text: 'Define clear CRM goals aligned with overall business objectives.' },
-      { id: 'strategy_identify_stakeholders', text: 'Identify key CRM stakeholders and form a dedicated project team.' },
-      { id: 'strategy_map_customer_journey', text: 'Map out your current customer journey to identify CRM integration points.' },
-      { id: 'strategy_choose_crm_system', text: 'Choose a CRM system that fits your business size, needs, and budget.' },
-      { id: 'strategy_develop_implementation_plan', text: 'Develop a phased implementation plan with realistic timelines and milestones.' },
-      { id: 'strategy_secure_budget', text: 'Secure necessary budget and resources for CRM software, training, and maintenance.' },
+      { id: 'strategy_define_goals', text: 'What do you want a CRM to do for you? (e.g., "get more organized," "follow up with leads faster")' },
+      { id: 'strategy_identify_stakeholders', text: 'Who on your team will use the CRM? (e.g., just you, your sales person)' },
+      { id: 'strategy_map_customer_journey', text: 'Draw the path a customer takes from discovering you to buying from you.' },
+      { id: 'strategy_choose_crm_system', text: 'Have you picked a CRM software that fits your budget and needs? (e.g., HubSpot, Zoho)' },
+      { id: 'strategy_secure_budget', text: 'Set aside a budget for the CRM software and any setup help you might need.' },
     ],
   },
   {
     id: 'data_management',
-    title: 'Data Management & Quality',
+    title: '2. Keeping Your Data Clean',
     icon: <DatabaseZap className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'data_entry_processes', text: 'Establish clear data entry processes and standards for all users.' },
-      { id: 'data_define_fields', text: 'Define mandatory and optional fields for contact, company, and deal records.' },
-      { id: 'data_cleansing_schedule', text: 'Implement a regular schedule for data cleansing, de-duplication, and enrichment.' },
-      { id: 'data_backup_recovery', text: 'Ensure robust data backup and recovery procedures are in place.' },
-      { id: 'data_privacy_compliance', text: 'Comply with all relevant data privacy regulations (e.g., GDPR, CCPA).' },
-      { id: 'data_integrate_systems', text: 'Integrate data from other relevant business systems (e.g., website, email marketing, accounting).' },
-      { id: 'data_segmentation_strategy', text: 'Develop a customer data segmentation strategy for targeted communications and analysis.' },
+      { id: 'data_entry_processes', text: 'Decide on one consistent way to enter customer names and info.' },
+      { id: 'data_define_fields', text: 'Figure out what key info you MUST have for every contact (e.g., email, phone number).' },
+      { id: 'data_cleansing_schedule', text: 'Plan to clean up old or duplicate contacts once every few months.' },
+      { id: 'data_privacy_compliance', text: 'Are you following privacy rules? (e.g., letting people unsubscribe from emails)' },
+      { id: 'data_segmentation_strategy', text: 'Group your contacts into lists. (e.g., "New Leads," "Past Customers," "Newsletter Subscribers")' },
     ],
   },
   {
     id: 'sales_process',
-    title: 'Sales Process Optimization',
+    title: '3. Improving Your Sales Process',
     icon: <TrendingUp className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'sales_define_pipeline', text: 'Clearly define and standardize your sales pipeline stages within the CRM.' },
-      { id: 'sales_automate_tasks', text: 'Automate routine sales tasks like follow-up reminders, email sequences, and data entry where possible.' },
-      { id: 'sales_log_interactions', text: 'Ensure all customer interactions (emails, calls, meetings, notes) are logged in the CRM.' },
-      { id: 'sales_lead_scoring', text: 'Implement lead scoring mechanisms to prioritize high-potential leads for sales focus.' },
-      { id: 'sales_generate_forecasts', text: 'Utilize CRM data to generate accurate sales forecasts and performance reports.' },
-      { id: 'sales_mobile_access', text: 'Provide mobile access to the CRM for sales representatives who are often on the go.' },
-      { id: 'sales_team_training', text: 'Train sales teams on how to effectively use CRM features to manage leads and close deals.' },
+      { id: 'sales_define_pipeline', text: 'Define your sales steps in the CRM. (e.g., "Contacted," "Meeting Booked," "Won")' },
+      { id: 'sales_automate_tasks', text: 'Set up automatic reminders for you to follow up with potential customers.' },
+      { id: 'sales_log_interactions', text: 'Log every email, call, and meeting with a contact so you don\'t forget.' },
+      { id: 'sales_lead_scoring', text: 'Create a simple way to rank your best leads. (e.g., "Hot," "Warm," "Cold")' },
+      { id: 'sales_team_training', text: 'Make sure everyone who uses the CRM knows how it works.' },
     ],
   },
   {
     id: 'marketing_integration',
-    title: 'Marketing Integration',
-    icon: <Briefcase className="w-6 h-6 text-accent" />,
+    title: '4. Connecting Your Marketing',
+    icon: <Bot className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'marketing_integrate_automation', text: 'Integrate your CRM with marketing automation platforms for seamless lead flow.' },
-      { id: 'marketing_track_roi', text: 'Track marketing campaign performance and attribute ROI using CRM data.' },
-      { id: 'marketing_personalize_messages', text: 'Leverage CRM data (segments, purchase history, interactions) to personalize marketing messages.' },
-      { id: 'marketing_lead_nurturing', text: 'Implement lead nurturing workflows triggered by CRM data and lead behavior.' },
-      { id: 'marketing_capture_leads', text: 'Capture leads from website forms, landing pages, and social media directly into the CRM.' },
-      { id: 'marketing_refine_personas', text: 'Use CRM insights to refine target audience definitions and marketing personas.' },
+      { id: 'marketing_integrate_automation', text: 'Connect your email marketing tool (e.g., Mailchimp) to your CRM.' },
+      { id: 'marketing_track_roi', text: 'Use the CRM to see which marketing efforts are bringing in the most customers.' },
+      { id: 'marketing_personalize_messages', text: 'Use customer info from your CRM to send more personal emails.' },
+      { id: 'marketing_lead_nurturing', text: 'Set up a simple welcome email series for new contacts in your CRM.' },
+      { id: 'marketing_capture_leads', text: 'Connect your website\'s contact form to automatically add leads to your CRM.' },
     ],
   },
   {
     id: 'customer_service',
-    title: 'Customer Service Excellence',
-    icon: <MessageCircle className="w-6 h-6 text-accent" />,
+    title: '5. Providing Great Customer Service',
+    icon: <Heart className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'service_manage_tickets', text: 'Utilize the CRM to manage customer support tickets, inquiries, and service requests efficiently.' },
-      { id: 'service_360_view', text: 'Provide customer service agents with a 360-degree view of customer history and interactions.' },
-      { id: 'service_track_metrics', text: 'Track key customer service metrics (e.g., first response time, resolution time, customer satisfaction).' },
-      { id: 'service_knowledge_base', text: 'Develop and maintain a comprehensive knowledge base, accessible via or integrated with the CRM.' },
-      { id: 'service_personalize_interactions', text: 'Personalize customer service interactions using information stored in the CRM.' },
-      { id: 'service_gather_feedback', text: 'Gather customer feedback through the CRM and use it for service improvement.' },
+      { id: 'service_manage_tickets', text: 'Use the CRM to track and manage customer questions and problems.' },
+      { id: 'service_360_view', text: 'Give your support team access to a contact\'s full history to provide better help.' },
+      { id: 'service_track_metrics', text: 'Track how quickly you respond to and resolve customer issues.' },
+      { id: 'service_knowledge_base', text: 'Create a simple FAQ document to answer common customer questions.' },
+      { id: 'service_gather_feedback', text: 'Set up a way to ask for customer feedback after helping them.' },
     ],
   },
   {
     id: 'analytics_reporting',
-    title: 'Analytics & Reporting',
+    title: '6. Understanding Your Results',
     icon: <BarChartBig className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'analytics_define_kpis', text: 'Define key CRM metrics and Key Performance Indicators (KPIs) that align with business goals.' },
-      { id: 'analytics_create_dashboards', text: 'Create customized dashboards and reports tailored to different user roles and departments.' },
-      { id: 'analytics_analyze_data', text: 'Regularly analyze CRM data to identify trends, opportunities, and areas for improvement.' },
-      { id: 'analytics_measure_performance', text: 'Use CRM reports to measure sales performance, marketing effectiveness, and customer service quality.' },
-      { id: 'analytics_share_insights', text: 'Share relevant CRM insights and reports with key stakeholders across the organization.' },
+      { id: 'analytics_define_kpis', text: 'Decide on the most important numbers to track. (e.g., "New Leads This Month")' },
+      { id: 'analytics_create_dashboards', text: 'Create one main dashboard in your CRM showing your most important numbers.' },
+      { id: 'analytics_analyze_data', text: 'Look at your CRM data monthly to spot patterns or trends.' },
+      { id: 'analytics_share_insights', text: 'Share interesting findings with your team.' },
     ],
   },
   {
     id: 'user_adoption',
-    title: 'User Adoption & Training',
-    icon: <UserCheck className="w-6 h-6 text-accent" />,
+    title: '7. Getting Your Team Onboard',
+    icon: <Users className="w-6 h-6 text-accent" />,
     items: [
-      { id: 'adoption_provide_training', text: 'Provide comprehensive and ongoing training for all CRM users.' },
-      { id: 'adoption_develop_documentation', text: 'Develop clear documentation, user guides, and FAQs for the CRM system.' },
-      { id: 'adoption_appoint_champions', text: 'Appoint CRM champions or super-users within teams to drive adoption and provide peer support.' },
-      { id: 'adoption_solicit_feedback', text: 'Actively solicit user feedback on the CRM and make iterative improvements based on their input.' },
-      { id: 'adoption_communicate_value', text: 'Clearly communicate the value and benefits of using the CRM to all employees.' },
-      { id: 'adoption_monitor_usage', text: 'Monitor CRM usage rates and address any adoption challenges proactively.' },
+      { id: 'adoption_provide_training', text: 'Provide initial training for everyone who will use the CRM.' },
+      { id: 'adoption_develop_documentation', text: 'Write down a simple, one-page guide on how your team should use the CRM.' },
+      { id: 'adoption_appoint_champions', text: 'Pick one person to be the "CRM expert" who can answer questions.' },
+      { id: 'adoption_solicit_feedback', text: 'Ask your team what they like and dislike about the CRM, and make adjustments.' },
+      { id: 'adoption_communicate_value', text: 'Regularly show your team how the CRM is helping save time or make more sales.' },
     ],
   },
 ];
@@ -129,14 +120,14 @@ export default function CrmBestPracticesPage() {
   const [isLoadingProgress, setIsLoadingProgress] = useState(true);
   const [checkedItems, setCheckedItems] = useState<CrmChecklistProgress>({});
 
-  const currentUserId = user?.uid; // This will be the MOCK_USER_ID_FOR_APP_ACCESS
+  const currentUserId = user?.uid; 
 
   useEffect(() => {
-    // This logic is for the temporary workaround.
-    // If real auth were in place, AuthContext would handle redirection.
     if (!authLoading && !user && typeof window !== 'undefined') {
-      // For the mock setup, we might not want to redirect if user is "mock user"
-      // router.push('/login');
+       // We don't want to redirect if using mock user.
+       if (USE_REAL_AUTH) {
+         router.push('/login');
+       }
     }
   }, [user, authLoading, router]);
 
@@ -181,19 +172,18 @@ export default function CrmBestPracticesPage() {
             description: result.message || 'Could not save your progress.',
             variant: 'destructive',
           });
-          // Optionally revert state if save fails, or implement retry
         } else {
             toast({
                 title: 'Progress Saved',
-                description: 'Your checklist progress has been saved.',
-                duration: 2000, // Shorter duration for quick feedback
+                description: 'Your checklist progress has been updated.',
+                duration: 2000, 
             });
         }
       });
     }
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) {
+  if (authLoading || (!user && typeof window !== 'undefined' && USE_REAL_AUTH)) {
     return <LoadingSpinner message="Loading CRM Best Practices..." />;
   }
   if (isLoadingProgress) {
@@ -214,7 +204,7 @@ export default function CrmBestPracticesPage() {
             <CardTitle className="text-2xl font-bold text-primary font-dmSans">CRM Best Practices Checklist</CardTitle>
           </div>
           <CardDescription className="text-md text-muted-foreground">
-            A comprehensive guide to unlock the full potential of your Customer Relationship Management. Check off items as you review or implement them. Your progress is saved automatically.
+            A simple guide to get the most out of your Customer Relationship Management (CRM) system. Check off items as you go—your progress is saved automatically.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -234,7 +224,7 @@ export default function CrmBestPracticesPage() {
                       disabled={isPending || !currentUserId}
                       className="mr-3"
                     />
-                    <Label htmlFor={item.id} className="text-muted-foreground cursor-pointer">
+                    <Label htmlFor={item.id} className="text-muted-foreground cursor-pointer flex-1">
                       {item.text}
                     </Label>
                   </li>
