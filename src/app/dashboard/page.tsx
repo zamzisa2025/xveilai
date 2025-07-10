@@ -167,7 +167,7 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           {isAudienceInsightsLoading && (
-            <div className="flex items-center space-x-2 text-muted-foreground">
+            <div className="flex items-center space-x-2 text-muted-foreground p-4">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span>Generating audience insights based on your profile...</span>
             </div>
@@ -176,10 +176,10 @@ export default function DashboardPage() {
             <AudienceInsightsDisplay insights={audienceInsights} />
           )}
           {!isAudienceInsightsLoading && !audienceInsights && businessProfile && (businessProfile?.niche || businessProfile?.product || businessProfile?.targetAudience) && (
-            <p className="text-muted-foreground">Could not load audience insights at this time. Please try saving your profile again.</p>
+            <p className="text-muted-foreground p-4">Could not load audience insights at this time. Please try saving your profile again.</p>
           )}
           {!isAudienceInsightsLoading && (!businessProfile || (!businessProfile.niche && !businessProfile.product && !businessProfile.targetAudience)) &&(
-             <p className="text-muted-foreground">Please provide more details in your Business Profile (especially Niche, Product, or Target Audience) to generate Audience Insights.</p>
+             <p className="text-muted-foreground p-4">Please provide more details in your Business Profile (especially Niche, Product, or Target Audience) to generate Audience Insights.</p>
           )}
         </CardContent>
       </Card>
@@ -200,7 +200,7 @@ export default function DashboardPage() {
             Important updates, performance shifts, and new opportunities identified by our AI will appear here. These insights are drawn from your connected accounts and market trends.
           </p>
           <div className="space-y-3">
-            <div className="p-3 bg-card border rounded-md shadow-sm">
+            <div className="p-3 border rounded-md shadow-sm">
               <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: Engagement Dip</h4>
               <p className="text-xs text-muted-foreground">
                 Your average engagement rate on Instagram posts has decreased by 12% in the last 7 days. 
@@ -209,7 +209,7 @@ export default function DashboardPage() {
                 </Link>
               </p>
             </div>
-            <div className="p-3 bg-card border rounded-md shadow-sm">
+            <div className="p-3 border rounded-md shadow-sm">
               <h4 className="font-semibold text-foreground text-sm mb-1">Example Opportunity: Trending Topic</h4>
               <p className="text-xs text-muted-foreground">
                 The topic "Sustainable DIY Home Decor" is gaining traction in your niche. Consider creating content around this.
@@ -218,7 +218,7 @@ export default function DashboardPage() {
                 </Link>
               </p>
             </div>
-             <div className="p-3 bg-card border rounded-md shadow-sm">
+             <div className="p-3 border rounded-md shadow-sm">
               <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: New Competitor Activity</h4>
               <p className="text-xs text-muted-foreground">
                 A new brand "EcoCrafters" has launched with a similar product line. Initial sentiment appears positive.
