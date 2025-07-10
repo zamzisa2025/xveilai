@@ -13,10 +13,10 @@ Your application uses Firebase services like Authentication, Firestore, and Stor
 Before you can upload files (like images for posts), you must activate the Storage bucket for your project.
 
 1.  **Go to the Firebase Console**: [console.firebase.google.com](https://console.firebase.google.com/)
-2.  **Select your project**: `marketmaestro-2u5rx`
+2.  **Select your project**: `marketmaestro-6dcc0`
 3.  In the left-hand menu, go to **Build > Storage**.
 4.  Click the **"Get started"** button.
 5.  You will be asked about security rules. Choose **"Start in production mode"** and click **"Next"**. We will update these rules with code later.
 6.  You will be asked to choose a location for your bucket. The default location is usually fine. Click **"Done"**.
 
-After a minute, your Storage bucket will be ready. You will then be able to see your bucket URL (e.g., `gs://marketmaestro-2u5rx.appspot.com`) and proceed with any command-line configurations for storage rules or CORS.
+After a minute, your Storage bucket will be ready. You will then be able to see your bucket URL (e.g., `gs://marketmaestro-6dcc0.appspot.com`) and proceed with any command-line configurations for storage rules or CORS.
