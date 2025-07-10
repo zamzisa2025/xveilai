@@ -166,9 +166,6 @@ export default function AnalyticsDashboardPage() {
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-pink-500/10 border-pink-500 text-pink-600">
               <Instagram className="w-6 h-6 mr-3" /> Connect Instagram
             </Button>
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-500/10 border-sky-500 text-sky-600">
-              <Twitter className="w-6 h-6 mr-3" /> Connect X (Twitter)
-            </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-700/10 border-blue-700 text-blue-800">
               <Linkedin className="w-6 h-6 mr-3" /> Connect LinkedIn
             </Button>
