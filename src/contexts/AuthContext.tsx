@@ -13,7 +13,7 @@ import { firebaseConfig } from '@/lib/firebase/config';
 import { getToken, onMessage } from 'firebase/messaging';
 
 // --- MOCK USER FOR DEVELOPMENT ---
-const MOCK_USER_ID_FOR_APP_ACCESS = "DEV_USER_001";
+export const MOCK_USER_ID_FOR_APP_ACCESS = "DEV_USER_001";
 const MOCK_USER: FirebaseUser = {
   uid: MOCK_USER_ID_FOR_APP_ACCESS,
   email: 'dev@example.com',
@@ -32,7 +32,7 @@ const MOCK_USER: FirebaseUser = {
   toJSON: () => ({}),
 };
 // Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
-const USE_REAL_AUTH = false; 
+export const USE_REAL_AUTH = false; 
 // --- END MOCK USER ---
 
 
@@ -54,23 +54,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
-    if (!userIdToFetch) {
-      console.warn('[[AuthContext_fetchProfile]] No userId provided, cannot fetch profile.');
+    const effectiveId = USE_REAL_AUTH ? userIdToFetch : MOCK_USER_ID_FOR_APP_ACCESS;
+    if (!effectiveId) {
+      console.warn('[[AuthContext_fetchProfile]] No effective userId, cannot fetch profile.');
       setBusinessProfile(null);
       return;
     }
-    console.log(`[[AuthContext_fetchProfile]] Attempting for UID: ${userIdToFetch}`);
+    console.log(`[[AuthContext_fetchProfile]] Attempting for UID: ${effectiveId}`);
     try {
-      const profile = await getBusinessProfile(userIdToFetch);
+      const profile = await getBusinessProfile(effectiveId);
       if (profile) {
-        console.log(`[[AuthContext_fetchProfile]] Profile found for ${userIdToFetch}:`, profile.name);
+        console.log(`[[AuthContext_fetchProfile]] Profile found for ${effectiveId}:`, profile.name);
         setBusinessProfile(profile);
       } else {
-        console.log(`[[AuthContext_fetchProfile]] No profile found for ${userIdToFetch}.`);
+        console.log(`[[AuthContext_fetchProfile]] No profile found for ${effectiveId}.`);
         setBusinessProfile(null);
       }
     } catch (error) {
-      console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${userIdToFetch}:`, error);
+      console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${effectiveId}:`, error);
       setBusinessProfile(null);
     }
   }, []);
