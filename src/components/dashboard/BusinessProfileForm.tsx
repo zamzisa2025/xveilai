@@ -227,7 +227,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Marketing Goals</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="What are your top 1-3 marketing objectives? (e.g., Increase brand awareness in the US market, generate 50 qualified leads per month, build an email list of 10,000 subscribers)" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="What are your top 1-3 marketing objectives? (e.g., Increase brand awareness in the market, generate 50 qualified leads per month, build an email list of 10,000 subscribers)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
