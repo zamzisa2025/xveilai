@@ -14,6 +14,7 @@ import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisp
 import type { BusinessProfile } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { generateAlerts, type GenerateAlertsInput, type GenerateAlertsOutput } from '@/ai/flows/generate-alerts';
 
 
 export default function DashboardPage() {
@@ -23,6 +24,8 @@ export default function DashboardPage() {
   const [isInsightLoading, setIsInsightLoading] = useState(false);
   const [audienceInsights, setAudienceInsights] = useState<GenerateAudienceInsightsOutput | null>(null);
   const [isAudienceInsightsLoading, setIsAudienceInsightsLoading] = useState(false);
+  const [alerts, setAlerts] = useState<GenerateAlertsOutput | null>(null);
+  const [isAlertsLoading, setIsAlertsLoading] = useState(false);
 
   useEffect(() => {
     const fetchNicheInsightForProfile = async (profileData: BusinessProfile | null) => {
@@ -77,10 +80,38 @@ export default function DashboardPage() {
       }
     };
     
+    const fetchAlertsForProfile = async (profileData: BusinessProfile | null) => {
+        if (profileData && profileData.marketingGoals && profileData.niche) {
+            setIsAlertsLoading(true);
+            setAlerts(null);
+            try {
+                const input: GenerateAlertsInput = {
+                    businessNiche: profileData.niche,
+                    marketingGoals: profileData.marketingGoals,
+                    competitors: profileData.competitors,
+                };
+                console.log(`[DashboardPage_Alerts] Fetching alerts with input:`, input);
+                const alertsResult = await generateAlerts(input);
+                setAlerts(alertsResult);
+                console.log(`[DashboardPage_Alerts] Alerts received.`);
+            } catch (error) {
+                console.error("[DashboardPage_Alerts] Error fetching alerts:", error);
+                setAlerts(null);
+            } finally {
+                setIsAlertsLoading(false);
+            }
+        } else if (profileData) {
+            console.log(`[DashboardPage_Alerts] Not enough info (marketing goals, niche) in profile for alerts.`);
+            setAlerts(null);
+            setIsAlertsLoading(false);
+        }
+    };
+
     // This now runs when businessProfile changes (e.g. after save or initial load)
     if (businessProfile !== undefined) { 
         fetchNicheInsightForProfile(businessProfile);
         fetchAudienceInsightsForProfile(businessProfile);
+        fetchAlertsForProfile(businessProfile);
     }
   }, [businessProfile]); 
 
@@ -188,44 +219,52 @@ export default function DashboardPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
-            <ShieldAlert className="w-7 h-7 text-accent" /> {/* Changed icon to ShieldAlert for better "alert" connotation */}
+            <ShieldAlert className="w-7 h-7 text-accent" />
             <CardTitle className="text-2xl font-bold text-primary font-dmSans">Proactive Insights & Alerts</CardTitle>
           </div>
           <CardDescription>
-            Stay ahead with AI-powered alerts and actionable recommendations based on your analytics and market data.
+            Stay ahead with AI-powered alerts and actionable recommendations based on your profile and market data.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
-            Important updates, performance shifts, and new opportunities identified by our AI will appear here. These insights are drawn from your connected accounts and market trends.
-          </p>
-          <div className="space-y-3">
-            <div className="p-3 border rounded-md shadow-sm">
-              <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: Engagement Dip</h4>
-              <p className="text-xs text-muted-foreground">
-                Your average engagement rate on Instagram posts has decreased by 12% in the last 7 days. 
-                <Link href="/analytics-dashboard" passHref>
-                  <Button variant="link" size="sm" className="text-accent p-0 ml-1 h-auto">View Analytics</Button>
-                </Link>
-              </p>
+          {isAlertsLoading && (
+            <div className="flex items-center space-x-2 text-muted-foreground p-4">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span>Scanning for new insights and alerts...</span>
             </div>
-            <div className="p-3 border rounded-md shadow-sm">
-              <h4 className="font-semibold text-foreground text-sm mb-1">Example Opportunity: Trending Topic</h4>
-              <p className="text-xs text-muted-foreground">
-                The topic "Sustainable DIY Home Decor" is gaining traction in your niche. Consider creating content around this.
-                <Link href="/ai-prompts" passHref>
-                  <Button variant="link" size="sm" className="text-accent p-0 ml-1 h-auto">Get AI Prompts</Button>
-                </Link>
-              </p>
+          )}
+          {!isAlertsLoading && alerts && alerts.alerts.length > 0 && (
+            <div className="space-y-3">
+              {alerts.alerts.map((alert, index) => (
+                <div key={index} className="p-3 shadow-sm rounded-md">
+                  <h4 className="font-semibold text-foreground text-sm mb-1">{alert.title}</h4>
+                  <p className="text-xs text-muted-foreground">{alert.description}</p>
+                  {alert.suggestedAction && (
+                    <Link href={alert.suggestedAction.link} passHref>
+                      <Button variant="link" size="sm" className="text-accent p-0 ml-0 h-auto text-xs">
+                        {alert.suggestedAction.text}
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              ))}
             </div>
-             <div className="p-3 border rounded-md shadow-sm">
-              <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: New Competitor Activity</h4>
-              <p className="text-xs text-muted-foreground">
-                A new brand "EcoCrafters" has launched with a similar product line. Initial sentiment appears positive.
-                 {/* Link to a future competitor analysis section in analytics */}
-              </p>
+          )}
+           {!isAlertsLoading && (!alerts || alerts.alerts.length === 0) && (
+            <div>
+                 <p className="text-sm text-muted-foreground">
+                    No new alerts right now. The AI continuously monitors for opportunities based on your profile. Fill out your profile more completely to get better alerts.
+                </p>
+                <div className="mt-4 space-y-3">
+                    <div className="p-3 shadow-sm rounded-md">
+                        <h4 className="font-semibold text-foreground text-sm mb-1">Example Alert: New Competitor Activity</h4>
+                        <p className="text-xs text-muted-foreground">
+                        A new brand "EcoCrafters" has launched with a similar product line. Initial sentiment appears positive.
+                        </p>
+                    </div>
+                </div>
             </div>
-          </div>
+          )}
           <p className="text-xs text-muted-foreground mt-4">
             Customize how you receive these alerts (in-app, email) in your 
             <Link href="/settings" passHref>
@@ -234,7 +273,6 @@ export default function DashboardPage() {
           </p>
         </CardContent>
       </Card>
-
     </div>
   );
 }

@@ -7,5 +7,6 @@ import '@/ai/flows/generate-audience-insights.ts';
 import '@/ai/flows/generate-discovery-summary.ts';
 import '@/ai/flows/generate-goal-suggestions.ts';
 import '@/ai/flows/generate-marketing-roadmap.ts';
-import '@/ai/flows/generate-caption-suggestions.ts'; // Added new flow
+import '@/ai/flows/generate-caption-suggestions.ts';
+import '@/ai/flows/generate-alerts.ts'; // Added new flow
     
