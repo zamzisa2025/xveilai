@@ -50,7 +50,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
       brandVoice: '', 
       brandPillars: '', 
       visualIdentityNotes: '',
-      customPromptsOrNotes: '', // New field initialized
+      customPromptsOrNotes: '',
     };
 
     console.log(`[handleRegister_V7_RestoredProfileSave] Attempting to set initial profile for UID: ${user.uid}`);
@@ -61,7 +61,6 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     return { success: true, userId: user.uid };
   } catch (error: any) {
     console.error(`[handleRegister_V7_RestoredProfileSave] Error during registration for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
-    // console.error(`[handleRegister_V7_RestoredProfileSave] Full error object:`, error); // Temporarily commented out for cleaner logs
 
     let errorMessage = 'Registration failed. Please try again.';
     if (error.code) {
@@ -113,7 +112,6 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
     console.error(`[handleLogin_V7] Error during login for email: ${email}. Code: ${error.code}, Message: ${error.message}`);
-    // console.error(`[handleLogin_V7] Full error object:`, error); // Temporarily commented out
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
@@ -155,7 +153,6 @@ export async function handleLogout(): Promise<AuthResult> {
   } catch (error: any)
 {
     console.error(`[handleLogout_V7] Error during logout. Code: ${error.code}, Message: ${error.message}`);
-    // console.error(`[handleLogout_V7] Full error object:`, error); // Temporarily commented out
     let errorMessage = 'Logout failed due to an unexpected error.';
     if (error.message && typeof error.message === 'string') {
       errorMessage = `Logout failed: ${error.message}`;
