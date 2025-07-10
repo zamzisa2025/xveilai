@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Award, Share2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ProgressCardProps {
   sections: Array<{
@@ -16,11 +17,18 @@ interface ProgressCardProps {
 
 const ProgressCard = ({ sections }: ProgressCardProps) => {
   const [progress, setProgress] = useState(0);
+  const { businessProfile } = useAuth();
 
   useEffect(() => {
     // This effect should run only on the client-side
     const totalSections = sections.length;
     if (totalSections === 0) return;
+
+    // Automatically mark discovery as complete if the profile has a name
+    // This is a proxy for the user having started to fill it out.
+    if (businessProfile?.name) {
+        localStorage.setItem('strategyBuilder_discoveryCompleted', 'true');
+    }
 
     const completedSections = sections.filter(section => localStorage.getItem(section.completionKey) === 'true').length;
     const calculatedProgress = (completedSections / totalSections) * 100;
@@ -28,6 +36,9 @@ const ProgressCard = ({ sections }: ProgressCardProps) => {
 
     // Optional: Listen for storage changes to update progress in real-time across tabs
     const handleStorageChange = () => {
+        if (businessProfile?.name) {
+            localStorage.setItem('strategyBuilder_discoveryCompleted', 'true');
+        }
         const updatedCompletedSections = sections.filter(section => localStorage.getItem(section.completionKey) === 'true').length;
         setProgress((updatedCompletedSections / totalSections) * 100);
     };
@@ -37,7 +48,7 @@ const ProgressCard = ({ sections }: ProgressCardProps) => {
         window.removeEventListener('storage', handleStorageChange);
     };
 
-  }, [sections]);
+  }, [sections, businessProfile]);
 
   const shareText = "I've just completed my marketing strategy foundation on xveil.ai! ✨ Ready to grow my brand. #MarketingStrategy #AIforMarketing #xveilAI";
   const facebookShareUrl = `https://www.facebook.com/sharer/sharer.php?u=https://xveil.ai&quote=${encodeURIComponent(shareText)}`;

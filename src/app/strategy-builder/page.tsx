@@ -29,7 +29,7 @@ export default function StrategyBuilderPage() {
   const strategySections = [
     {
       title: 'Discovery Questionnaire',
-      description: 'Understand your brand, market, and competitors to build a solid foundation for your strategy.',
+      description: 'The Business Profile on your dashboard now serves as your comprehensive discovery questionnaire.',
       link: '/strategy-builder/discovery-questionnaire',
       icon: <FileText className="w-6 h-6" style={{ color: '#00fff9' }} />,
       completionKey: 'strategyBuilder_discoveryCompleted',
