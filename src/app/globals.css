@@ -10,13 +10,13 @@ body {
 @layer base {
   :root {
     --background: 0 0% 100%; /* White */
-    --foreground: 300 14% 24%; /* Dark Purple for text */
+    --foreground: 0 0% 20%; /* #333333 */
 
     --card: 0 0% 100%; /* White for cards */
-    --card-foreground: 300 14% 24%; /* Dark Purple for text on cards */
+    --card-foreground: 0 0% 20%; /* #333333 */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 300 14% 24%;
+    --popover-foreground: 0 0% 20%;
 
     --primary: 275 100% 43%; /* Saturated Purple #9400D3 */
     --primary-foreground: 0 0% 100%; /* White for text on primary */
