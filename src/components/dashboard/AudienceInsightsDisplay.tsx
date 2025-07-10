@@ -44,7 +44,7 @@ export default function AudienceInsightsDisplay({ insights }: AudienceInsightsDi
       (!Array.isArray(insights.contentThemeSuggestions) || !insights.contentThemeSuggestions.length) && 
       (!Array.isArray(insights.specificContentIdeas) || !insights.specificContentIdeas.length)) {
     return (
-        <div className="flex flex-col items-center justify-center text-center p-6 bg-card rounded-lg shadow-sm">
+        <div className="flex flex-col items-center justify-center text-center p-6 bg-card rounded-lg">
             <AlertTriangle className="w-12 h-12 text-amber-500 mb-4" />
             <p className="text-lg font-semibold text-foreground">No Insights Generated</p>
             <p className="text-sm text-muted-foreground">The AI couldn't generate insights with the current profile information. Try adding more details to your Business Profile.</p>
@@ -62,7 +62,7 @@ export default function AudienceInsightsDisplay({ insights }: AudienceInsightsDi
           </h3>
           <Accordion type="single" collapsible className="w-full space-y-2">
             {insights.suggestedMarketingChannels.map((channel, index) => (
-              <AccordionItem value={`channel-${index}`} key={`channel-${index}`} className="bg-card border rounded-lg shadow-sm">
+              <AccordionItem value={`channel-${index}`} key={`channel-${index}`} className="bg-card border rounded-lg">
                 <AccordionTrigger className="px-4 py-3 text-left hover:no-underline text-base">
                   <div className="flex items-center space-x-3 w-full">
                     {getChannelIcon(channel.channelName)}
@@ -89,7 +89,7 @@ export default function AudienceInsightsDisplay({ insights }: AudienceInsightsDi
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {insights.contentThemeSuggestions.map((theme, index) => (
-              <Card key={`theme-${index}`} className="bg-card p-4 rounded-lg shadow-sm">
+              <Card key={`theme-${index}`} className="bg-card p-4 rounded-lg">
                 <div className="flex items-start">
                   <Lightbulb className="w-5 h-5 mr-3 mt-1 text-primary shrink-0" />
                   <p className="text-sm font-medium text-foreground">{theme}</p>
@@ -108,7 +108,7 @@ export default function AudienceInsightsDisplay({ insights }: AudienceInsightsDi
           </h3>
           <div className="space-y-4">
             {insights.specificContentIdeas.map((idea, index) => (
-              <Card key={`idea-${index}`} className="bg-card p-4 rounded-lg shadow-sm">
+              <Card key={`idea-${index}`} className="bg-card p-4 rounded-lg">
                 <CardHeader className="p-0 mb-2">
                     <CardTitle className="text-md font-semibold text-foreground">{idea.idea}</CardTitle>
                 </CardHeader>
