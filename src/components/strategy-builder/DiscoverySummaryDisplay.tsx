@@ -3,7 +3,9 @@
 
 import type { GenerateDiscoverySummaryOutput } from '@/ai/flows/generate-discovery-summary';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ThumbsUp, ThumbsDown, Lightbulb, AlertTriangle, Sparkles, FileText, CheckCircle } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Lightbulb, AlertTriangle, Sparkles, FileText, CheckCircle, Edit } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 interface DiscoverySummaryDisplayProps {
   summary: GenerateDiscoverySummaryOutput;
@@ -38,29 +40,57 @@ const SummarySection = ({ title, content, icon }: SummarySectionProps) => {
 
 export default function DiscoverySummaryDisplay({ summary }: DiscoverySummaryDisplayProps) {
   return (
-    <Card className="mt-8">
-      <CardHeader>
-          <div className="flex items-center space-x-3">
-              <Sparkles className="w-8 h-8 text-accent" />
-              <CardTitle className="text-2xl font-bold text-accent font-dmSans">AI Strategic Summary</CardTitle>
-          </div>
-          <CardDescription className="text-md text-muted-foreground pt-2">
-              Here is a high-level strategic overview based on your business profile.
-          </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-8">
-        <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-            <h4 className="font-semibold text-primary flex items-center mb-2"><FileText className="w-4 h-4 mr-2"/>Overall Assessment</h4>
-            <p className="text-sm text-muted-foreground">{summary.overallSummary}</p>
-        </div>
+    <div className="space-y-8">
+        <Card>
+          <CardHeader>
+              <div className="flex items-center space-x-3">
+                  <Sparkles className="w-8 h-8 text-accent" />
+                  <CardTitle className="text-2xl font-bold text-accent font-dmSans">AI Strategic Summary</CardTitle>
+              </div>
+              <CardDescription className="text-md text-muted-foreground pt-2">
+                  Here is a high-level strategic overview based on your business profile.
+              </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-8">
+            <div className="p-4 bg-primary/5 rounded-lg">
+                <h4 className="font-semibold text-primary flex items-center mb-2"><FileText className="w-4 h-4 mr-2"/>Overall Assessment</h4>
+                <p className="text-sm text-muted-foreground">{summary.overallSummary}</p>
+            </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <SummarySection title="Strengths" content={summary.strengths} icon={<ThumbsUp className="w-5 h-5 mr-2 text-green-600"/>} />
-          <SummarySection title="Weaknesses" content={summary.weaknesses} icon={<ThumbsDown className="w-5 h-5 mr-2 text-red-600"/>} />
-          <SummarySection title="Opportunities" content={summary.opportunities} icon={<Lightbulb className="w-5 h-5 mr-2 text-yellow-500"/>} />
-          <SummarySection title="Threats" content={summary.threats} icon={<AlertTriangle className="w-5 h-5 mr-2 text-orange-600"/>} />
-        </div>
-      </CardContent>
-    </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <SummarySection title="Strengths" content={summary.strengths} icon={<ThumbsUp className="w-5 h-5 mr-2 text-green-600"/>} />
+              <SummarySection title="Weaknesses" content={summary.weaknesses} icon={<ThumbsDown className="w-5 h-5 mr-2 text-red-600"/>} />
+              <SummarySection title="Opportunities" content={summary.opportunities} icon={<Lightbulb className="w-5 h-5 mr-2 text-yellow-500"/>} />
+              <SummarySection title="Threats" content={summary.threats} icon={<AlertTriangle className="w-5 h-5 mr-2 text-orange-600"/>} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <div className="flex items-center space-x-3">
+                    <Edit className="w-8 h-8 text-primary" />
+                    <CardTitle className="text-2xl font-bold text-primary font-dmSans">Not quite right? Get better results.</CardTitle>
+                </div>
+                <CardDescription className="text-md text-muted-foreground pt-2">
+                    The AI's summary is only as good as the information you provide. For a more accurate analysis, try refining your Business Profile.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <ul className="list-disc list-outside pl-5 space-y-2 text-muted-foreground text-sm">
+                    <li>If **Strengths** are missing, try being more specific in your `Unique Selling Proposition` or `Brand Pillars`.</li>
+                    <li>If **Weaknesses** seem generic, be more candid about your `Competitors` and their advantages.</li>
+                    <li>If **Opportunities** aren't relevant, provide more detail on your `Target Audience` and their `Audience Pain Points`.</li>
+                    <li>If **Threats** are unclear, expand on the `Competitors` and any challenges you see in your `Niche`.</li>
+                </ul>
+                <Button asChild className="mt-4">
+                    <Link href="/dashboard">
+                        <Edit className="w-4 h-4 mr-2" />
+                        Tweak Your Business Profile
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    </div>
   );
 }
