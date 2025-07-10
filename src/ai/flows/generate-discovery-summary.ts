@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Generates a SWOT-lite strategic summary based on user-provided discovery questionnaire answers.
@@ -81,4 +80,3 @@ const generateDiscoverySummaryFlow = ai.defineFlow(
     return output;
   }
 );
-
