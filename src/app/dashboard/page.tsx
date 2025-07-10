@@ -100,7 +100,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
-            <Card className="shadow-lg">
+            <Card>
                 <CardHeader>
                     <CardTitle className="text-2xl font-bold text-primary font-dmSans">Business Profile</CardTitle>
                     <CardDescription>Keep your business information up-to-date for tailored AI suggestions.</CardDescription>
@@ -111,7 +111,7 @@ export default function DashboardPage() {
             </Card>
         </div>
         <div className="lg:col-span-1 space-y-8">
-            <Card className="shadow-lg h-full">
+            <Card className="h-full">
                 <CardHeader>
                     <div className="flex items-center space-x-3">
                         <PlusSquare className="w-7 h-7 text-accent" />
@@ -129,7 +129,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <Card className="shadow-lg">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <Compass className="w-7 h-7 text-accent" />
@@ -157,7 +157,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* AI Audience Insights Card */}
-      <Card className="shadow-lg">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <Brain className="w-7 h-7 text-accent" />
@@ -185,7 +185,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* Proactive Insights & Alerts Card */}
-      <Card className="shadow-lg border-accent/30">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <ShieldAlert className="w-7 h-7 text-accent" /> {/* Changed icon to ShieldAlert for better "alert" connotation */}

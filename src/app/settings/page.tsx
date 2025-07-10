@@ -111,7 +111,7 @@ export default function SettingsPage() {
 
   return (
     <div className="container mx-auto py-8 px-4 space-y-12">
-      <Card className="shadow-lg border-primary/20">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <BellRing className="w-8 h-8 text-primary" />
@@ -170,7 +170,7 @@ export default function SettingsPage() {
                 />
               </div>
               {prefs.enableEmailSummaries && (
-                <Card className="p-4 bg-card shadow-sm">
+                <Card className="p-4 bg-card">
                   <Label className="text-base font-medium text-foreground">Summary Frequency</Label>
                   <RadioGroup
                     value={prefs.emailSummaryFrequency}

@@ -13,7 +13,7 @@ interface LinkCardProps {
 
 const LinkCard = ({ title, description, link, icon, categoryColor = 'bg-primary' }: LinkCardProps) => {
   return (
-    <Card className="shadow-md hover:shadow-lg transition-shadow duration-300 flex flex-col h-full">
+    <Card className="hover:shadow-xl transition-shadow duration-300 flex flex-col h-full">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between mb-2">
             {icon ? <div className={`p-2 rounded-full ${categoryColor} text-primary-foreground`}>{icon}</div> : <div className={`w-8 h-1 ${categoryColor} rounded-full`} />}

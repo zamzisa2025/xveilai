@@ -13,7 +13,7 @@ interface FeatureCardProps {
 const FeatureCard = ({ icon, title, description, borderColor }: FeatureCardProps) => {
   return (
     <Card className={cn(
-      "text-center shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out border-l-4",
+      "text-center hover:-translate-y-1 transition-all duration-300 ease-in-out border-l-4",
       borderColor
     )}>
       <CardHeader className="items-center">

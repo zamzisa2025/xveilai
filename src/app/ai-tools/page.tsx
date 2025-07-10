@@ -31,7 +31,7 @@ export default function AIToolsPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <Card className="mb-8 shadow-lg bg-transparent border-none">
+      <Card className="mb-8 bg-transparent">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary font-dmSans">Explore AI Marketing Tools</CardTitle>
           <CardDescription className="text-lg text-muted-foreground">

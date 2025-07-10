@@ -18,7 +18,7 @@ const AnalyticsCard = ({ title, value, icon, description }: AnalyticsCardProps) 
   }) : null;
 
   return (
-    <Card className="shadow-xl border-none rounded-lg p-4 flex flex-col justify-between h-full bg-card">
+    <Card className="rounded-lg p-4 flex flex-col justify-between h-full bg-card">
       <div>
         <div className="flex items-start justify-between mb-2">
           <p 

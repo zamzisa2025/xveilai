@@ -92,7 +92,7 @@ export default function SetYourGoalsPage() {
         Back to Strategy Builder
       </Button>
 
-      <Card className="shadow-lg border-primary/20">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <Target className="w-8 h-8 text-primary" />
@@ -137,7 +137,7 @@ export default function SetYourGoalsPage() {
                 AI Suggested Goals
               </h3>
               {suggestions.suggestedGoals.map((item, index) => (
-                <Card key={index} className="p-4 bg-card shadow-md border">
+                <Card key={index} className="p-4 bg-card shadow-md">
                   <CardTitle className="text-lg font-semibold text-foreground mb-1">{item.goal}</CardTitle>
                   <CardDescription className="text-sm text-muted-foreground mb-2">{item.reasoning}</CardDescription>
                   {item.exampleKPIs && item.exampleKPIs.length > 0 && (

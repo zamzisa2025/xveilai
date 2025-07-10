@@ -210,7 +210,7 @@ export default function CrmBestPracticesPage() {
         Back to Strategy Builder
       </Button>
 
-      <Card className="shadow-lg border-primary/20">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <ListChecks className="w-8 h-8 text-primary" />

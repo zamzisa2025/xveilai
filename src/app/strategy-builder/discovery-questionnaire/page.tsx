@@ -96,7 +96,7 @@ export default function DiscoveryQuestionnairePage() {
         Back to Strategy Builder
       </Button>
 
-      <Card className="shadow-lg border-primary/20">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <FileText className="w-8 h-8 text-primary" />
@@ -139,7 +139,7 @@ export default function DiscoveryQuestionnairePage() {
           )}
 
            {error && (
-            <Card className="p-4 bg-destructive/10 border border-destructive/30 text-destructive flex items-center">
+            <Card className="p-4 bg-destructive/10 border-destructive/30 text-destructive flex items-center">
               <AlertTriangle className="w-5 h-5 mr-2" />
               <p>{error}</p>
             </Card>
@@ -148,7 +148,7 @@ export default function DiscoveryQuestionnairePage() {
       </Card>
       
       {isPending && (
-         <Card className="shadow-lg border-primary/20 animate-pulse">
+         <Card className="animate-pulse">
             <CardHeader>
                 <CardTitle className="text-xl font-bold text-primary flex items-center">
                     <Loader2 className="mr-2 h-6 w-6 animate-spin" />

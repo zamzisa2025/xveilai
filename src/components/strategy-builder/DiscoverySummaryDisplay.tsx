@@ -38,7 +38,7 @@ const SummarySection = ({ title, content, icon }: SummarySectionProps) => {
 
 export default function DiscoverySummaryDisplay({ summary }: DiscoverySummaryDisplayProps) {
   return (
-    <Card className="shadow-xl border-accent/30 mt-8">
+    <Card className="mt-8">
       <CardHeader>
           <div className="flex items-center space-x-3">
               <Sparkles className="w-8 h-8 text-accent" />

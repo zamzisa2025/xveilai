@@ -91,7 +91,7 @@ export default function MarketingRoadmapPage() {
         Back to Strategy Builder
       </Button>
 
-      <Card className="shadow-lg border-primary/20">
+      <Card>
         <CardHeader>
           <div className="flex items-center space-x-3">
             <Route className="w-8 h-8 text-primary" />
@@ -132,7 +132,7 @@ export default function MarketingRoadmapPage() {
       </Card>
 
       {isPending && (
-        <Card className="shadow-lg border-primary/20 animate-pulse">
+        <Card className="animate-pulse">
             <CardHeader>
                 <CardTitle className="text-xl font-bold text-primary flex items-center">
                     <Loader2 className="mr-2 h-6 w-6 animate-spin" />
@@ -149,7 +149,7 @@ export default function MarketingRoadmapPage() {
       )}
 
       {roadmap && (
-        <Card className="shadow-xl border-accent/30 mt-8">
+        <Card className="mt-8">
             <CardHeader>
                 <div className="flex items-center space-x-3">
                     <Sparkles className="w-8 h-8 text-accent" />

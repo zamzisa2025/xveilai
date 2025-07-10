@@ -58,8 +58,8 @@ const ProgressCard = ({ sections }: ProgressCardProps) => {
 
   return (
     <Card className={cn(
-        "w-full max-w-2xl mx-auto shadow-lg transition-all duration-500",
-        isComplete ? 'border-green-500 bg-green-50' : 'border-primary/20'
+        "w-full max-w-2xl mx-auto transition-all duration-500",
+        isComplete ? 'border-green-500 bg-green-50' : ''
     )}>
       <CardHeader>
         <CardTitle className="text-xl font-bold text-primary">Your Strategy Progress</CardTitle>

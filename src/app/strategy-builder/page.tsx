@@ -59,7 +59,7 @@ export default function StrategyBuilderPage() {
 
   return (
     <div className="container mx-auto py-8 px-4 space-y-12">
-      <Card className="shadow-lg border-none bg-transparent">
+      <Card className="bg-transparent">
         <CardHeader className="text-center">
           <Compass className="w-16 h-16 text-primary mx-auto mb-4" />
           <CardTitle className="text-3xl font-bold text-primary font-dmSans">Strategy Builder Hub</CardTitle>
@@ -74,7 +74,7 @@ export default function StrategyBuilderPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
         {strategySections.map((section) => (
-          <Card key={section.title} className="border-none shadow-2xl hover:shadow-2xl transition-shadow duration-300 flex flex-col">
+          <Card key={section.title} className="hover:shadow-2xl transition-shadow duration-300 flex flex-col">
             <CardHeader>
               <div className="flex items-center space-x-3 mb-3">
                 {section.icon}
