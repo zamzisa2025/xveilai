@@ -8,7 +8,6 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Palette, ArrowRight } from 'lucide-react';
-import CanvaEmbed from '@/components/canva/CanvaEmbed'; // Import the new component
 
 export default function DesignPage() {
   const { user, loading } = useAuth();
@@ -52,8 +51,13 @@ export default function DesignPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Replace the placeholder with the functional CanvaEmbed component */}
-          <CanvaEmbed onDesignPublish={() => {}} />
+          {/* This is the placeholder for the embedded Canva experience. */}
+          <div className="w-full h-[70vh] bg-muted/50 border-2 border-dashed rounded-lg flex items-center justify-center">
+            <div className="text-center text-muted-foreground">
+              <h3 className="text-lg font-semibold">Canva Editor Goes Here</h3>
+              <p>This is the placeholder for the embedded Canva experience.</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
