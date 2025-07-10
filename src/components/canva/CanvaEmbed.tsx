@@ -1,31 +1,18 @@
 // src/components/canva/CanvaEmbed.tsx
+// This component is temporarily disabled due to issues with the official Canva package.
+// A simpler upload-based workflow is being used instead.
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
-interface CanvaEmbedProps {
-  onSaveAndContinue: (designId: string) => void;
-}
-
-export default function CanvaEmbed({ onSaveAndContinue }: CanvaEmbedProps) {
-  const [embedUrl, setEmbedUrl] = useState<string | null>(null);
-  const [designId, setDesignId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function CanvaEmbed() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const createDesign = async () => {
-      setError('The Canva integration is temporarily unavailable due to a package issue. We are working on a fix.');
-      setLoading(false);
-    };
-
-    createDesign();
+    setError('The direct Canva Embed is temporarily disabled. Please use the upload workflow on the design page.');
   }, []);
-
-  if (loading) {
-    return <LoadingSpinner message="Initializing Canva Editor..." />;
-  }
 
   if (error) {
     return (
@@ -38,17 +25,5 @@ export default function CanvaEmbed({ onSaveAndContinue }: CanvaEmbedProps) {
     );
   }
 
-  // This part will not be reached in the current state
-  if (embedUrl) {
-    return (
-      <iframe
-        src={embedUrl}
-        title="Canva Design Editor"
-        className="w-full h-full border-0"
-        allowFullScreen
-      />
-    );
-  }
-
-  return null;
+  return <LoadingSpinner message="Initializing Editor..." />;
 }

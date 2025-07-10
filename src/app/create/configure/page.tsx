@@ -61,7 +61,8 @@ export default function ConfigurePage() {
             <Label className="font-semibold text-lg">Content Preview</Label>
             <div className="w-full aspect-square bg-muted/50 border rounded-lg flex items-center justify-center">
               <div className="text-center text-muted-foreground">
-                <p className="font-semibold">Image from Canva will be displayed here.</p>
+                <p className="font-semibold">Your uploaded image will be displayed here.</p>
+                <p className="text-sm">This is a placeholder.</p>
               </div>
             </div>
           </div>
@@ -92,7 +93,7 @@ export default function ConfigurePage() {
             
             <div className="flex justify-end space-x-4">
                 <Button variant="outline" onClick={() => router.push('/create/design')}>
-                    Back to Editor
+                    Back to Upload
                 </Button>
                 <Button onClick={handlePublish}>
                   Publish Now <Send className="w-4 h-4 ml-2" />
@@ -105,5 +106,3 @@ export default function ConfigurePage() {
     </div>
   );
 }
-
-    

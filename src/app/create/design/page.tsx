@@ -1,18 +1,18 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Palette, ArrowRight } from 'lucide-react';
-import CanvaEmbed from '@/components/canva/CanvaEmbed';
+import { Palette, ArrowRight, UploadCloud, ExternalLink, FileImage } from 'lucide-react';
 
 export default function DesignPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -21,42 +21,82 @@ export default function DesignPage() {
   }, [user, loading, router]);
 
   if (loading || !user) {
-    return <LoadingSpinner message="Loading Design Editor..." />;
+    return <LoadingSpinner message="Loading Design Step..." />;
   }
 
-  const handleSaveAndContinue = (designId: string) => {
-    // This function will be triggered by the CanvaEmbed component when the design is complete.
-    // In the future, this will trigger the Canva export and upload logic.
-    // For now, it just navigates to the next step.
-    console.log(`Simulating save and continue for design ID: ${designId}...`);
-    // Here we would pass the designId or resulting image URL to the next page.
-    // For now, we just navigate.
-    router.push('/create/configure');
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setUploadedFile(file);
+      // In a real app, you would start the upload process here.
+      // For now, we just set the state to enable the next step.
+      console.log(`File selected: ${file.name}`);
+    }
+  };
+
+  const handleContinue = () => {
+    // In a real app, this would be enabled after a successful upload.
+    // It would navigate to the next step with the URL of the uploaded image.
+    if (uploadedFile) {
+        console.log("Proceeding to configure page...");
+        router.push('/create/configure');
+    }
   };
 
   return (
     <div className="container mx-auto py-8 px-4">
       <Card className="shadow-lg">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Palette className="w-8 h-8 text-primary" />
-              <CardTitle className="text-2xl font-bold text-primary font-dmSans">
-                1. Create Your Design
-              </CardTitle>
-            </div>
-            {/* The primary action is now implicitly handled by closing the Canva editor */}
-            <p className="text-sm text-muted-foreground">Close the editor when you're done to continue.</p>
+          <div className="flex items-center space-x-3">
+            <Palette className="w-8 h-8 text-primary" />
+            <CardTitle className="text-2xl font-bold text-primary font-dmSans">
+              1. Create & Upload Your Design
+            </CardTitle>
           </div>
           <CardDescription className="text-md text-muted-foreground pl-12">
-            Use the editor below to create your visual content.
+            First, create your design on Canva. Then, download it and upload it here to continue.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          {/* This is the placeholder for the embedded Canva experience. */}
-          <div className="w-full h-[70vh] bg-muted/50 border-2 border-dashed rounded-lg flex items-center justify-center">
-             <CanvaEmbed onSaveAndContinue={handleSaveAndContinue} />
-          </div>
+        <CardContent className="space-y-8">
+            <div className="p-6 bg-secondary/30 rounded-lg text-center">
+                 <h3 className="text-lg font-semibold text-primary mb-2">Create on Canva</h3>
+                 <p className="text-muted-foreground mb-4">Click the button below to open Canva in a new tab and create your masterpiece.</p>
+                 <Button asChild>
+                    <a href="https://canva.com" target="_blank" rel="noopener noreferrer">
+                        Open Canva <ExternalLink className="w-4 h-4 ml-2" />
+                    </a>
+                 </Button>
+            </div>
+
+            <div className="p-6 border-2 border-dashed rounded-lg text-center">
+                <UploadCloud className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold text-primary mb-2">Upload Your Finished Design</h3>
+                <p className="text-muted-foreground mb-4">Once you've downloaded your design from Canva, upload the file here.</p>
+                <input
+                    type="file"
+                    id="file-upload"
+                    className="hidden"
+                    onChange={handleFileChange}
+                    accept="image/png, image/jpeg, image/gif"
+                />
+                <Button asChild variant="outline">
+                    <label htmlFor="file-upload" className="cursor-pointer">
+                        {uploadedFile ? "Change File" : "Select File"}
+                    </label>
+                </Button>
+                 {uploadedFile && (
+                    <div className="mt-4 flex items-center justify-center text-sm text-green-600">
+                        <FileImage className="w-4 h-4 mr-2" />
+                        <span>{uploadedFile.name} ready for upload.</span>
+                    </div>
+                 )}
+            </div>
+
+            <div className="flex justify-end">
+                <Button onClick={handleContinue} disabled={!uploadedFile}>
+                    Save & Continue <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+            </div>
         </CardContent>
       </Card>
     </div>
