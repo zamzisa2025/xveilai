@@ -48,3 +48,15 @@ export interface NotificationPreferencesData {
   alertForNewCompetitors: boolean;
   alertForOpportunities: boolean;
 }
+
+// Type for a created Post
+export interface Post {
+    id?: string;
+    userId: string;
+    imageUrl: string;
+    caption: string;
+    platforms: string[];
+    status: 'draft' | 'published' | 'failed';
+    createdAt: any; // Firestore timestamp
+    publishedAt?: any;
+}

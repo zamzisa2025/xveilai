@@ -3,12 +3,14 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getMessaging, type Messaging } from 'firebase/messaging'; // Import Messaging
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { firebaseConfig } from './config';
 
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 let db: Firestore | undefined;
 let messaging: Messaging | undefined; // Declare messaging variable
+let storage: FirebaseStorage | undefined;
 
 console.log('[Firebase] File loaded. Attempting to initialize Firebase...');
 
@@ -31,6 +33,8 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
       console.log('[Firebase] Auth instance obtained successfully.');
       db = getFirestore(app);
       console.log('[Firebase] Firestore instance obtained successfully.');
+      storage = getStorage(app);
+      console.log('[Firebase] Storage instance obtained successfully.');
       
       // Initialize Firebase Messaging
       // Check if window is defined for client-side execution
@@ -55,4 +59,4 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   }
 }
 
-export { app, auth, db, messaging }; // Export messaging
+export { app, auth, db, messaging, storage }; // Export messaging and storage

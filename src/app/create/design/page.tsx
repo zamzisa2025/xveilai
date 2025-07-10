@@ -15,7 +15,7 @@ export default function DesignPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const { setImageUrl, clearImageUrl } = useImageStore();
+  const { setImage, clearImage } = useImageStore();
 
 
   useEffect(() => {
@@ -23,8 +23,8 @@ export default function DesignPage() {
       router.push('/login');
     }
      // Clear any previous image when mounting this page
-    clearImageUrl();
-  }, [user, loading, router, clearImageUrl]);
+    clearImage();
+  }, [user, loading, router, clearImage]);
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Design Step..." />;
@@ -34,9 +34,8 @@ export default function DesignPage() {
     const file = event.target.files?.[0];
     if (file) {
       setUploadedFile(file);
-      // Create a temporary local URL for preview and store it
       const localUrl = URL.createObjectURL(file);
-      setImageUrl(localUrl);
+      setImage(localUrl, file); // Store both the URL for preview and the file for upload
       console.log(`File selected: ${file.name}`);
     }
   };

@@ -3,12 +3,14 @@ import { create } from 'zustand';
 
 interface ImageStoreState {
   imageUrl: string | null;
-  setImageUrl: (url: string) => void;
-  clearImageUrl: () => void;
+  imageFile: File | null;
+  setImage: (url: string, file: File) => void;
+  clearImage: () => void;
 }
 
 export const useImageStore = create<ImageStoreState>((set) => ({
   imageUrl: null,
-  setImageUrl: (url) => set({ imageUrl: url }),
-  clearImageUrl: () => set({ imageUrl: null }),
+  imageFile: null,
+  setImage: (url, file) => set({ imageUrl: url, imageFile: file }),
+  clearImage: () => set({ imageUrl: null, imageFile: null }),
 }));

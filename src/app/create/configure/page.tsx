@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -14,9 +14,10 @@ import { FileText, Send, Facebook, Instagram, Music, Cloud, ArrowLeft, Sparkles,
 import { useImageStore } from '@/store/imageStore';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { generateCaptionSuggestions, type GenerateCaptionSuggestionsInput, type GenerateCaptionSuggestionsOutput } from '@/ai/flows/generate-caption-suggestions';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { generateCaptionSuggestions, type GenerateCaptionSuggestionsInput } from '@/ai/flows/generate-caption-suggestions';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { v4 as uuidv4 } from 'uuid';
+import { handlePublish } from '@/actions/publish';
 
 const socialPlatforms = [
   { id: 'facebook', name: 'Facebook', icon: <Facebook className="w-5 h-5 text-blue-600" /> },
@@ -28,12 +29,14 @@ const socialPlatforms = [
 export default function ConfigurePage() {
   const { user, loading, businessProfile } = useAuth();
   const router = useRouter();
-  const { imageUrl } = useImageStore();
+  const { imageUrl, imageFile } = useImageStore();
   const { toast } = useToast();
-  const [isPending, startTransition] = useTransition();
+  const [isAiPending, startAiTransition] = useTransition();
+  const [isPublishPending, startPublishTransition] = useTransition();
   const [caption, setCaption] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -54,7 +57,7 @@ export default function ConfigurePage() {
         return;
     }
     
-    startTransition(async () => {
+    startAiTransition(async () => {
         try {
             const input: GenerateCaptionSuggestionsInput = {
                 businessNiche: businessProfile.niche || '',
@@ -84,16 +87,45 @@ export default function ConfigurePage() {
     setCaption(suggestion);
     setIsDialogOpen(false);
   };
+  
+  const handlePublishClick = async () => {
+    if (!formRef.current) return;
+    if (!imageFile) {
+      toast({ title: 'No Image', description: 'Please go back and select an image.', variant: 'destructive' });
+      return;
+    }
+
+    const formData = new FormData(formRef.current);
+    formData.append('caption', caption);
+    formData.append('imageFile', imageFile);
+    if(user?.uid) {
+        formData.append('userId', user.uid);
+    }
+
+    startPublishTransition(async () => {
+      const result = await handlePublish(formData);
+      if (result.success) {
+        toast({
+          title: 'Post Saved!',
+          description: result.message,
+        });
+        // Optionally redirect or clear state
+        router.push('/dashboard'); 
+      } else {
+        toast({
+          title: 'Publish Failed',
+          description: result.message,
+          variant: 'destructive',
+        });
+      }
+    });
+  };
+
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Configuration..." />;
   }
   
-  const handlePublish = () => {
-    console.log('Simulating publish...');
-    alert("This would trigger the publishing process!");
-  };
-
   return (
     <div className="container mx-auto py-8 px-4">
       <Card className="shadow-lg">
@@ -123,13 +155,13 @@ export default function ConfigurePage() {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <form ref={formRef} className="space-y-6" onSubmit={(e) => e.preventDefault()}>
             <div>
               <div className="flex items-center justify-between mb-2">
                 <Label htmlFor="caption" className="font-semibold text-lg">Caption</Label>
                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <Button type="button" variant="outline" size="sm" onClick={handleGenerateCaptions} disabled={isPending}>
-                       {isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                    <Button type="button" variant="outline" size="sm" onClick={handleGenerateCaptions} disabled={isAiPending}>
+                       {isAiPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
                        AI Suggest
                     </Button>
                     <DialogContent>
@@ -149,7 +181,7 @@ export default function ConfigurePage() {
                     </DialogContent>
                 </Dialog>
               </div>
-              <Textarea id="caption" placeholder="Write something amazing..." className="mt-2" rows={8} value={caption} onChange={(e) => setCaption(e.target.value)} />
+              <Textarea id="caption" name="caption" placeholder="Write something amazing..." className="mt-2" rows={8} value={caption} onChange={(e) => setCaption(e.target.value)} />
             </div>
 
             <div>
@@ -163,7 +195,7 @@ export default function ConfigurePage() {
                         {platform.name}
                       </Label>
                     </div>
-                    <Checkbox id={`platform-${platform.id}`} />
+                    <Checkbox id={`platform-${platform.id}`} name="platforms" value={platform.id} />
                   </div>
                 ))}
               </div>
@@ -174,12 +206,13 @@ export default function ConfigurePage() {
                     <ArrowLeft className="w-4 h-4 mr-2" />
                     Back
                 </Button>
-                <Button onClick={handlePublish}>
-                  Publish Now <Send className="w-4 h-4 ml-2" />
+                <Button onClick={handlePublishClick} disabled={isPublishPending}>
+                  {isPublishPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Send className="w-4 h-4 ml-2" />}
+                  Publish Now
                 </Button>
             </div>
 
-          </div>
+          </form>
         </CardContent>
       </Card>
     </div>
