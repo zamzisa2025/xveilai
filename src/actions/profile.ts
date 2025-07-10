@@ -28,7 +28,8 @@ export async function saveBusinessProfile(profileData: BusinessProfile, userId: 
     return { success: true, message: 'Business profile saved successfully!', data: savedData };
   } catch (error: any) {
     console.error(`[saveBusinessProfile] Error saving business profile for UID ${userId}:`, error);
-    return { success: false, message: error.message || 'Failed to save business profile.' };
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred while saving the profile.';
+    return { success: false, message: `Failed to save business profile: ${errorMessage}` };
   }
 }
 
