@@ -65,10 +65,10 @@ const Header = () => {
     { href: '/create/design', label: 'Create' },
     { href: '/strategy-builder', label: 'Strategy Builder' },
     { href: '/analytics-dashboard', label: 'Analytics' },
-    { href: '/ai-prompts', label: 'AI Prompts' },
   ];
   
   const secondaryUserNavLinks = [
+    { href: '/ai-prompts', label: 'AI Prompts' },
     { href: '/creator-hub', label: 'Creator Hub' },
     { href: '/ai-tools', label: 'AI Tools' },
     { href: '/settings', label: 'Settings' },
