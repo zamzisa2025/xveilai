@@ -1,4 +1,3 @@
-
 // The generateMarketingPrompts flow suggests content creation prompts, trending hashtags, and relevant hashtags
 // based on user-defined business information and marketing goals.
 // - generateMarketingPrompts - A function that handles the generation of marketing prompts and hashtags.
@@ -10,10 +9,13 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateMarketingPromptsInputSchema = z.object({
-  businessName: z.string().describe('The name of the business.'),
   businessNiche: z.string().describe('The niche of the business.'),
   businessProduct: z.string().describe('The product of the business.'),
-  marketingTone: z.string().describe('The desired tone of the marketing content.'),
+  brandVoice: z.string().optional().describe('The desired brand voice or personality (e.g., "playful", "professional", "witty").'),
+  targetAudience: z.string().optional().describe('Description of the target audience.'),
+  marketingGoals: z.string().optional().describe('The primary marketing goals of the business (e.g., brand awareness, lead generation).'),
+  uniqueSellingProposition: z.string().optional().describe('What makes the business unique from its competitors.'),
+  topic: z.string().optional().describe('A specific topic or theme for the current content generation (e.g., "upcoming holiday sale", "new feature launch").'),
 });
 
 export type GenerateMarketingPromptsInput = z.infer<typeof GenerateMarketingPromptsInputSchema>;
@@ -34,17 +36,34 @@ const prompt = ai.definePrompt({
   name: 'generateMarketingPromptsPrompt',
   input: {schema: GenerateMarketingPromptsInputSchema},
   output: {schema: GenerateMarketingPromptsOutputSchema},
-  prompt: `You are an expert marketing assistant. Based on the business information provided, you will generate a list of marketing prompts, trending hashtags, and relevant hashtags.
+  prompt: `You are an expert marketing strategist and social media copywriter. Your task is to generate highly relevant and strategic marketing content based on a comprehensive business profile.
 
-Business Name: {{{businessName}}}
-Business Niche: {{{businessNiche}}}
-Business Product: {{{businessProduct}}}
-Marketing Tone: {{{marketingTone}}}
+Business Information:
+-   Niche: {{{businessNiche}}}
+-   Product/Service: {{{businessProduct}}}
+-   Brand Voice: {{{brandVoice}}}
+-   Target Audience: {{{targetAudience}}}
+-   Marketing Goals: {{{marketingGoals}}}
+-   Unique Selling Proposition: {{{uniqueSellingProposition}}}
+{{#if topic}}
+-   Specific Topic for this Content: {{{topic}}}
+{{/if}}
 
-Follow these instructions precisely:
-1. Generate 5 creative marketing prompts that can be used to promote this business on social media. The prompts should be unique, engaging, tailored to the specified niche, product, and tone. Ensure the prompts are varied and explore different marketing angles and platforms.
-2. Generate 5 trending hashtags that are currently highly relevant to this business, its niche, and prevailing social media trends. These should be hashtags that can boost immediate visibility.
-3. Generate 10 generally relevant hashtags suitable for ongoing use for this business. These should cover core topics, product categories, and target audience interests.
+
+Instructions:
+1.  **Generate 5 Creative & Strategic Prompts:**
+    -   These prompts must be tailored to the business information provided.
+    -   Directly address the specified \`marketingGoals\`. For example, if the goal is "lead generation," create prompts that encourage sign-ups or downloads. If the goal is "brand awareness," create prompts that are shareable or spark conversation.
+    -   The prompts should resonate with the \`targetAudience\` and leverage the \`uniqueSellingProposition\`.
+    -   If a \`topic\` is provided, ensure the prompts are focused on that theme.
+    -   The prompts must align with the specified \`brandVoice\`.
+    -   Include relevant emojis where appropriate.
+
+2.  **Generate 5 Trending Hashtags:**
+    -   These should be highly relevant hashtags for immediate visibility, considering the niche, product, and current social media trends.
+
+3.  **Generate 10 Relevant Evergreen Hashtags:**
+    -   These should be suitable for long-term use, covering core topics, the brand's niche, product categories, and audience interests.
 
 Return the output in the specified JSON format.
 `,
@@ -61,4 +80,3 @@ const generateMarketingPromptsFlow = ai.defineFlow(
     return output!;
   }
 );
-

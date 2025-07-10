@@ -29,7 +29,7 @@ export default function AIPromptsPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <PromptGeneratorForm initialBusinessProfile={businessProfile} />
+      <PromptGeneratorForm businessProfile={businessProfile} />
     </div>
   );
 }
