@@ -27,7 +27,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex flex-col items-center bg-white"> {/* Added bg-white here */}
+    <div className="flex flex-col items-center">
       <section className="w-full py-16 md:py-24 text-center">
         <div className="container mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-primary font-dmSans">
@@ -42,7 +42,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="w-full py-12 md:py-20"> {/* Removed bg-background to let parent bg-white take effect */}
+      <section className="w-full py-12 md:py-20">
         <div className="container mx-auto px-6">
           <h2 className="text-3xl font-bold text-center mb-12 text-primary font-dmSans">Features to Elevate Your Marketing</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
