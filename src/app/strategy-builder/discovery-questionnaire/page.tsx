@@ -103,7 +103,7 @@ export default function DiscoveryQuestionnairePage() {
             <CardTitle className="text-2xl font-bold text-primary font-dmSans">Discovery Summary</CardTitle>
           </div>
           <CardDescription className="text-md text-muted-foreground">
-            This module uses the information from your main **Business Profile** to generate an AI-powered strategic summary.
+            This module uses the information from your main Business Profile to generate an AI-powered strategic summary.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
