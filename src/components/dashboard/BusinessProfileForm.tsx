@@ -122,7 +122,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Business Name</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., Sparkle Clean Co." {...field} disabled={isPending} />
+                  <Input placeholder="e.g., Sparkle Clean Co., Artisan Coffee Roasters, Quantum Leap Tech" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -137,7 +137,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Business Niche</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., Eco-friendly home cleaning services" {...field} disabled={isPending} />
+                  <Input placeholder="e.g., Sustainable fashion for millennials, SaaS for small businesses, local artisanal bakery" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -152,7 +152,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Main Product/Service</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., Deep cleaning subscription" {...field} disabled={isPending} />
+                  <Input placeholder="e.g., Organic cotton t-shirts, AI-powered project management tool, sourdough bread" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -167,7 +167,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Desired Marketing Tone</FormLabel>
                 <FormControl>
-                  <Textarea rows={2} placeholder="e.g., Friendly, professional, witty, inspiring, informative" {...field} disabled={isPending} />
+                  <Textarea rows={2} placeholder="e.g., Friendly & approachable, professional & authoritative, witty & humorous, inspiring & motivational" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -182,7 +182,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Brand Voice</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="Describe the personality and voice of your brand. How does it speak to customers? (e.g., Authoritative & expert, caring & empathetic, humorous & quirky)" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="Describe the personality of your brand. If your brand were a person, who would it be? (e.g., A helpful expert, a quirky best friend, a wise mentor, a bold innovator)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -197,7 +197,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Target Audience Demographics & Psychographics</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="Describe your ideal customers (e.g., age, gender, location, occupation, interests, values, lifestyle)" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="Who is your ideal customer? Be specific. (e.g., 25-35 year old urban professionals, work in tech, value sustainability, love hiking and specialty coffee, read 'Wired' magazine)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -212,7 +212,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Audience Pain Points & Needs</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="What problems, challenges, or unmet needs does your target audience have that your product/service addresses?" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="What specific problems does your audience face that you solve? (e.g., 'They struggle to find high-quality, eco-friendly clothing', 'They are overwhelmed by managing projects with too many tools')" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -227,7 +227,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Marketing Goals</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="What do you want to achieve with your marketing? (e.g., Increase brand awareness by X%, generate Y leads per month, drive Z sales)" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="What are your top 1-3 marketing objectives? (e.g., Increase brand awareness in the US market, generate 50 qualified leads per month, build an email list of 10,000 subscribers)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -242,7 +242,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Brand Pillars / Core Strategy</FormLabel>
                 <FormControl>
-                  <Textarea rows={4} placeholder="What are the 3-5 core values, principles, or key messages that define your brand strategy? (e.g., Sustainability, Innovation, Customer Delight, Community Focus)" {...field} disabled={isPending} />
+                  <Textarea rows={4} placeholder="What are the 3-5 core concepts or values that define your brand? (e.g., 1. Sustainability: Use only recycled materials. 2. Innovation: Always be on the cutting edge. 3. Customer Delight: Exceed expectations with every interaction.)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -257,7 +257,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Unique Selling Proposition (USP) / Why Choose You?</FormLabel>
                 <FormControl>
-                  <Textarea rows={4} placeholder="What makes your business/product unique and stand out from competitors? Why should customers choose you over others? (e.g., Patented technology, exceptional customer service, unique ingredient, ethical sourcing)" {...field} disabled={isPending} />
+                  <Textarea rows={4} placeholder="What makes you unique? Be concrete. (e.g., 'We are the only company that uses patented X technology for 2x faster results', 'Our customer service is available 24/7 with real humans', 'Every purchase funds a social cause')" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -272,7 +272,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Key Competitors & Your Differentiation</FormLabel>
                 <FormControl>
-                  <Textarea rows={3} placeholder="List your main competitors. What are their strengths/weaknesses? How do you differentiate from them?" {...field} disabled={isPending} />
+                  <Textarea rows={3} placeholder="List 2-3 main competitors. What do they do well? Where do they fall short? (e.g., 'Competitor A has a lower price, but their quality is poor. Competitor B has good quality, but their design is outdated.')" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -287,7 +287,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>Visual Identity Notes</FormLabel>
                 <FormControl>
-                  <Textarea rows={4} placeholder="Describe your brand's visual elements. (e.g., Logo description, primary/secondary colors, font styles, imagery style - modern, vintage, minimalist)" {...field} disabled={isPending} />
+                  <Textarea rows={4} placeholder="Describe your brand's look and feel. (e.g., Colors: Earthy tones (greens, browns). Fonts: Modern sans-serif like 'Inter'. Imagery: Bright, authentic photos of people using our product in nature. Vibe: Minimalist, clean, and warm.)" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -302,7 +302,7 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
               <FormItem>
                 <FormLabel>My Custom Prompts / Notes</FormLabel>
                 <FormControl>
-                  <Textarea rows={5} placeholder="Jot down your favorite AI prompts, marketing ideas, or any notes you want to quickly access and copy." {...field} disabled={isPending} />
+                  <Textarea rows={5} placeholder="This is your personal scratchpad. Store your favorite AI prompts, content ideas, or quick notes here. (e.g., 'Prompt for Instagram: Write 3 captions about the benefits of our main product for busy moms.')" {...field} disabled={isPending} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
