@@ -172,9 +172,6 @@ export default function AnalyticsDashboardPage() {
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black">
               <Music className="w-6 h-6 mr-3" /> Connect TikTok
             </Button>
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-orange-500/10 border-orange-500 text-orange-600">
-              <MessagesSquare className="w-6 h-6 mr-3" /> Connect Reddit
-            </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-neutral-800/10 border-neutral-800 text-neutral-900">
               <AtSign className="w-6 h-6 mr-3" /> Connect Threads
             </Button>
