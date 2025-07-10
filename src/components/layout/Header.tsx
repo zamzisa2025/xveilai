@@ -154,65 +154,69 @@ const Header = () => {
                 <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[340px] p-6 bg-background">
-              <div className="flex justify-between items-center mb-6">
-                 <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
-                    <Image
-                      src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
-                      alt="xveil.ai logo"
-                      width={30}
-                      height={30}
-                      className="h-auto"
-                      priority
-                    />
-                    <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
-                </Link>
-                <SheetClose asChild>
-                    <Button variant="ghost" size="icon">
-                        <X className="h-6 w-6" />
-                        <span className="sr-only">Close menu</span>
-                    </Button>
-                </SheetClose>
+            <SheetContent side="right" className="w-[300px] sm:w-[340px] p-0 flex flex-col bg-background">
+              <div className="p-6">
+                  <div className="flex justify-between items-center mb-6">
+                     <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
+                        <Image
+                          src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
+                          alt="xveil.ai logo"
+                          width={30}
+                          height={30}
+                          className="h-auto"
+                          priority
+                        />
+                        <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
+                    </Link>
+                    <SheetClose asChild>
+                        <Button variant="ghost" size="icon">
+                            <X className="h-6 w-6" />
+                            <span className="sr-only">Close menu</span>
+                        </Button>
+                    </SheetClose>
+                  </div>
+                  <nav className="flex flex-col space-y-2">
+                    {mainNavLinks.map(link => (
+                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                        <div className="flex items-center">
+                            {link.icon} {link.label}
+                        </div>
+                      </NavLink>
+                    ))}
+                    {!loading && user && (
+                      <>
+                        {primaryUserNavLinks.map(link => (
+                          <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                            <div className="flex items-center">
+                                {link.icon} {link.label}
+                            </div>
+                          </NavLink>
+                        ))}
+                        {secondaryUserNavLinks.map(link => (
+                          <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                            <div className="flex items-center">
+                                {link.icon} {link.label}
+                            </div>
+                          </NavLink>
+                        ))}
+                      </>
+                    )}
+                    {!loading && !user && authNavLinks.map(link => (
+                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
+                        <div className="flex items-center">
+                            {link.icon} {link.label}
+                        </div>
+                      </NavLink>
+                    ))}
+                  </nav>
               </div>
-              <nav className="flex flex-col space-y-3">
-                {mainNavLinks.map(link => (
-                  <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                    <div className="flex items-center">
-                        {link.icon} {link.label}
-                    </div>
-                  </NavLink>
-                ))}
-                {!loading && user && (
-                  <>
-                    {primaryUserNavLinks.map(link => (
-                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                        <div className="flex items-center">
-                            {link.icon} {link.label}
-                        </div>
-                      </NavLink>
-                    ))}
-                    {secondaryUserNavLinks.map(link => (
-                      <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                        <div className="flex items-center">
-                            {link.icon} {link.label}
-                        </div>
-                      </NavLink>
-                    ))}
-                  </>
-                )}
-                {!loading && !user && authNavLinks.map(link => (
-                  <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                    <div className="flex items-center">
-                        {link.icon} {link.label}
-                    </div>
-                  </NavLink>
-                ))}
+              <div className="mt-auto p-6">
                 {!loading && user && (
                   <Button variant="ghost" onClick={onLogout} className="justify-start w-full text-sm">
                     <LogOut className="w-4 h-4 mr-2" /> Logout
                   </Button>
                 )}
-              </nav>
+              </div>
             </SheetContent>
           </Sheet>
         </div>
