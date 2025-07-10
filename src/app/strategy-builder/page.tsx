@@ -1,14 +1,14 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Compass, FileText, Target, Route, CheckSquare } from 'lucide-react';
+import { Compass, FileText, Target, CheckSquare } from 'lucide-react';
 import ProgressCard from '@/components/strategy-builder/ProgressCard';
 
 export default function StrategyBuilderPage() {
@@ -81,7 +81,7 @@ export default function StrategyBuilderPage() {
                 onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#00a0e0')}
                 onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#00b8ff')}
               >
-                <Link href={section.link}>Go to {section.title}</Link>
+                <Link href={section.link}>{section.title}</Link>
               </Button>
             </CardContent>
           </Card>
