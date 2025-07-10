@@ -36,8 +36,7 @@ const crmSectionsData: ChecklistSectionData[] = [
       { id: 'strategy_define_goals', text: 'What do you want a CRM to do for you? (e.g., "get more organized," "follow up with leads faster")' },
       { id: 'strategy_identify_stakeholders', text: 'Who on your team will use the CRM? (e.g., just you, your sales person)' },
       { id: 'strategy_map_customer_journey', text: 'Draw the path a customer takes from discovering you to buying from you.' },
-      { id: 'strategy_choose_crm_system', text: 'Have you picked a CRM software that fits your budget and needs? (e.g., HubSpot, Zoho)' },
-      { id: 'strategy_secure_budget', text: 'Set aside a budget for the CRM software and any setup help you might need.' },
+      { id: 'strategy_choose_crm_system', text: 'Researched which CRM might be right for you when you need one? (e.g., HubSpot, Zoho, or even a spreadsheet to start)' },
     ],
   },
   {
