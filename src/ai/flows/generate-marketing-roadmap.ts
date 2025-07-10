@@ -63,13 +63,13 @@ Generate a structured marketing roadmap. The output must conform to the specifie
 1.  **Executive Summary:** Start with a brief (2-3 sentences) high-level overview of the strategic direction.
 2.  **Phases:** Create 3-4 distinct, sequential phases. Common examples are "Phase 1: Foundation & Awareness," "Phase 2: Engagement & Lead Generation," "Phase 3: Conversion & Growth," and "Phase 4: Loyalty & Advocacy."
 3.  **For each Phase, provide:**
-    *   `phaseName`: A clear, descriptive name for the phase.
-    *   `objective`: A concise, one-sentence goal for this phase.
-    *   `activities`: A list of 3-5 key activities. For each activity, include:
-        *   `activity`: The name of the specific tactic (e.g., "Set up and optimize social media profiles").
-        *   `description`: A 1-2 sentence explanation of the activity.
-    *   `kpis`: A list of 2-3 relevant Key Performance Indicators (KPIs) to track success (e.g., "Website Traffic," "Social Media Follower Growth," "Email Open Rate").
-    *   `budgetConsiderations`: A short, practical recommendation on budgeting for this phase (e.g., "Low, focus on organic efforts," "Medium, allocate to content and ads").
+    *   \`phaseName\`: A clear, descriptive name for the phase.
+    *   \`objective\`: A concise, one-sentence goal for this phase.
+    *   \`activities\`: A list of 3-5 key activities. For each activity, include:
+        *   \`activity\`: The name of the specific tactic (e.g., "Set up and optimize social media profiles").
+        *   \`description\`: A 1-2 sentence explanation of the activity.
+    *   \`kpis\`: A list of 2-3 relevant Key Performance Indicators (KPIs) to track success (e.g., "Website Traffic," "Social Media Follower Growth," "Email Open Rate").
+    *   \`budgetConsiderations\`: A short, practical recommendation on budgeting for this phase (e.g., "Low, focus on organic efforts," "Medium, allocate to content and ads").
 4.  **Overall Recommendations:** Conclude with a final piece of overarching advice for success.
 
 Ensure the entire roadmap is tailored to the provided business information. The advice should be practical and actionable for a small to medium-sized business.
