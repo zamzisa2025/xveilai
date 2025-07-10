@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Compass, Loader2, Brain, Zap, ShieldAlert } from 'lucide-react'; 
+import { Compass, Loader2, Brain, Zap, ShieldAlert, PlusSquare } from 'lucide-react'; 
 import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 import { generateAudienceInsights, type GenerateAudienceInsightsOutput, type GenerateAudienceInsightsInput } from '@/ai/flows/generate-audience-insights';
 import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisplay';
@@ -98,15 +98,36 @@ export default function DashboardPage() {
   console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}, Profile Loaded: ${!!businessProfile}`);
   return (
     <div className="space-y-8">
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary font-dmSans">Business Profile</CardTitle>
-          <CardDescription>Keep your business information up-to-date for tailored AI suggestions.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BusinessProfileForm initialProfile={businessProfile} />
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-8">
+            <Card className="shadow-lg">
+                <CardHeader>
+                    <CardTitle className="text-2xl font-bold text-primary font-dmSans">Business Profile</CardTitle>
+                    <CardDescription>Keep your business information up-to-date for tailored AI suggestions.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <BusinessProfileForm initialProfile={businessProfile} />
+                </CardContent>
+            </Card>
+        </div>
+        <div className="lg:col-span-1 space-y-8">
+            <Card className="shadow-lg h-full">
+                <CardHeader>
+                    <div className="flex items-center space-x-3">
+                        <PlusSquare className="w-7 h-7 text-accent" />
+                        <CardTitle className="text-2xl font-bold text-primary font-dmSans">Create Post</CardTitle>
+                    </div>
+                    <CardDescription>Design and publish content to your social media platforms.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center justify-center text-center h-full">
+                    <p className="text-muted-foreground mb-4">Start creating your next piece of marketing content.</p>
+                    <Button asChild className="w-full">
+                        <Link href="/create/design">Create New Post</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+      </div>
 
       <Card className="shadow-lg">
         <CardHeader>
@@ -217,3 +238,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
