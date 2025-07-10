@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Compass, FileText, Target, CheckSquare } from 'lucide-react';
+import { Compass, FileText, Target, CheckSquare, Route } from 'lucide-react';
 import ProgressCard from '@/components/strategy-builder/ProgressCard';
 
 export default function StrategyBuilderPage() {
@@ -43,6 +43,13 @@ export default function StrategyBuilderPage() {
       completionKey: 'strategyBuilder_goalsCompleted',
     },
     {
+      title: 'Marketing Roadmap',
+      description: 'Generate a strategic, phased marketing roadmap with actionable steps tailored to your business goals.',
+      link: '/strategy-builder/marketing-roadmap',
+      icon: <Route className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      completionKey: 'strategyBuilder_roadmapCompleted',
+    },
+    {
       title: 'CRM Best Practices',
       description: 'Learn how to effectively manage customer relationships with a comprehensive checklist and tips.',
       link: '/strategy-builder/crm-best-practices',
@@ -66,7 +73,7 @@ export default function StrategyBuilderPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
         {strategySections.map((section) => (
           <Card key={section.title} className="border-none shadow-2xl hover:shadow-2xl transition-shadow duration-300 flex flex-col">
             <CardHeader>
