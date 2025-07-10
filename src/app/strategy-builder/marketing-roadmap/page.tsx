@@ -7,11 +7,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, Route, Sparkles, Loader2, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, Route, Sparkles, Loader2, AlertTriangle, FileText, Target, BarChart2, DollarSign, Lightbulb } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import type { BusinessProfile } from '@/types';
 import { generateMarketingRoadmap, type GenerateMarketingRoadmapInput, type GenerateMarketingRoadmapOutput } from '@/ai/flows/generate-marketing-roadmap';
-import ReactMarkdown from 'react-markdown';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const COMPLETION_KEY = 'strategyBuilder_roadmapCompleted';
 
@@ -24,7 +23,7 @@ export default function MarketingRoadmapPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user && typeof window !== 'undefined') {
+    if (!authLoading && !user) {
       router.push('/login');
     }
   }, [user, authLoading, router]);
@@ -81,7 +80,7 @@ export default function MarketingRoadmapPage() {
     });
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) {
+  if (authLoading || !user) {
     return <LoadingSpinner message="Loading Marketing Roadmap..." />;
   }
 
@@ -149,21 +148,66 @@ export default function MarketingRoadmapPage() {
         </Card>
       )}
 
-      {roadmap && roadmap.roadmapText && (
+      {roadmap && (
         <Card className="shadow-xl border-accent/30 mt-8">
             <CardHeader>
                 <div className="flex items-center space-x-3">
                     <Sparkles className="w-8 h-8 text-accent" />
                     <CardTitle className="text-2xl font-bold text-accent font-dmSans">Your Custom Marketing Roadmap</CardTitle>
                 </div>
-                <CardDescription className="text-md text-muted-foreground">
-                    Here is a strategic guide for your marketing activities.
+                 <CardDescription className="text-md text-muted-foreground pt-2">
+                    {roadmap.executiveSummary}
                 </CardDescription>
             </CardHeader>
-            <CardContent>
-                <div className="prose prose-sm md:prose-base max-w-none prose-headings:text-primary prose-strong:text-foreground prose-a:text-accent">
-                    <ReactMarkdown>{roadmap.roadmapText}</ReactMarkdown>
-                </div>
+            <CardContent className="space-y-6">
+                <Accordion type="single" collapsible className="w-full space-y-3" defaultValue="phase-0">
+                  {roadmap.phases.map((phase, index) => (
+                    <AccordionItem value={`phase-${index}`} key={`phase-${index}`} className="bg-card border rounded-lg shadow-sm">
+                      <AccordionTrigger className="px-4 py-3 text-left hover:no-underline text-lg">
+                        <div className="flex items-center space-x-3 w-full">
+                           <span className="flex items-center justify-center bg-accent text-accent-foreground rounded-full h-8 w-8 font-bold shrink-0">{index + 1}</span>
+                           <div className="flex flex-col items-start">
+                             <span className="font-semibold text-primary">{phase.phaseName}</span>
+                             <span className="text-sm text-muted-foreground font-normal">{phase.objective}</span>
+                           </div>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="px-4 pb-4 pt-1 space-y-4">
+                        <div>
+                          <h4 className="font-semibold text-primary flex items-center mb-2"><FileText className="w-4 h-4 mr-2"/>Key Activities</h4>
+                          <ul className="list-disc list-outside pl-5 space-y-2 text-muted-foreground">
+                            {phase.activities.map((act, i) => (
+                              <li key={i}>
+                                <strong className="text-foreground">{act.activity}:</strong> {act.description}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                         <div>
+                          <h4 className="font-semibold text-primary flex items-center mb-2"><Target className="w-4 h-4 mr-2"/>KPIs to Track</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {phase.kpis.map((kpi, i) => (
+                               <div key={i} className="flex items-center text-sm p-2 bg-secondary rounded-md">
+                                <BarChart2 className="w-4 h-4 mr-2 text-primary/80"/>
+                                <span className="text-secondary-foreground">{kpi}</span>
+                               </div>
+                            ))}
+                          </div>
+                        </div>
+                         <div>
+                          <h4 className="font-semibold text-primary flex items-center mb-2"><DollarSign className="w-4 h-4 mr-2"/>Budget & Resources</h4>
+                           <p className="text-sm text-muted-foreground">{phase.budgetConsiderations}</p>
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+                {roadmap.overallRecommendations && (
+                    <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                        <h4 className="font-semibold text-primary flex items-center mb-2"><Lightbulb className="w-4 h-4 mr-2"/>Final Recommendations</h4>
+                        <p className="text-sm text-muted-foreground">{roadmap.overallRecommendations}</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
       )}
