@@ -1,13 +1,14 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="container mx-auto py-8 px-4 max-w-4xl">
-      <Card>
-        <CardHeader>
+    // The parent Card and CardContent are now in the layout.tsx file for this route group.
+    // This keeps the page content clean and focused.
+    <div className="prose prose-sm dark:prose-invert max-w-none">
+        <CardHeader className="px-0 pt-0 pb-4">
           <CardTitle className="text-3xl font-bold text-primary font-dmSans">Xveilai Privacy Policy</CardTitle>
         </CardHeader>
-        <CardContent className="prose prose-sm dark:prose-invert max-w-none">
+        
           <p>Last updated: 15 July 2025</p>
 
           <h2>1. Introduction</h2>
@@ -186,8 +187,6 @@ export default function PrivacyPolicyPage() {
             <br />
             You may also contact the South African Information Regulator at https://www.justice.gov.za/inforeg/
           </p>
-        </CardContent>
-      </Card>
     </div>
   );
 }
