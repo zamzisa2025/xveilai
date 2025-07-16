@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import FeatureCard from '@/components/FeatureCard';
-import { Lightbulb, BarChart3, Users } from 'lucide-react'; // Palette was not used
+import { Lightbulb, BarChart3, Users } from 'lucide-react';
 
 export default function HomePage() {
   const features = [
@@ -28,7 +28,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center">
-      <section className="w-full py-16 md:py-24 text-center">
+      <section className="w-full py-12 md:py-16 text-center">
         <div className="container mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-primary font-dmSans">
             Supercharge Your Growth with <span className="text-accent">xveil.ai</span>
@@ -39,6 +39,19 @@ export default function HomePage() {
           <Button asChild size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground hover:opacity-90 transition-opacity text-lg font-medium">
             <Link href="/register">Get Started Free</Link>
           </Button>
+
+          <div className="mt-12">
+            <video 
+              className="w-full max-w-4xl mx-auto rounded-lg shadow-2xl" 
+              src="https://firebasestorage.googleapis.com/v0/b/marketmaestro-6dcc0.firebasestorage.app/o/xveilvideo.mp4?alt=media&token=47aff2de-3a16-4d21-9022-f3ebc8ddfeaa" 
+              autoPlay 
+              loop 
+              muted 
+              playsInline
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
         </div>
       </section>
 
