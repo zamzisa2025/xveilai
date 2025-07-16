@@ -5,6 +5,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/Header';
 import InitialLoading from '@/components/layout/InitialLoading';
+import Footer from '@/components/layout/Footer';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const lato = Lato({
@@ -40,6 +41,7 @@ export default function RootLayout({
               {children}
             </main>
             <Toaster />
+            <Footer />
           </InitialLoading>
         </AuthProvider>
       </body>
