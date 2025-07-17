@@ -15,6 +15,7 @@ import type { BusinessProfile } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { generateAlerts, type GenerateAlertsInput, type GenerateAlertsOutput } from '@/ai/flows/generate-alerts';
+import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
 
 
 export default function DashboardPage() {
@@ -129,6 +130,9 @@ export default function DashboardPage() {
   console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}, Profile Loaded: ${!!businessProfile}`);
   return (
     <div className="space-y-8">
+      
+      <OnboardingChecklist businessProfile={businessProfile} />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
             <Card>
