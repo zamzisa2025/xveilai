@@ -89,7 +89,7 @@ export default function HomePage() {
 
        <section className="w-full py-12 md:py-20 text-center">
         <div className="container mx-auto px-6">
-          <h2 className="text-3xl font-bold text-primary font-dmSans mb-6">Ready to join xveil.ai?</h2>
+          <h2 className="text-3xl font-bold text-primary font-dmSans mb-6">Ready to join xveilai?</h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
             Join thousands of creators and businesses transforming their marketing strategy.
           </p>
