@@ -183,7 +183,7 @@ export default function AnalyticsDashboardPage() {
             and get insights into your audience engagement.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-500/10 border-blue-500 text-blue-600" onClick={handleFacebookConnect}>
+            <Button variant="outline" className="w-full justify-start text-lg py-6 font-bold hover:bg-blue-500/10 border-blue-500 text-blue-600" onClick={handleFacebookConnect}>
               <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/fbnobg.png?alt=media&token=e6990cfe-101f-41cd-9298-438077dc87db" alt="Facebook Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Facebook
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-pink-500/10 border-pink-500 text-pink-600">
