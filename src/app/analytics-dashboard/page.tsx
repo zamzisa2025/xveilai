@@ -199,7 +199,7 @@ export default function AnalyticsDashboardPage() {
               <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/shopify_.png?alt=media&token=aefc0cc6-ee9d-40e8-ab90-010158bf06b9" alt="Shopify Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Shopify
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-400/10 border-sky-400 text-sky-500">
-              <Cloud className="w-6 h-6 mr-3" /> Connect Bluesky
+              <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/blueskyicon.png?alt=media&token=a7e8fffe-3aaa-47f1-9566-fdcf9380dd82" alt="Bluesky Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Bluesky
             </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
