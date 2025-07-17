@@ -10,6 +10,9 @@ const Footer = () => {
         </p>
         <nav className="flex items-center space-x-4 mt-4 sm:mt-0">
           <Button variant="link" asChild className="p-0 h-auto text-muted-foreground hover:text-primary">
+            <Link href="/terms-of-service">Terms of Service</Link>
+          </Button>
+          <Button variant="link" asChild className="p-0 h-auto text-muted-foreground hover:text-primary">
             <Link href="/privacy-policy">Privacy Policy</Link>
           </Button>
         </nav>
