@@ -189,7 +189,7 @@ export default function AnalyticsDashboardPage() {
             <Button variant="outline" className="w-full justify-start text-lg py-6 font-bold hover:bg-pink-500/10 border-pink-500 text-pink-600">
               <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/instanobg.png?alt=media&token=4575356e-b483-4a73-b745-a3d9031da942" alt="Instagram Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Instagram
             </Button>
-            <Button asChild variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black">
+            <Button asChild variant="outline" className="w-full justify-start text-lg py-6 font-bold hover:bg-black/10 border-black text-black">
               <a href={tiktokAuthUrl} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleTikTokClick(e)}>
                 <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/tiktoknobg.png?alt=media&token=6626f07c-4881-49d0-bb42-709d76b151e4" alt="TikTok Logo" width={24} height={24} className="w-6 h-6 mr-3" />
                 Connect TikTok
