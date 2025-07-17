@@ -7,14 +7,14 @@ export default function PrivacyPolicyPage() {
     // This keeps the page content clean and focused.
     <div className="prose prose-sm dark:prose-invert max-w-none">
         <CardHeader className="px-0 pt-0 pb-4">
-          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Privacy Policy for Xveilai</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Privacy Policy for xveilai</CardTitle>
         </CardHeader>
         
           <p>Last Updated: 17 July 2025</p>
 
           <h2>1. Introduction</h2>
           <p>
-            Welcome to Xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services.
+            Welcome to xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services, in compliance with applicable data protection laws, including South Africa's Protection of Personal Information Act (POPIA).
           </p>
           <p>
             By using our services, you agree to the collection and use of information in accordance with this policy.
@@ -59,6 +59,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>With Third-Party Service Providers:</strong> We may share your information with vendors and service providers who need access to such information to carry out work on our behalf (e.g., cloud hosting providers). They are obligated not to disclose or use it for any other purpose.</li>
             <li><strong>For Legal Reasons:</strong> We may disclose your information if we are required to do so by law or in response to valid requests by public authorities.</li>
             <li><strong>With Your Consent:</strong> We may share your information with your consent or at your direction, such as when you authorize a third-party application to access your account.</li>
+            <li><strong>International Data Transfers:</strong> Your information may be transferred to — and maintained on — computers located outside of South Africa where data protection laws may differ. We will ensure that adequate protection measures, as required by POPIA, are in place for any such transfers of personal information.</li>
           </ul>
 
           <h2>5. Data Security</h2>
@@ -76,33 +77,48 @@ export default function PrivacyPolicyPage() {
             Our service is not intended for use by anyone under the age of 18 ("Children"). We do not knowingly collect personally identifiable information from children. If you become aware that a child has provided us with Personal Data, please contact us.
           </p>
 
-          <h2>8. Your Data Rights</h2>
+          <h2>8. Your Data Protection Rights (Including under POPIA)</h2>
           <p>
-            You have certain rights regarding the personal information we hold about you. These rights include:
+            You have certain rights regarding the personal information we hold about you. In accordance with POPIA and other applicable laws, these rights include:
           </p>
           <ul>
             <li><strong>The right to access:</strong> You can request copies of your personal information.</li>
             <li><strong>The right to rectification:</strong> You can ask us to correct any information you believe is inaccurate or complete information you believe is incomplete.</li>
-            <li><strong>The right to erasure:</strong> You can ask us to delete your personal information, under certain conditions.</li>
+            <li><strong>The right to erasure (deletion):</strong> You can ask us to delete your personal information, under certain conditions.</li>
+            <li><strong>The right to object to processing:</strong> You have the right to object to our processing of your personal information, under certain conditions.</li>
+            <li><strong>The right to restrict processing:</strong> You can ask us to restrict the processing of your personal information, under certain conditions.</li>
             <li><strong>The right to data portability:</strong> You can request that we transfer the data we have collected to another organization, or directly to you, under certain conditions.</li>
           </ul>
+          <p>To exercise any of these rights, please contact our Information Officer using the details below.</p>
+          
+          <h2>9. Right to Lodge a Complaint</h2>
           <p>
-            To exercise any of these rights, please contact us using the details below.
+            You have the right to lodge a complaint with the appropriate data protection authority if you believe we have not complied with applicable data protection laws. If you are in South Africa, you may contact the Information Regulator:
+          </p>
+          <p>
+            The Information Regulator (South Africa)
+            <br />
+            Website: <a href="https://www.justice.gov.za/inforeg/" target="_blank" rel="noopener noreferrer">https://www.justice.gov.za/inforeg/</a>
           </p>
 
-          <h2>9. Changes to This Privacy Policy</h2>
+          <h2>10. Changes to This Privacy Policy</h2>
           <p>
             We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date at the top. We encourage you to review this Privacy Policy periodically for any changes.
           </p>
 
-          <h2>10. Contact Us</h2>
+          <h2>11. Contact Us / Information Officer</h2>
           <p>
-            If you have any questions about this Privacy Policy, please contact us at:
+            In compliance with POPIA, we have appointed an Information Officer who is responsible for overseeing our data protection strategy and implementation. If you have any questions about this Privacy Policy or wish to exercise your rights, please contact our Information Officer:
+          </p>
+          <p>
+            The information officer.
             <br />
-            <a href="mailto:contact@xveilai.com">contact@xveilai.com</a>
+            Email: <a href="mailto:contact@xveilai.com">contact@xveilai.com</a>
             <br />
-            <a href="https://xveilai.com" target="_blank" rel="noopener noreferrer">xveilai.com</a>
+            Website: <a href="https://xveilai.com" target="_blank" rel="noopener noreferrer">xveilai.com</a>
           </p>
     </div>
   );
 }
+
+    
