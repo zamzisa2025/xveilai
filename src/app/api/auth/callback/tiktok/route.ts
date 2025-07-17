@@ -3,11 +3,14 @@
  * @fileOverview Handles the OAuth callback from TikTok.
  * After a user authorizes the application on TikTok, TikTok redirects
  * them back to this endpoint with an authorization code.
- * This route is responsible for exchanging that code for an access token.
+ * This route is responsible for exchanging that code for an access token
+ * and saving the token to Firestore.
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
 import { tiktokConfig } from '@/lib/firebase/config';
+import { db } from '@/lib/firebase/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 /**
  * Handles the GET request for the TikTok OAuth callback.
@@ -17,9 +20,10 @@ import { tiktokConfig } from '@/lib/firebase/config';
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
-  const state = searchParams.get('state'); // You should verify this state against one stored in the user's session.
+  const state = searchParams.get('state'); // Should contain uid=...
 
   console.log('[TikTok Callback] Received authorization code:', code);
+  console.log('[TikTok Callback] Received state:', state);
 
   if (!code) {
     return NextResponse.json(
@@ -28,7 +32,21 @@ export async function GET(request: NextRequest) {
     );
   }
   
-  // Verify the state parameter here to prevent CSRF attacks. (Implementation depends on session management)
+  if (!state || !state.startsWith('uid=')) {
+    return NextResponse.json(
+      { success: false, error: 'Invalid or missing state parameter. Cannot identify user.' },
+      { status: 400 }
+    );
+  }
+
+  const userId = state.split('=')[1];
+  if (!userId) {
+     return NextResponse.json(
+      { success: false, error: 'User ID could not be parsed from state.' },
+      { status: 400 }
+    );
+  }
+  console.log(`[TikTok Callback] Identified User ID: ${userId}`);
 
   const { clientKey, clientSecret } = tiktokConfig;
 
@@ -59,19 +77,40 @@ export async function GET(request: NextRequest) {
 
     if (!tokenResponse.ok) {
         console.error('[TikTok Callback] Error fetching access token:', tokenData);
-        return NextResponse.json(
-            { success: false, error: 'Failed to fetch access token from TikTok.', details: tokenData },
-            { status: 500 }
-        );
+        const redirectUrl = new URL('/analytics-dashboard', request.url);
+        redirectUrl.searchParams.set('tiktok_status', 'error');
+        redirectUrl.searchParams.set('error_message', tokenData.error_description || 'Failed to fetch access token from TikTok.');
+        return NextResponse.redirect(redirectUrl);
     }
     
     console.log('[TikTok Callback] Access Token received:', tokenData);
-    const accessToken = tokenData.access_token;
     
-    // Use the access token to fetch user information
+    // Save the token data to Firestore
+    if (!db) {
+       throw new Error("Firestore is not initialized. Cannot save connection.");
+    }
+    const connectionRef = doc(db, 'userConnections', userId, 'tiktok', tokenData.open_id);
+    await setDoc(connectionRef, {
+      userId: userId,
+      platform: 'tiktok',
+      open_id: tokenData.open_id,
+      union_id: tokenData.union_id,
+      accessToken: tokenData.access_token,
+      refreshToken: tokenData.refresh_token,
+      expiresIn: tokenData.expires_in,
+      refreshExpiresIn: tokenData.refresh_expires_in,
+      tokenType: tokenData.token_type,
+      scope: tokenData.scope,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+
+    console.log(`[TikTok Callback] TikTok connection details saved for UID: ${userId}`);
+    
+    // Use the access token to fetch user information for the redirect message
     const userResponse = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,union_id,avatar_url,display_name', {
         headers: {
-            'Authorization': `Bearer ${accessToken}`,
+            'Authorization': `Bearer ${tokenData.access_token}`,
         },
     });
 
@@ -79,21 +118,15 @@ export async function GET(request: NextRequest) {
 
     if (!userResponse.ok) {
         console.error('[TikTok Callback] Error fetching user info:', userData);
-        return NextResponse.json(
-            { success: false, error: 'Failed to fetch user info from TikTok.', details: userData },
-            { status: 500 }
-        );
+        // Even if this fails, the token is saved, so it's a soft error. Redirect with a generic success.
+        const redirectUrl = new URL('/analytics-dashboard', request.url);
+        redirectUrl.searchParams.set('tiktok_status', 'success');
+        redirectUrl.searchParams.set('display_name', 'your account'); // Fallback display name
+        return NextResponse.redirect(redirectUrl);
     }
 
     console.log('[TikTok Callback] User Info received:', userData);
     
-    // TODO: In a real app, you would now:
-    // 1. Find or create a user in your own database based on `userData.data.user.union_id`.
-    // 2. Create a session for this user (e.g., using JWTs or another session mechanism).
-    // 3. Store the access_token and refresh_token securely, associated with the user's account.
-    // 4. Redirect them to the dashboard.
-
-    // For demonstration, redirecting to dashboard with a success message.
     const redirectUrl = new URL('/analytics-dashboard', request.url);
     redirectUrl.searchParams.set('tiktok_status', 'success');
     redirectUrl.searchParams.set('display_name', userData.data.user.display_name);
@@ -104,7 +137,7 @@ export async function GET(request: NextRequest) {
     console.error('[TikTok Callback] An unexpected error occurred:', error);
     const redirectUrl = new URL('/analytics-dashboard', request.url);
     redirectUrl.searchParams.set('tiktok_status', 'error');
-    redirectUrl.searchParams.set('error_message', 'An unexpected error occurred during authentication.');
+    redirectUrl.searchParams.set('error_message', 'An unexpected server error occurred during authentication.');
     return NextResponse.redirect(redirectUrl);
   }
 }

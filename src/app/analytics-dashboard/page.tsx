@@ -62,7 +62,7 @@ const followerChartConfig = {
   },
   bluesky: {
     label: 'Bluesky',
-    color: 'hsl(var(--chart-5))',
+    color: 'hsl(var(--chart-5))'
   },
 } satisfies ChartConfig;
 
@@ -117,22 +117,22 @@ export default function AnalyticsDashboardPage() {
   const { toast } = useToast();
 
   const tiktokAuthUrl = useMemo(() => {
-    if (typeof window === 'undefined') return '#';
+    if (typeof window === 'undefined' || !user?.uid) return '#';
     const clientKey = tiktokConfig.clientKey;
     if (!clientKey || clientKey === "awtler5o4znkdjkk") {
       return '#';
     }
     const redirectUri = `https://xveilai.com/api/auth/callback/tiktok`;
-    const csrfState = Math.random().toString(36).substring(2);
-    // In a real app, you would save this `csrfState` in the user's session or localStorage to verify it later.
-    const scope = 'user.info.basic,user.insights';
-    return `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${csrfState}`;
-  }, []);
+    // Pass the userId in the state for the callback to identify the user
+    const state = `uid=${user.uid}`; 
+    const scope = 'user.info.basic,user.insights'; // Add necessary scopes for analytics
+    return `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
+  }, [user]);
 
   const handleTikTokClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (tiktokAuthUrl === '#') {
       e.preventDefault();
-      alert("TikTok Client Key is not configured. Please add NEXT_PUBLIC_TIKTOK_CLIENT_KEY to your environment variables or contact support.");
+      alert("TikTok Client Key is not configured or user is not logged in. Please check your environment variables or contact support.");
     }
   };
 
