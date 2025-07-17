@@ -36,7 +36,7 @@ const followerChartData = [
   { platform: 'Facebook', followers: 5200 },
   { platform: 'Instagram', followers: 7800 },
   { platform: 'TikTok', followers: 15500 },
-  { platform: 'YouTube', followers: 6700 },
+  { platform: 'Shopify', followers: 6700 },
   { platform: 'Bluesky', followers: 2300 },
 ];
 
@@ -56,8 +56,8 @@ const followerChartConfig = {
     label: 'TikTok',
     color: 'hsl(var(--chart-6))',
   },
-  youtube: {
-    label: 'YouTube',
+  shopify: {
+    label: 'Shopify',
     color: 'hsl(var(--chart-4))',
   },
   bluesky: {
@@ -76,7 +76,7 @@ const engagementRateData = [
   { platform: 'Facebook', rate: 3.5 },
   { platform: 'Instagram', rate: 5.2 },
   { platform: 'TikTok', rate: 12.5 },
-  { platform: 'YouTube', rate: 4.8 },
+  { platform: 'Shopify', rate: 4.8 },
   { platform: 'Bluesky', rate: 2.1 },
 ];
 
@@ -91,7 +91,7 @@ const engagementRateChartConfig = {
   facebook: { label: "Facebook" },
   instagram: { label: "Instagram" },
   tiktok: { label: "TikTok" },
-  youtube: { label: "YouTube" },
+  shopify: { label: "Shopify" },
   bluesky: { label: "Bluesky" },
 } satisfies ChartConfig;
 
