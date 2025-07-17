@@ -22,7 +22,7 @@ import { handlePublish } from '@/actions/publish';
 const socialPlatforms = [
   { id: 'facebook', name: 'Facebook', icon: <Facebook className="w-5 h-5 text-blue-600" /> },
   { id: 'instagram', name: 'Instagram', icon: <Instagram className="w-5 h-5 text-pink-500" /> },
-  { id: 'tiktok', name: 'TikTok', icon: <Music className="w-5 h-5 text-black" /> },
+  { id: 'tiktok', name: 'TikTok', icon: <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/tiktoknobg.png?alt=media&token=6626f07c-4881-49d0-bb42-709d76b151e4" alt="TikTok Logo" width={20} height={20} className="w-5 h-5" /> },
   { id: 'bluesky', name: 'Bluesky', icon: <Cloud className="w-5 h-5 text-sky-400" /> },
 ];
 

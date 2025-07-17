@@ -13,6 +13,7 @@ import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
 import { facebookConfig, tiktokConfig } from '@/lib/firebase/config'; // Import Facebook & TikTok config
+import Image from 'next/image';
 
 
 // Demo data for Analytics Overview
@@ -176,7 +177,7 @@ export default function AnalyticsDashboardPage() {
               <Instagram className="w-6 h-6 mr-3" /> Connect Instagram
             </Button>
              <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black" onClick={handleTikTokConnect}>
-              <Music className="w-6 h-6 mr-3" /> Connect TikTok
+              <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/tiktoknobg.png?alt=media&token=6626f07c-4881-49d0-bb42-709d76b151e4" alt="TikTok Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect TikTok
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-600/10 border-red-600 text-red-700">
               <Youtube className="w-6 h-6 mr-3" /> Connect YouTube
