@@ -4,55 +4,60 @@ export default function TermsOfServicePage() {
   return (
     <div className="prose prose-sm dark:prose-invert max-w-none">
         <CardHeader className="px-0 pt-0 pb-4">
-          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Terms of Service</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Terms of Service for Xveilai</CardTitle>
         </CardHeader>
         
           <p>Last Updated: 17 July 2025</p>
 
           <h2>1. Agreement to Terms</h2>
           <p>
-            By using our services, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
+            By accessing or using our application and services ("Service"), you agree to be bound by these Terms of Service ("Terms"). If you disagree with any part of the terms, then you may not access the Service. This is a legally binding agreement between you and Xveilai.
           </p>
 
           <h2>2. Description of Service</h2>
           <p>
-            xveil.ai provides an AI-powered marketing platform designed to help users with content creation, social media analytics, and marketing strategy. The services are provided on an "as is" and "as available" basis.
+            Xveilai is a marketing analytics application that allows users to connect their third-party marketing and sales accounts (such as Facebook, Instagram, TikTok, and Shopify) to view and analyze their performance data in a central dashboard.
           </p>
 
           <h2>3. User Accounts</h2>
           <p>
-            To access most features of the service, you must register for an account. You are responsible for safeguarding your account information and for all activities that occur under your account. You must notify us immediately of any unauthorized use of your account.
+            When you create an account with us, you must provide information that is accurate and complete. You are responsible for safeguarding your password and for any activities or actions under your password. You agree not to disclose your password to any third party.
           </p>
 
-          <h2>4. User Conduct</h2>
+          <h2>4. User Responsibilities &amp; Acceptable Use</h2>
           <p>
-            You agree not to misuse the services or help anyone else to do so. This includes, but is not limited to:
+            You agree not to misuse the Service. For example, you must not:
           </p>
           <ul>
-            <li>Violating any laws or regulations.</li>
-            <li>Infringing on the intellectual property rights of others.</li>
-            <li>Uploading or sharing any content that is unlawful, harmful, or obscene.</li>
-            <li>Distributing viruses or other harmful computer code.</li>
+            <li>Use the Service for any illegal or unauthorized purpose.</li>
+            <li>Interfere with or disrupt the servers or networks connected to the Service.</li>
+            <li>Attempt to gain unauthorized access to the Service or its related systems.</li>
           </ul>
+          <p>
+            You are solely responsible for the data you collect and the content you manage through our Service, and for complying with all applicable laws related to that data.
+          </p>
 
           <h2>5. Intellectual Property</h2>
           <p>
-            We own all right, title, and interest in and to the services and our brand. You retain all rights to the content you create and upload to our platform. By using our services, you grant us a license to use, display, and distribute your content as necessary to provide the services to you.
+            The Service and its original content, features, and functionality are and will remain the exclusive property of Xveilai. Our trademarks may not be used in connection with any product or service without our prior written consent. You retain all ownership rights to the data you connect to and generate within your account (your "User Content").
           </p>
           
-          <h2>6. Termination</h2>
+          <h2>6. Third-Party Services</h2>
           <p>
-            We may terminate or suspend your access to our services at any time, without prior notice or liability, for any reason whatsoever, including without limitation if you breach the Terms.
+            Our Service allows you to connect to third-party services (e.g., Facebook, Instagram, Shopify). We are not responsible for the data, practices, or availability of these third-party services. Your relationship with such third-party services is governed by their respective terms and privacy policies.
           </p>
 
-          <h2>7. Disclaimer of Warranties</h2>
+          <h2>7. Termination</h2>
           <p>
-            Our services are provided "as is." We make no warranties, express or implied, regarding the operation or availability of the services.
+            We may terminate or suspend your account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach the Terms. You may terminate your account at any time by contacting us.
           </p>
 
-          <h2>8. Limitation of Liability</h2>
+          <h2>8. Disclaimer of Warranties &amp; Limitation of Liability</h2>
           <p>
-            In no event shall xveil.ai, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the service.
+            The Service is provided on an "AS IS" and "AS AVAILABLE" basis. Your use of the Service is at your sole risk. Xveilai does not warrant that the results of using the Service will meet your requirements.
+          </p>
+          <p>
+            In no event shall Xveilai be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, or other intangible losses, resulting from your use of the Service.
           </p>
 
           <h2>9. Governing Law</h2>
@@ -62,7 +67,7 @@ export default function TermsOfServicePage() {
 
           <h2>10. Changes to Terms</h2>
           <p>
-            We reserve the right, at our sole discretion, to modify or replace these Terms at any time. We will provide notice of any changes by posting the new Terms of Service on this page.
+            We reserve the right, at our sole discretion, to modify or replace these Terms at any time. We will provide notice of any changes by posting the new Terms on our site.
           </p>
 
           <h2>11. Contact Us</h2>
