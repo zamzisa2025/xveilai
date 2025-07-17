@@ -17,6 +17,11 @@ export const facebookConfig = {
   appId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID,
 };
 
+export const tiktokConfig = {
+  clientKey: process.env.NEXT_PUBLIC_TIKTOK_CLIENT_KEY,
+  clientSecret: process.env.TIKTOK_CLIENT_SECRET, // This should NOT have NEXT_PUBLIC_ prefix
+};
+
 // Basic validation to ensure essential keys are present
 if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   console.error(
@@ -35,4 +40,15 @@ if (!facebookConfig.appId || facebookConfig.appId === "YOUR_FACEBOOK_APP_ID_HERE
   console.warn(
     '[Facebook Config] Facebook App ID is not configured or is set to the placeholder. Facebook integration will not work. Please set NEXT_PUBLIC_FACEBOOK_APP_ID in your .env.local file.'
   );
+}
+
+if (!tiktokConfig.clientKey || tiktokConfig.clientKey === "YOUR_TIKTOK_CLIENT_KEY_HERE") {
+    console.warn(
+        '[TikTok Config] TikTok Client Key is not configured. The TikTok integration will not work. Please set NEXT_PUBLIC_TIKTOK_CLIENT_KEY in your environment variables.'
+    );
+}
+if (!tiktokConfig.clientSecret) {
+    console.warn(
+        '[TikTok Config] TikTok Client Secret is not configured. The TikTok integration will not work. Please set TIKTOK_CLIENT_SECRET in your environment variables.'
+    );
 }

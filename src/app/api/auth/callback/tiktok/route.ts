@@ -7,50 +7,105 @@
  */
 
 import { type NextRequest, NextResponse } from 'next/server';
+import { tiktokConfig } from '@/lib/firebase/config';
 
 /**
  * Handles the GET request for the TikTok OAuth callback.
- * TikTok typically redirects here with an authorization code in the query parameters.
  * @param request The incoming NextRequest object.
  * @returns A NextResponse object.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get('code');
-  const state = searchParams.get('state'); // It's good practice to check the state parameter for CSRF protection
+  const state = searchParams.get('state'); // You should verify this state against one stored in the user's session.
 
-  console.log('[TikTok Callback] Received GET request.');
-  console.log('[TikTok Callback] Authorization Code:', code);
-  console.log('[TikTok Callback] State:', state);
+  console.log('[TikTok Callback] Received authorization code:', code);
 
   if (!code) {
-    console.error('[TikTok Callback] Error: Authorization code is missing.');
     return NextResponse.json(
-      { success: false, error: 'Authorization code is missing from TikTok callback.' },
+      { success: false, error: 'Authorization code is missing.' },
       { status: 400 }
     );
   }
+  
+  // Verify the state parameter here to prevent CSRF attacks. (Implementation depends on session management)
 
-  // TODO: Implement the logic to exchange the authorization code for an access token.
-  // 1. Verify the 'state' parameter to prevent CSRF attacks.
-  // 2. Make a POST request to TikTok's token endpoint with the code, client_id, client_secret, and redirect_uri.
-  // 3. Handle the response: store the access token, refresh token, user info, etc.
-  // 4. Create or update the user session in your application.
-  // 5. Redirect the user to a relevant page (e.g., their dashboard or a success page).
+  const { clientKey, clientSecret } = tiktokConfig;
 
-  // Placeholder response
-  return NextResponse.json({
-    success: true,
-    message: 'TikTok OAuth callback received. Code exchange not yet implemented.',
-    code: code,
-    state: state,
-  });
+  if (!clientKey || !clientSecret) {
+     return NextResponse.json(
+      { success: false, error: 'TikTok app credentials are not configured on the server.' },
+      { status: 500 }
+    );
+  }
+  
+  try {
+    // Exchange the authorization code for an access token
+    const tokenResponse = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        client_key: clientKey,
+        client_secret: clientSecret,
+        code: code,
+        grant_type: 'authorization_code',
+        redirect_uri: `https://xveilai.com/api/auth/callback/tiktok`, // Must be exactly the same
+      }),
+    });
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok) {
+        console.error('[TikTok Callback] Error fetching access token:', tokenData);
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch access token from TikTok.', details: tokenData },
+            { status: 500 }
+        );
+    }
+    
+    console.log('[TikTok Callback] Access Token received:', tokenData);
+    const accessToken = tokenData.access_token;
+    
+    // Use the access token to fetch user information
+    const userResponse = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=open_id,union_id,avatar_url,display_name', {
+        headers: {
+            'Authorization': `Bearer ${accessToken}`,
+        },
+    });
+
+    const userData = await userResponse.json();
+
+    if (!userResponse.ok) {
+        console.error('[TikTok Callback] Error fetching user info:', userData);
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch user info from TikTok.', details: userData },
+            { status: 500 }
+        );
+    }
+
+    console.log('[TikTok Callback] User Info received:', userData);
+    
+    // TODO: In a real app, you would now:
+    // 1. Find or create a user in your own database based on `userData.data.user.union_id`.
+    // 2. Create a session for this user (e.g., using JWTs or another session mechanism).
+    // 3. Redirect them to the dashboard.
+    // For now, we will just return the data.
+
+    // For demonstration, redirecting to dashboard with a success message.
+    // In a real app, you'd handle this more gracefully, maybe by setting a cookie and then redirecting.
+    const redirectUrl = new URL('/analytics-dashboard', request.url);
+    redirectUrl.searchParams.set('tiktok_status', 'success');
+    redirectUrl.searchParams.set('display_name', userData.data.user.display_name);
+
+    return NextResponse.redirect(redirectUrl);
+
+  } catch (error) {
+    console.error('[TikTok Callback] An unexpected error occurred:', error);
+    return NextResponse.json(
+      { success: false, error: 'An unexpected error occurred during TikTok authentication.' },
+      { status: 500 }
+    );
+  }
 }
-
-// You might also need a POST handler if TikTok ever uses POST for callbacks,
-// or if you have other interactions with this endpoint. For now, GET is typical for OAuth callbacks.
-// export async function POST(request: NextRequest) {
-//   console.log('[TikTok Callback] Received POST request.');
-//   // Handle POST request if needed
-//   return NextResponse.json({ success: true, message: 'TikTok callback POST received.' });
-// }

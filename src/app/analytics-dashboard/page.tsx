@@ -12,7 +12,7 @@ import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, I
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
-import { facebookConfig } from '@/lib/firebase/config'; // Import Facebook config
+import { facebookConfig, tiktokConfig } from '@/lib/firebase/config'; // Import Facebook & TikTok config
 
 
 // Demo data for Analytics Overview
@@ -114,6 +114,30 @@ const handleFacebookConnect = () => {
   window.location.href = oauthUrl;
 };
 
+const handleTikTokConnect = () => {
+  const clientKey = tiktokConfig.clientKey;
+  if (!clientKey || clientKey === "YOUR_TIKTOK_CLIENT_KEY_HERE") {
+    alert("TikTok Client Key is not configured. Please add NEXT_PUBLIC_TIKTOK_CLIENT_KEY to your environment variables or contact support.");
+    return;
+  }
+
+  // This must match one of the URIs you set in your TikTok Dev App settings
+  const redirectUri = `https://xveilai.com/api/auth/callback/tiktok`;
+  
+  // 'state' should be a unique, unguessable string stored in session/localStorage and verified on callback
+  const csrfState = Math.random().toString(36).substring(2);
+  // You would typically save this `csrfState` in the user's session or localStorage to verify it later.
+  
+  // Scopes determine what information you can access.
+  // 'user.info.basic' is a common one to start with.
+  const scope = 'user.info.basic';
+
+  const oauthUrl = `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${csrfState}`;
+  
+  console.log('[TikTok Connect] Redirecting to:', oauthUrl);
+  window.location.href = oauthUrl;
+};
+
 
 export default function AnalyticsDashboardPage() {
   const { user, loading } = useAuth();
@@ -151,18 +175,18 @@ export default function AnalyticsDashboardPage() {
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-pink-500/10 border-pink-500 text-pink-600">
               <Instagram className="w-6 h-6 mr-3" /> Connect Instagram
             </Button>
+             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black" onClick={handleTikTokConnect}>
+              <Music className="w-6 h-6 mr-3" /> Connect TikTok
+            </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-600/10 border-red-600 text-red-700">
               <Youtube className="w-6 h-6 mr-3" /> Connect YouTube
-            </Button>
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black">
-              <Music className="w-6 h-6 mr-3" /> Connect TikTok
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-400/10 border-sky-400 text-sky-500">
               <Cloud className="w-6 h-6 mr-3" /> Connect Bluesky
             </Button>
           </div>
           <p className="text-xs text-muted-foreground pt-2">
-            Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature. Facebook connection will redirect to Facebook if configured.
+            Note: Clicking these buttons is for demonstration purposes. Actual social media connection (OAuth) is a complex feature. Facebook & TikTok connection will redirect if configured.
           </p>
         </CardContent>
       </Card>
