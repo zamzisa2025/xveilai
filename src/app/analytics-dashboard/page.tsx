@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect } from 'react';
@@ -136,8 +135,8 @@ const handleTikTokConnect = () => {
 
   const oauthUrl = `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${csrfState}`;
   
-  console.log('[TikTok Connect] Redirecting to:', oauthUrl);
-  window.location.href = oauthUrl;
+  console.log('[TikTok Connect] Opening in new tab:', oauthUrl);
+  window.open(oauthUrl, '_blank');
 };
 
 
