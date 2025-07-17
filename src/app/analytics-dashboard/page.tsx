@@ -129,7 +129,7 @@ export default function AnalyticsDashboardPage() {
     return `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${csrfState}`;
   }, []);
 
-  const handleTikTokClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleTikTokClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (tiktokAuthUrl === '#') {
       e.preventDefault();
       alert("TikTok Client Key is not configured. Please add NEXT_PUBLIC_TIKTOK_CLIENT_KEY to your environment variables or contact support.");
@@ -190,13 +190,13 @@ export default function AnalyticsDashboardPage() {
               <Instagram className="w-6 h-6 mr-3" /> Connect Instagram
             </Button>
             <Button asChild variant="outline" className="w-full justify-start text-lg py-6 hover:bg-black/10 border-black text-black">
-              <a href={tiktokAuthUrl} target="_blank" rel="noopener noreferrer" onClick={(e: any) => handleTikTokClick(e)}>
+              <a href={tiktokAuthUrl} target="_blank" rel="noopener noreferrer" onClick={(e: React.MouseEvent<HTMLAnchorElement>) => handleTikTokClick(e)}>
                 <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/tiktoknobg.png?alt=media&token=6626f07c-4881-49d0-bb42-709d76b151e4" alt="TikTok Logo" width={24} height={24} className="w-6 h-6 mr-3" />
                 Connect TikTok
               </a>
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-green-600/10 border-green-600 text-green-700">
-              <ShoppingBag className="w-6 h-6 mr-3" /> Connect Shopify
+              <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/shopify_.png?alt=media&token=aefc0cc6-ee9d-40e8-ab90-010158bf06b9" alt="Shopify Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Shopify
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-400/10 border-sky-400 text-sky-500">
               <Cloud className="w-6 h-6 mr-3" /> Connect Bluesky
