@@ -193,6 +193,20 @@ export default function AnalyticsDashboardPage() {
 
       <Card className="shadow-lg">
         <CardHeader>
+          <CardTitle className="text-2xl font-bold text-primary font-dmSans">Analytics Overview</CardTitle>
+          <CardDescription>A quick look at your key social media metrics. (Demo data)</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {socialMetrics.map((metric, i) => (
+              <AnalyticsCard key={i} title={metric.label} value={metric.value} icon={metric.icon} />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-lg">
+        <CardHeader>
           <CardTitle className="text-2xl font-bold text-primary font-dmSans">Engagement Rate by Platform</CardTitle>
           <CardDescription>A visual breakdown of your engagement rates across key social media platforms. (Demo data)</CardDescription>
         </CardHeader>
@@ -211,19 +225,6 @@ export default function AnalyticsDashboardPage() {
         </CardContent>
       </Card>
 
-      <Card className="shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary font-dmSans">Analytics Overview</CardTitle>
-          <CardDescription>A quick look at your key social media metrics. (Demo data)</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {socialMetrics.map((metric, i) => (
-              <AnalyticsCard key={i} title={metric.label} value={metric.value} icon={metric.icon} />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
