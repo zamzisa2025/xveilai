@@ -46,7 +46,7 @@ export default function HomePage() {
       <section className="w-full py-12 md:py-16 text-center">
         <div className="container mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-primary font-dmSans">
-            Supercharge Your Growth with <span className="text-accent">xveil.ai</span>
+            Supercharge Your Growth with <span className="text-accent">xveilai</span>
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
             xveil.ai gives you all the tools you need to grow your brand — from AI content creation to social media analytics and more.
