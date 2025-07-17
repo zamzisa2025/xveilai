@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
@@ -14,6 +14,7 @@ import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
 import { facebookConfig, tiktokConfig } from '@/lib/firebase/config'; // Import Facebook & TikTok config
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 
 // Demo data for Analytics Overview
@@ -117,7 +118,7 @@ const handleFacebookConnect = () => {
 
 const handleTikTokConnect = () => {
   const clientKey = tiktokConfig.clientKey;
-  if (!clientKey || clientKey === "YOUR_TIKTOK_CLIENT_KEY_HERE") {
+  if (!clientKey || clientKey === "awtler5o4znkdjkk") {
     alert("TikTok Client Key is not configured. Please add NEXT_PUBLIC_TIKTOK_CLIENT_KEY to your environment variables or contact support.");
     return;
   }
@@ -131,7 +132,7 @@ const handleTikTokConnect = () => {
   
   // Scopes determine what information you can access.
   // 'user.info.basic' is a common one to start with.
-  const scope = 'user.info.basic';
+  const scope = 'user.info.basic,user.insights';
 
   const oauthUrl = `https://www.tiktok.com/v2/auth/authorize?client_key=${clientKey}&scope=${encodeURIComponent(scope)}&response_type=code&redirect_uri=${encodeURIComponent(redirectUri)}&state=${csrfState}`;
   
@@ -143,6 +144,30 @@ const handleTikTokConnect = () => {
 export default function AnalyticsDashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const tiktokStatus = searchParams.get('tiktok_status');
+    if (tiktokStatus) {
+      const displayName = searchParams.get('display_name');
+      if (tiktokStatus === 'success' && displayName) {
+        toast({
+          title: "TikTok Connected!",
+          description: `Successfully connected to TikTok as ${displayName}.`,
+        });
+      } else if (tiktokStatus === 'error') {
+          const errorMessage = searchParams.get('error_message');
+          toast({
+            title: "TikTok Connection Failed",
+            description: errorMessage || "An unknown error occurred.",
+            variant: "destructive",
+          });
+      }
+      // Clean up URL
+      router.replace('/analytics-dashboard', { scroll: false });
+    }
+  }, [searchParams, router, toast]);
 
   useEffect(() => {
     if (!loading && !user && typeof window !== 'undefined') {

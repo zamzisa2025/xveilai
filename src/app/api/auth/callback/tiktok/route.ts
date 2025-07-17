@@ -90,11 +90,10 @@ export async function GET(request: NextRequest) {
     // TODO: In a real app, you would now:
     // 1. Find or create a user in your own database based on `userData.data.user.union_id`.
     // 2. Create a session for this user (e.g., using JWTs or another session mechanism).
-    // 3. Redirect them to the dashboard.
-    // For now, we will just return the data.
+    // 3. Store the access_token and refresh_token securely, associated with the user's account.
+    // 4. Redirect them to the dashboard.
 
     // For demonstration, redirecting to dashboard with a success message.
-    // In a real app, you'd handle this more gracefully, maybe by setting a cookie and then redirecting.
     const redirectUrl = new URL('/analytics-dashboard', request.url);
     redirectUrl.searchParams.set('tiktok_status', 'success');
     redirectUrl.searchParams.set('display_name', userData.data.user.display_name);
@@ -103,9 +102,9 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('[TikTok Callback] An unexpected error occurred:', error);
-    return NextResponse.json(
-      { success: false, error: 'An unexpected error occurred during TikTok authentication.' },
-      { status: 500 }
-    );
+    const redirectUrl = new URL('/analytics-dashboard', request.url);
+    redirectUrl.searchParams.set('tiktok_status', 'error');
+    redirectUrl.searchParams.set('error_message', 'An unexpected error occurred during authentication.');
+    return NextResponse.redirect(redirectUrl);
   }
 }
