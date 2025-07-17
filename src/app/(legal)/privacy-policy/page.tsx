@@ -30,7 +30,7 @@ export default function PrivacyPolicyPage() {
           <ul>
             <li><strong>Account Information:</strong> Your name, email address, and password when you create an account.</li>
             <li><strong>User Content:</strong> Information you create and manage within our app, such as marketing campaigns, social media posts, and lead information.</li>
-            <li><strong>Information from Third-Party Services:</strong> When you connect third-party services (like social media platforms such as Facebook or Instagram) to your account, we may collect authentication tokens and other data necessary to provide our services. We only collect the information required to make the integration work.</li>
+            <li><strong>Information from Third-Party Services:</strong> When you connect third-party services (like social media platforms such as Facebook, Instagram, TikTok, or Shopify) to your account, we may collect authentication tokens and other data necessary to provide our services. We only collect the information required to make the integration work.</li>
             <li><strong>Information You Collect About Your Leads:</strong> When you use our platform to gather leads, we store the information you collect (such as names, email addresses, and phone numbers) on your behalf. You are the controller of this data, and we act as the processor.</li>
           </ul>
           <p>
@@ -59,7 +59,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>With Third-Party Service Providers:</strong> We may share your information with vendors and service providers who need access to such information to carry out work on our behalf (e.g., cloud hosting providers). They are obligated not to disclose or use it for any other purpose.</li>
             <li><strong>For Legal Reasons:</strong> We may disclose your information if we are required to do so by law or in response to valid requests by public authorities.</li>
             <li><strong>With Your Consent:</strong> We may share your information with your consent or at your direction, such as when you authorize a third-party application to access your account.</li>
-            <li><strong>International Data Transfers:</strong> Your information may be transferred to — and maintained on — computers located outside of South Africa where data protection laws may differ. We will ensure that adequate protection measures, as required by POPIA, are in place for any such transfers of personal information.</li>
+            <li><strong>International Data Transfers:</strong> Your information may be transferred to and maintained on computers located outside of South Africa where data protection laws may differ. We will ensure that adequate protection measures, as required by POPIA, are in place for any such transfers of personal information.</li>
           </ul>
 
           <h2>5. Data Security</h2>
@@ -120,4 +120,3 @@ export default function PrivacyPolicyPage() {
     </div>
   );
 }
-
