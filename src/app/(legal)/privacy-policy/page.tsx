@@ -1,3 +1,4 @@
+
 import { CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function PrivacyPolicyPage() {
@@ -6,186 +7,101 @@ export default function PrivacyPolicyPage() {
     // This keeps the page content clean and focused.
     <div className="prose prose-sm dark:prose-invert max-w-none">
         <CardHeader className="px-0 pt-0 pb-4">
-          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Xveilai Privacy Policy</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Privacy Policy for Xveilai</CardTitle>
         </CardHeader>
         
-          <p>Last updated: 15 July 2025</p>
+          <p>Last Updated: 17 July 2025</p>
 
           <h2>1. Introduction</h2>
           <p>
-            This Privacy Policy applies to Xveilai (“we,” “us,” or “our”), a marketing platform operated by Amanda Harrison. We are committed to protecting your privacy and complying with South Africa’s Protection of Personal Information Act (POPIA).
+            Welcome to Xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services.
+          </p>
+          <p>
+            By using our services, you agree to the collection and use of information in accordance with this policy.
           </p>
 
-          <h2>2. Information Officer</h2>
+          <h2>2. Information We Collect</h2>
           <p>
-            Our appointed Information Officer is Amanda Harrison.
+            We collect information to provide and improve our services to you. The types of information we collect are:
+          </p>
+          <p>
+            <strong>Personal Data You Provide:</strong> We collect information that you provide directly to us when you use our app. This includes, but is not limited to:
+          </p>
+          <ul>
+            <li><strong>Account Information:</strong> Your name, email address, and password when you create an account.</li>
+            <li><strong>User Content:</strong> Information you create and manage within our app, such as marketing campaigns, social media posts, and lead information.</li>
+            <li><strong>Information from Third-Party Services:</strong> When you connect third-party services (like social media platforms such as Facebook or Instagram) to your account, we may collect authentication tokens and other data necessary to provide our services. We only collect the information required to make the integration work.</li>
+            <li><strong>Information You Collect About Your Leads:</strong> When you use our platform to gather leads, we store the information you collect (such as names, email addresses, and phone numbers) on your behalf. You are the controller of this data, and we act as the processor.</li>
+          </ul>
+          <p>
+            <strong>Usage Data and Cookies:</strong> We automatically collect certain information when you visit and use our services. This may include your IP address, browser type, device information, and information collected through cookies and similar tracking technologies. Cookies help us understand how you use our app and improve your experience.
+          </p>
+
+          <h2>3. How We Use Your Information</h2>
+          <p>
+            We use the information we collect for various purposes, all aimed at providing and enhancing our service. These purposes include:
+          </p>
+          <ul>
+            <li>To operate, maintain, and improve our services.</li>
+            <li>To create and manage your account and provide you with customer support.</li>
+            <li>To display your marketing campaigns, analytics, and lead data on your dashboard.</li>
+            <li>To process actions you take within the app, such as creating a social media post or launching a new campaign.</li>
+            <li>To communicate with you about service updates, security alerts, and administrative messages.</li>
+            <li>To monitor and analyze trends, usage, and activities in connection with our services.</li>
+          </ul>
+
+          <h2>4. Sharing and Disclosure of Information</h2>
+          <p>
+            Your privacy is important to us. Here is how we handle sharing your data:
+          </p>
+          <ul>
+            <li><strong>We do not sell your Personal Data.</strong> We will not share or sell the personal information you or your leads provide to any third party for their own marketing purposes.</li>
+            <li><strong>With Third-Party Service Providers:</strong> We may share your information with vendors and service providers who need access to such information to carry out work on our behalf (e.g., cloud hosting providers). They are obligated not to disclose or use it for any other purpose.</li>
+            <li><strong>For Legal Reasons:</strong> We may disclose your information if we are required to do so by law or in response to valid requests by public authorities.</li>
+            <li><strong>With Your Consent:</strong> We may share your information with your consent or at your direction, such as when you authorize a third-party application to access your account.</li>
+          </ul>
+
+          <h2>5. Data Security</h2>
+          <p>
+            We take reasonable measures to protect your personal information from loss, theft, misuse, and unauthorized access, disclosure, alteration, and destruction. We use security measures like data encryption and access controls to keep your data safe. However, please remember that no method of transmission over the Internet or method of electronic storage is 100% secure.
+          </p>
+
+          <h2>6. Data Retention</h2>
+          <p>
+            We retain your Personal Data for as long as your account is active or as needed to provide you with our services. We may also retain data for a limited period to comply with our legal obligations, resolve disputes, and enforce our agreements. Once the data is no longer needed, we will securely delete it.
+          </p>
+
+          <h2>7. Children's Privacy</h2>
+          <p>
+            Our service is not intended for use by anyone under the age of 18 ("Children"). We do not knowingly collect personally identifiable information from children. If you become aware that a child has provided us with Personal Data, please contact us.
+          </p>
+
+          <h2>8. Your Data Rights</h2>
+          <p>
+            You have certain rights regarding the personal information we hold about you. These rights include:
+          </p>
+          <ul>
+            <li><strong>The right to access:</strong> You can request copies of your personal information.</li>
+            <li><strong>The right to rectification:</strong> You can ask us to correct any information you believe is inaccurate or complete information you believe is incomplete.</li>
+            <li><strong>The right to erasure:</strong> You can ask us to delete your personal information, under certain conditions.</li>
+            <li><strong>The right to data portability:</strong> You can request that we transfer the data we have collected to another organization, or directly to you, under certain conditions.</li>
+          </ul>
+          <p>
+            To exercise any of these rights, please contact us using the details below.
+          </p>
+
+          <h2>9. Changes to This Privacy Policy</h2>
+          <p>
+            We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Last Updated" date at the top. We encourage you to review this Privacy Policy periodically for any changes.
+          </p>
+
+          <h2>10. Contact Us</h2>
+          <p>
+            If you have any questions about this Privacy Policy, please contact us at:
             <br />
-            Contact: contact@xveilai.com
+            <a href="mailto:contact@xveilai.com">contact@xveilai.com</a>
             <br />
-            She is responsible for compliance with POPIA and for handling all information requests and complaints.
-          </p>
-
-          <h2>3. What Personal Information We Collect</h2>
-          <p>
-            We collect and process the following types of personal information, as defined by POPIA:
-          </p>
-          <ul>
-            <li><strong>Identification and Contact Data:</strong> Full name, email address.</li>
-            <li><strong>Social Media Data (when you connect your account):</strong> When you connect your Facebook account, we access your public profile, user ID, managed Facebook pages and ad accounts, posts you create, analytics and engagement data, and related metadata such as comments and page statistics—as permitted by Facebook’s API and your explicit authorization.</li>
-            <li><strong>Facebook Login data:</strong> We use your Facebook account only with your consent to provide core Xveilai features.</li>
-            <li><strong>Usage Data:</strong> IP address, device information, browser type, and in-app actions.</li>
-            <li><strong>Communication Data:</strong> Queries or feedback sent to us.</li>
-          </ul>
-          <p>
-            We collect personal information directly from you when you provide it to us, and from third-party platforms like Facebook when you explicitly authorize us to connect to your account.
-          </p>
-
-          <h2>4. Lawful Basis and Purpose of Processing</h2>
-          <p>
-            We process your information for the following lawful purposes:
-          </p>
-          <ul>
-            <li>To provide our marketing and analytics services, including posting on your behalf to Facebook and retrieving analytics from your Facebook account and connected Pages.</li>
-            <li>To create and manage your Xveilai account, including logging in with Facebook.</li>
-            <li>To communicate service updates, support, and respond to your requests.</li>
-            <li>To improve our services and maintain operational security.</li>
-            <li>For legal and compliance purposes, including responding to requests from government or regulatory authorities.</li>
-            <li>Direct marketing, with your consent (you may opt out at any time).</li>
-          </ul>
-          <p>
-            We will request your explicit consent before processing your information unless another lawful ground applies (such as performance of a contract, legal obligation, vital interest, or legitimate interest).
-          </p>
-
-          <h2>5. Limitation, Minimality, and Fairness</h2>
-          <p>
-            We only collect and process data adequate, relevant, and not excessive for the purposes set out above. Data will not be further processed in a manner incompatible with original purposes.
-          </p>
-
-          <h2>6. Collection from Data Subject</h2>
-          <p>
-            Personal information is collected from you directly, or from third parties you authorize, when you:
-          </p>
-          <ul>
-            <li>Sign up for Xveilai</li>
-            <li>Connect your Facebook account via Facebook Login</li>
-            <li>Engage with the app</li>
-          </ul>
-
-          <h2>7. Notification to Data Subjects</h2>
-          <p>
-            Before or at the time of collection, we inform you about:
-          </p>
-          <ul>
-            <li>The type of information collected</li>
-            <li>The purpose for collection and processing (including how we use your Facebook data for analytics and posting)</li>
-            <li>Whether providing information is voluntary or mandatory</li>
-            <li>The consequences of failure to provide the information (e.g., inability to use Facebook features)</li>
-            <li>Your rights under POPIA</li>
-            <li>Our contact information</li>
-          </ul>
-
-          <h2>8. Information Quality</h2>
-          <p>
-            We take reasonable steps to ensure the personal information we collect and process is complete, accurate, and up to date. Please contact us if you need your information corrected or updated.
-          </p>
-
-          <h2>9. Processing Limitation and Consent</h2>
-          <ul>
-            <li>We do not process personal information without your knowledge or consent, unless legally entitled/obligated.</li>
-            <li>We require your explicit consent to access your Facebook information and will only process data you allow via Facebook's permissions interface.</li>
-            <li>You may withdraw consent or disconnect your Facebook account at any time. Withdrawing consent or disconnecting Facebook will stop future data collection and disable relevant Xveilai features.</li>
-            <li>You may object to us processing your data, subject to legal limitations.</li>
-          </ul>
-
-          <h2>10. Security Safeguards</h2>
-          <p>
-            We implement appropriate, reasonable technical and organizational measures to protect your personal information—including Facebook data—from loss, misuse, unauthorized access, alteration, destruction, or disclosure.
-          </p>
-          <p>
-            Our app is hosted on Firebase (Google), and we require our service providers to follow equivalent security standards.
-          </p>
-          <p>
-            If a data breach occurs that may compromise your rights, we will promptly notify you and the Information Regulator as required by law.
-          </p>
-
-          <h2>11. Data Sharing, Operators, and International Transfers</h2>
-          <p>
-            We do not sell your personal information, including Facebook data.
-          </p>
-          <p>
-            We share your data with our trusted service providers (“operators”) only for purposes directly related to service delivery. These include:
-          </p>
-          <ul>
-            <li>Hosting & Backend Services: Firebase (Google)</li>
-            <li>Communication & Support: Microsoft 365</li>
-            <li>Analytics: Google Analytics</li>
-          </ul>
-          <p>
-            We require all operators to comply with POPIA’s security and privacy requirements.
-          </p>
-          <p>
-            Your personal information may be processed in countries outside of South Africa by our service providers. When we transfer your data internationally, we ensure a lawful basis for the transfer and that your information is protected by implementing appropriate safeguards, such as Standard Contractual Clauses (SCCs) or by transferring to countries with adequate data protection laws.
-          </p>
-
-          <h2>12. Retention and Restriction of Records</h2>
-          <p>
-            We retain your personal information for as long as your account is active or as needed to provide you with our services.
-          </p>
-          <p>
-            Upon your request to delete your account, disconnect Facebook, or withdraw consent, we will permanently delete or de-identify your information within a reasonable timeframe (e.g., 90 days), unless we are required by law to retain it for a longer period (for example, for financial record-keeping or to resolve legal disputes).
-          </p>
-
-          <h2>13. Data Subject Rights</h2>
-          <p>
-            As a user, you have the following POPIA rights:
-          </p>
-          <ul>
-            <li>The right to access your personal data, including data retrieved from Facebook and receive a copy</li>
-            <li>The right to request correction, updating, or deletion of your data (including Facebook data)</li>
-            <li>The right to object to or restrict processing</li>
-            <li>The right to lodge a complaint with the Information Regulator</li>
-          </ul>
-          <p>
-            To exercise these rights, email contact@xveilai.com and provide proof of identity if required.
-          </p>
-
-          <h2>14. Children’s Information</h2>
-          <p>
-            We do not intentionally collect personal information from children under 18. If you believe a child has provided us with personal information, please contact us for prompt removal.
-          </p>
-
-          <h2>15. Automated Decision-Making</h2>
-          <p>
-            We do not engage in automated decision-making or profiling that significantly affects users, unless explicitly disclosed and consented to.
-          </p>
-
-          <h2>16. Use of Facebook APIs and Compliance</h2>
-          <p>
-            We use Facebook Login and Facebook’s APIs solely for the following purposes:
-          </p>
-          <ul>
-            <li>To authenticate you securely via Facebook Login</li>
-            <li>To retrieve analytics and performance data from your Facebook Pages and accounts that you authorize</li>
-            <li>To allow you to post, schedule, or manage content on Facebook through Xveilai</li>
-          </ul>
-          <p>
-            We do not access, store, or use your Facebook data except as permitted by you via Facebook’s permission interface and in accordance with Facebook policies. You can review and modify the data permissions you have granted Xveilai at any time through your Facebook account settings.
-          </p>
-
-          <h2>17. Changes to this Privacy Policy</h2>
-          <p>
-            We may update this policy as necessary. Changes will be published on this page, and, where appropriate, provided to users via email or in-app notification.
-          </p>
-
-          <h2>18. Contact & Complaints</h2>
-          <p>
-            For questions, data access, or complaints regarding your information and this policy, please contact:
-            <br />
-            Information Officer: Amanda Harrison
-            <br />
-            Email: contact@xveilai.com
-            <br />
-            You may also contact the South African Information Regulator at https://www.justice.gov.za/inforeg/
+            <a href="https://xveilai.com" target="_blank" rel="noopener noreferrer">xveilai.com</a>
           </p>
     </div>
   );
