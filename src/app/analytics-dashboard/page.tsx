@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, ShoppingBag, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Instagram, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -119,7 +119,7 @@ export default function AnalyticsDashboardPage() {
   const tiktokAuthUrl = useMemo(() => {
     if (typeof window === 'undefined') return '#';
     const clientKey = tiktokConfig.clientKey;
-    if (!clientKey || clientKey === "YOUR_TIKTOK_CLIENT_KEY_HERE") {
+    if (!clientKey || clientKey === "awtler5o4znkdjkk") {
       return '#';
     }
     const redirectUri = `https://xveilai.com/api/auth/callback/tiktok`;
@@ -184,7 +184,7 @@ export default function AnalyticsDashboardPage() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-blue-500/10 border-blue-500 text-blue-600" onClick={handleFacebookConnect}>
-              <Facebook className="w-6 h-6 mr-3" /> Connect Facebook
+              <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/fbnobg.png?alt=media&token=e6990cfe-101f-41cd-9298-438077dc87db" alt="Facebook Logo" width={24} height={24} className="w-6 h-6 mr-3" /> Connect Facebook
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-pink-500/10 border-pink-500 text-pink-600">
               <Instagram className="w-6 h-6 mr-3" /> Connect Instagram
