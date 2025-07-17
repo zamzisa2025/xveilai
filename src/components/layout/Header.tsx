@@ -87,13 +87,13 @@ const Header = () => {
         <Link href="/" className="flex items-center space-x-2 mr-6" onClick={closeMobileMenu}>
           <Image
             src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
-            alt="xveil.ai logo"
+            alt="xveilai logo"
             width={30}
             height={30}
             className="h-auto"
             priority
           />
-          <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
+          <span className="font-bold text-lg text-primary font-dmSans">xveilai</span>
         </Link>
 
         <div className="flex items-center justify-end">
@@ -157,13 +157,13 @@ const Header = () => {
                   <Link href="/" className="flex items-center space-x-2" onClick={closeMobileMenu}>
                       <Image
                         src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/xveilailogo.jpg?alt=media&token=c94c9221-74b2-47a8-8a92-1a080131dbc6"
-                        alt="xveil.ai logo"
+                        alt="xveilai logo"
                         width={30}
                         height={30}
                         className="h-auto"
                         priority
                       />
-                      <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
+                      <span className="font-bold text-lg text-primary font-dmSans">xveilai</span>
                   </Link>
                   <SheetClose asChild>
                       <Button variant="ghost" size="icon">
