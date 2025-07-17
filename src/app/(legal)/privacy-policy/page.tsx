@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
 
           <h2>1. Introduction</h2>
           <p>
-            Welcome to xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services, in compliance with applicable data protection laws, including South Africa's Protection of Personal Information Act (POPIA).
+            Welcome to xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services, in compliance with applicable data protection laws, including international standards like Europe's General Data Protection Regulation (GDPR) and South Africa's Protection of Personal Information Act (POPIA).
           </p>
           <p>
             By using our services, you agree to the collection and use of information in accordance with this policy.
@@ -121,4 +121,3 @@ export default function PrivacyPolicyPage() {
   );
 }
 
-    
