@@ -8,7 +8,7 @@ import LoadingSpinner from '@/components/LoadingSpinner';
 import AnalyticsCard from '@/components/dashboard/AnalyticsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, Twitter, Youtube, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Smile, Trophy, Search, Link2, Facebook, Instagram, ShoppingBag, Linkedin, MessagesSquare, Ghost, AtSign, Music, Pin, Bot, Telescope, UserPlus, LineChart, FileText, Heart, Cloud } from 'lucide-react';
 import SocialPlatformChart from '@/components/dashboard/SocialPlatformChart';
 import EngagementRateChart from '@/components/dashboard/EngagementRateChart';
 import type { ChartConfig } from '@/components/ui/chart';
@@ -195,8 +195,8 @@ export default function AnalyticsDashboardPage() {
                 Connect TikTok
               </a>
             </Button>
-            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-red-600/10 border-red-600 text-red-700">
-              <Youtube className="w-6 h-6 mr-3" /> Connect YouTube
+            <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-green-600/10 border-green-600 text-green-700">
+              <ShoppingBag className="w-6 h-6 mr-3" /> Connect Shopify
             </Button>
             <Button variant="outline" className="w-full justify-start text-lg py-6 hover:bg-sky-400/10 border-sky-400 text-sky-500">
               <Cloud className="w-6 h-6 mr-3" /> Connect Bluesky
