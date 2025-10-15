@@ -33,7 +33,7 @@ const MOCK_USER: FirebaseUser = {
   toJSON: () => ({}),
 };
 // Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
-export const USE_REAL_AUTH = false; 
+export const USE_REAL_AUTH = true; 
 // --- END MOCK USER ---
 
 
@@ -52,6 +52,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
   const { toast } = useToast(); // Get the toast function
+  const router = useRouter();
+  const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
     const effectiveId = USE_REAL_AUTH ? userIdToFetch : MOCK_USER_ID_FOR_APP_ACCESS;
@@ -98,6 +100,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
           if (firebaseUser) {
             setUser(firebaseUser);
+            if (pathname === '/login' || pathname === '/register') {
+              router.push('/dashboard');
+            }
             await setupFCM(firebaseUser.uid);
           } else {
             setUser(null);
@@ -109,12 +114,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else {
         // Use the mock user for development
         setUser(MOCK_USER);
+        if (pathname === '/login' || pathname === '/register') {
+          router.push('/dashboard');
+        }
         await setupFCM(MOCK_USER.uid);
         setLoading(false);
       }
     };
     initializeAuth();
-  }, [setupFCM]);
+  }, [setupFCM, pathname, router]);
 
   const value = {
     user,
