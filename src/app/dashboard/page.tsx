@@ -10,10 +10,10 @@ import { Compass, Loader2, Brain, Zap, ShieldAlert, PlusSquare } from 'lucide-re
 import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 import { generateAudienceInsights, type GenerateAudienceInsightsOutput, type GenerateAudienceInsightsInput } from '@/ai/flows/generate-audience-insights';
 import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisplay';
-import type { BusinessProfile } from '@/types';
+import type { BusinessProfile, GenerateAlertsInput, GenerateAlertsOutput } from '@/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { generateAlerts, type GenerateAlertsInput, type GenerateAlertsOutput } from '@/ai/flows/generate-alerts';
+import { generateAlerts } from '@/ai/flows/generate-alerts';
 import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
 
 
