@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -41,7 +40,7 @@ export const USE_REAL_AUTH = false;
 interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
-  businessProfile: BusinessProfile | null;
+  businessProfile: BusinessProfile | null | undefined; // Allow undefined for initial state
   fetchBusinessProfile: (userId?: string) => Promise<void>;
   setBusinessProfileState: (profile: BusinessProfile | null) => void;
 }
@@ -51,7 +50,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null>(null);
+  const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast(); // Get the toast function
@@ -63,16 +62,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setBusinessProfile(null);
       return;
     }
-    console.log(`[[AuthContext_fetchProfile]] Attempting for UID: ${effectiveId}`);
     try {
       const profile = await getBusinessProfile(effectiveId);
-      if (profile) {
-        console.log(`[[AuthContext_fetchProfile]] Profile found for ${effectiveId}:`, profile.name);
-        setBusinessProfile(profile);
-      } else {
-        console.log(`[[AuthContext_fetchProfile]] No profile found for ${effectiveId}.`);
-        setBusinessProfile(null);
-      }
+      setBusinessProfile(profile);
     } catch (error) {
       console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${effectiveId}:`, error);
       setBusinessProfile(null);
@@ -84,81 +76,47 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         try {
           const permission = await Notification.requestPermission();
           if (permission === 'granted') {
-            console.log('[[AuthContext_FCM_Setup]] Notification permission granted.');
             const currentToken = await getToken(messaging, { vapidKey: firebaseConfig.vapidKey });
             if (currentToken) {
-              console.log('[[AuthContext_FCM_Setup]] FCM Token obtained:', currentToken);
-              // Save the token to Firestore
               await saveFcmToken(currentToken, currentUserId);
-            } else {
-              console.warn('[[AuthContext_FCM_Setup]] No FCM registration token available. Request a new one.');
             }
-          } else {
-            console.log('[[AuthContext_FCM_Setup]] Notification permission denied.');
           }
         } catch (err) {
           console.error('[[AuthContext_FCM_Setup]] An error occurred during FCM setup:', err);
         }
 
         onMessage(messaging, (payload) => {
-          console.log('[[AuthContext_FCM_onMessage]] Foreground message received: ', payload);
-          // Use our toast component for a nicer notification
           toast({
             title: payload.notification?.title || 'New Notification',
             description: payload.notification?.body,
           });
         });
-      } else {
-          console.log('[[AuthContext_FCM_Setup]] FCM setup skipped. Conditions not met (missing messaging, vapidKey, or Notification API).');
       }
-  }, [toast]); // Added toast to dependency array
+  }, [toast]);
 
   useEffect(() => {
-    if (USE_REAL_AUTH) {
-      const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-        if (firebaseUser) {
-          console.log(`[AuthContext] onAuthStateChanged: User is signed in. UID: ${firebaseUser.uid}`);
-          setUser(firebaseUser);
-          await fetchBusinessProfileCallback(firebaseUser.uid);
-          await setupFCM(firebaseUser.uid); // Pass user ID to FCM setup
-        } else {
-          console.log('[AuthContext] onAuthStateChanged: User is signed out.');
-          setUser(null);
-          setBusinessProfile(null);
-        }
-        setLoading(false);
-      });
-      return () => unsubscribe();
-    } else {
-      // Use the mock user for development
-      console.log(`[AuthContext] Using MOCK_USER with UID: ${MOCK_USER.uid}`);
-      setUser(MOCK_USER);
-      fetchBusinessProfileCallback(MOCK_USER.uid).then(() => {
-        setupFCM(MOCK_USER.uid); // Pass mock user ID to FCM setup
-      }).finally(() => {
-        setLoading(false);
-      });
-    }
-  }, [fetchBusinessProfileCallback, setupFCM]);
-
-  useEffect(() => {
-    // This effect handles redirection logic based on the auth state
-    if (!loading) { 
-      const isAuthPage = pathname === '/login' || pathname === '/register';
-      const isHomePage = pathname === '/';
-      
-      if (user) {
-        if (isAuthPage) {
-          router.push('/dashboard');
-        }
+    const initializeAuth = async () => {
+      if (USE_REAL_AUTH) {
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+          if (firebaseUser) {
+            setUser(firebaseUser);
+            await setupFCM(firebaseUser.uid);
+          } else {
+            setUser(null);
+            setBusinessProfile(null);
+          }
+          setLoading(false);
+        });
+        return () => unsubscribe();
       } else {
-        // Only redirect non-authed users if real auth is enabled
-        if (USE_REAL_AUTH && !isAuthPage && !isHomePage) {
-          router.push('/login');
-        }
+        // Use the mock user for development
+        setUser(MOCK_USER);
+        await setupFCM(MOCK_USER.uid);
+        setLoading(false);
       }
-    }
-  }, [user, loading, pathname, router]);
+    };
+    initializeAuth();
+  }, [setupFCM]);
 
   const value = {
     user,

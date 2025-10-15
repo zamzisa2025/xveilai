@@ -31,28 +31,28 @@ export default function StrategyBuilderPage() {
       title: 'Discovery Questionnaire',
       description: 'The Business Profile on your dashboard now serves as your comprehensive discovery questionnaire.',
       link: '/strategy-builder/discovery-questionnaire',
-      icon: <FileText className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      icon: <FileText className="w-6 h-6 text-blue-400" />,
       completionKey: 'strategyBuilder_discoveryCompleted',
     },
     {
       title: 'Set Your Goals',
       description: 'Define clear, measurable objectives for your marketing efforts with AI-powered suggestions.',
       link: '/strategy-builder/set-your-goals',
-      icon: <Target className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      icon: <Target className="w-6 h-6 text-green-400" />,
       completionKey: 'strategyBuilder_goalsCompleted',
     },
     {
       title: 'Marketing Roadmap',
       description: 'Generate a strategic, phased marketing roadmap with actionable steps tailored to your business goals.',
       link: '/strategy-builder/marketing-roadmap',
-      icon: <Route className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      icon: <Route className="w-6 h-6 text-purple-400" />,
       completionKey: 'strategyBuilder_roadmapCompleted',
     },
     {
       title: 'CRM Best Practices',
       description: 'Learn how to effectively manage customer relationships with a comprehensive checklist and tips.',
       link: '/strategy-builder/crm-best-practices',
-      icon: <CheckSquare className="w-6 h-6" style={{ color: '#00fff9' }} />,
+      icon: <CheckSquare className="w-6 h-6 text-orange-400" />,
       completionKey: 'strategyBuilder_crmCompleted',
     },
   ];
@@ -83,11 +83,8 @@ export default function StrategyBuilderPage() {
               <CardDescription className="text-sm text-muted-foreground flex-grow">{section.description}</CardDescription>
             </CardHeader>
             <CardContent className="mt-auto">
-              <Button asChild className="w-full text-white" style={{ backgroundColor: '#00b8ff' }}
-                onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#00a0e0')}
-                onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#00b8ff')}
-              >
-                <Link href={section.link}>{section.title}</Link>
+              <Button asChild className="w-full">
+                <Link href={section.link}>Start Module</Link>
               </Button>
             </CardContent>
           </Card>

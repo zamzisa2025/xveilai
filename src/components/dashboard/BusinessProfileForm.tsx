@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useTransition } from 'react';
@@ -18,19 +17,19 @@ import { Loader2 } from 'lucide-react';
 
 // Define the schema for form validation
 const profileSchema = z.object({
-  name: z.string().min(2, { message: 'Business name must be at least 2 characters.' }).max(100, { message: 'Business name must be 100 characters or less.' }),
-  niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }).max(150, { message: 'Niche must be 150 characters or less.' }),
-  product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }).max(200, { message: 'Product/Service must be 200 characters or less.' }),
-  tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }).max(100, { message: 'Brand tone must be 100 characters or less.' }),
-  targetAudience: z.string().max(1000, { message: 'Target audience description must be 1000 characters or less.' }),
-  audiencePainPoints: z.string().max(1000, { message: 'Audience pain points must be 1000 characters or less.' }),
-  marketingGoals: z.string().max(500, { message: 'Marketing goals must be 500 characters or less.' }),
-  competitors: z.string().max(500, { message: 'Competitors description must be 500 characters or less.' }),
-  uniqueSellingProposition: z.string().max(1000, { message: 'USP must be 1000 characters or less.' }),
-  brandVoice: z.string().max(500, { message: 'Brand voice must be 500 characters or less.' }),
-  brandPillars: z.string().max(1000, { message: 'Brand pillars/strategy must be 1000 characters or less.' }),
-  visualIdentityNotes: z.string().max(1000, { message: 'Visual identity notes must be 1000 characters or less.' }),
-  customPromptsOrNotes: z.string().max(2000, { message: 'Custom prompts/notes must be 2000 characters or less.' }),
+  name: z.string().min(2, { message: 'Business name must be at least 2 characters.' }).max(100, { message: 'Business name must be 100 characters or less.' }).optional().or(z.literal('')),
+  niche: z.string().min(3, { message: 'Niche must be at least 3 characters.' }).max(150, { message: 'Niche must be 150 characters or less.' }).optional().or(z.literal('')),
+  product: z.string().min(3, { message: 'Product/Service must be at least 3 characters.' }).max(200, { message: 'Product/Service must be 200 characters or less.' }).optional().or(z.literal('')),
+  tone: z.string().min(3, { message: 'Brand tone must be at least 3 characters.' }).max(100, { message: 'Brand tone must be 100 characters or less.' }).optional().or(z.literal('')),
+  targetAudience: z.string().max(1000, { message: 'Target audience description must be 1000 characters or less.' }).optional().or(z.literal('')),
+  audiencePainPoints: z.string().max(1000, { message: 'Audience pain points must be 1000 characters or less.' }).optional().or(z.literal('')),
+  marketingGoals: z.string().max(500, { message: 'Marketing goals must be 500 characters or less.' }).optional().or(z.literal('')),
+  competitors: z.string().max(500, { message: 'Competitors description must be 500 characters or less.' }).optional().or(z.literal('')),
+  uniqueSellingProposition: z.string().max(1000, { message: 'USP must be 1000 characters or less.' }).optional().or(z.literal('')),
+  brandVoice: z.string().max(500, { message: 'Brand voice must be 500 characters or less.' }).optional().or(z.literal('')),
+  brandPillars: z.string().max(1000, { message: 'Brand pillars/strategy must be 1000 characters or less.' }).optional().or(z.literal('')),
+  visualIdentityNotes: z.string().max(1000, { message: 'Visual identity notes must be 1000 characters or less.' }).optional().or(z.literal('')),
+  customPromptsOrNotes: z.string().max(2000, { message: 'Custom prompts/notes must be 2000 characters or less.' }).optional().or(z.literal('')),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -64,7 +63,6 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
   });
 
   useEffect(() => {
-    console.log("[BusinessProfileForm_useEffect_Expanded] initialProfile changed:", initialProfile);
     form.reset({
       name: initialProfile?.name || '',
       niche: initialProfile?.niche || '',
@@ -83,14 +81,28 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
   }, [initialProfile, form]);
 
   const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
-    console.log("[BusinessProfileForm_onSubmit_Expanded] Form submitted with data:", data);
     if (!user?.uid) {
         toast({ title: 'Error', description: 'User not identified. Cannot save profile.', variant: 'destructive'});
         return;
     }
 
     startTransition(async () => {
-      const profileToSave: BusinessProfile = { ...data, id: user.uid }; 
+      const profileToSave: BusinessProfile = {
+        id: user.uid,
+        name: data.name ?? '',
+        niche: data.niche ?? '',
+        product: data.product ?? '',
+        tone: data.tone ?? '',
+        targetAudience: data.targetAudience ?? '',
+        audiencePainPoints: data.audiencePainPoints ?? '',
+        marketingGoals: data.marketingGoals ?? '',
+        competitors: data.competitors ?? '',
+        uniqueSellingProposition: data.uniqueSellingProposition ?? '',
+        brandVoice: data.brandVoice ?? '',
+        brandPillars: data.brandPillars ?? '',
+        visualIdentityNotes: data.visualIdentityNotes ?? '',
+        customPromptsOrNotes: data.customPromptsOrNotes ?? '',
+    };
       
       const result = await saveBusinessProfile(profileToSave, user.uid);
       if (result.success && result.data) {
@@ -99,14 +111,12 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
           description: 'Your business information has been updated.',
         });
         setBusinessProfileState(result.data); 
-        console.log("[BusinessProfileForm_onSubmit_Expanded] Profile saved successfully. Context updated.");
       } else {
         toast({
           title: 'Save Failed',
           description: result.message || 'Could not save your profile.',
           variant: 'destructive',
         });
-        console.error("[BusinessProfileForm_onSubmit_Expanded] Save failed. Result:", result);
       }
     });
   };

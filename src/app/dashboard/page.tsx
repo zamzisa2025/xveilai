@@ -1,4 +1,3 @@
-
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
@@ -7,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Compass, Loader2, Brain, Zap, ShieldAlert, PlusSquare } from 'lucide-react'; 
+import { Compass, Loader2, Brain, Zap, ShieldAlert, PlusSquare } from 'lucide-react';
 import { generateNicheInsight, type GenerateNicheInsightOutput } from '@/ai/flows/generate-niche-insight';
 import { generateAudienceInsights, type GenerateAudienceInsightsOutput, type GenerateAudienceInsightsInput } from '@/ai/flows/generate-audience-insights';
 import AudienceInsightsDisplay from '@/components/dashboard/AudienceInsightsDisplay';
@@ -19,8 +18,8 @@ import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
 
 
 export default function DashboardPage() {
-  const { user, loading, businessProfile, fetchBusinessProfile } = useAuth(); 
-  const router = useRouter(); 
+  const { user, loading, businessProfile, fetchBusinessProfile } = useAuth();
+  const router = useRouter();
   const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
   const [isInsightLoading, setIsInsightLoading] = useState(false);
   const [audienceInsights, setAudienceInsights] = useState<GenerateAudienceInsightsOutput | null>(null);
@@ -32,7 +31,7 @@ export default function DashboardPage() {
     const fetchNicheInsightForProfile = async (profileData: BusinessProfile | null) => {
       if (profileData?.niche) {
         setIsInsightLoading(true);
-        setNicheInsight(null); 
+        setNicheInsight(null);
         try {
           console.log(`[DashboardPage_NicheInsight] Fetching niche insight for: ${profileData.niche}`);
           const insightResult = await generateNicheInsight({ businessNiche: profileData.niche });
@@ -109,25 +108,27 @@ export default function DashboardPage() {
     };
 
     // This now runs when businessProfile changes (e.g. after save or initial load)
-    if (businessProfile !== undefined) { 
+    if (businessProfile !== undefined) {
         fetchNicheInsightForProfile(businessProfile);
         fetchAudienceInsightsForProfile(businessProfile);
         fetchAlertsForProfile(businessProfile);
     }
   }, [businessProfile]); 
 
+  // This useEffect handles user authentication and initial profile fetching
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    } else if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
+      fetchBusinessProfile(user.uid);
+    }
+  }, [user, loading, router, businessProfile, fetchBusinessProfile]);
 
-  if (loading && !user) { 
-    console.log(`[DashboardPage] Initial loading phase. Loading: ${loading}, User: ${user ? 'mockUser' : 'null'}`);
+
+  if (loading || !user) {
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
-  
-  if (!user && !loading && typeof window !== 'undefined') {
-    console.log("[DashboardPage] No user and not loading. This indicates an issue with the auth workaround or state.");
-    return <LoadingSpinner message="Initializing user session..." />;
-  }
-  
-  console.log(`[DashboardPage] Proceeding to render dashboard content. User: ${user?.uid}, Profile Loaded: ${!!businessProfile}`);
+
   return (
     <div className="space-y-8">
       
