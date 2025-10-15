@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -25,6 +26,10 @@ const MOCK_USER: FirebaseUser = {
   metadata: {},
   providerData: [],
   providerId: 'firebase',
+  // Fix: Add missing properties to satisfy FirebaseUser type
+  refreshToken: 'mock-refresh-token',
+  tenantId: null,
+  phoneNumber: null,
   // Required stubs for FirebaseUser type
   delete: async () => {},
   getIdToken: async () => 'mock-token',
