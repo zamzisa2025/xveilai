@@ -20,15 +20,15 @@ export async function handlePublish(formData: FormData): Promise<PublishResult> 
   const userId = formData.get('userId') as string;
   const effectiveUserId = USE_REAL_AUTH ? userId : MOCK_USER_ID_FOR_APP_ACCESS;
 
-  if (!effectiveUserId) {
-    console.error('[handlePublish] User ID is missing.');
-    return { success: false, message: 'User not authenticated. Cannot publish.' };
-  }
-
   // Add checks for db and storage initialization
   if (!db || !storage) {
     console.error('[handlePublish] Firebase DB or Storage service is not initialized.');
     return { success: false, message: 'Database or Storage service is unavailable. Please try again later.' };
+  }
+  
+  if (!effectiveUserId) {
+    console.error('[handlePublish] User ID is missing.');
+    return { success: false, message: 'User not authenticated. Cannot publish.' };
   }
 
   console.log(`[handlePublish] Action started for UID: ${effectiveUserId}`);
