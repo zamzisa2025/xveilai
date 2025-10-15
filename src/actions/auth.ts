@@ -59,9 +59,9 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     return { success: false, message: 'Email and password are required.' };
   }
 
-  if (!auth) {
-    console.error("[handleRegister] Firebase auth service is not initialized.");
-    return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
+  if (!auth || !db) {
+    console.error("[handleRegister] Firebase auth or db service is not initialized.");
+    return { success: false, message: 'Authentication or Database service is unavailable. Please try again later or contact support.' };
   }
   
   try {
@@ -139,4 +139,11 @@ export async function handleLogout(): Promise<AuthResult> {
   try {
     await firebaseSignOut(auth);
     return { success: true };
-  } catch (error: any
+  } catch (error: any)_ {
+    let errorMessage = "An unexpected error occurred during logout.";
+    if (error.message) {
+      errorMessage = error.message;
+    }
+    return { success: false, message: errorMessage };
+  }
+}
