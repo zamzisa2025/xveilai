@@ -4,7 +4,7 @@
 import { db } from '@/lib/firebase/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
-import { auth } from '@/lib/firebase/firebase'; // Corrected import path
+import { auth } from '@/lib/firebase/firebase';
 import { MOCK_USER_ID_FOR_APP_ACCESS, USE_REAL_AUTH } from '@/contexts/AuthContext';
 
 

@@ -25,6 +25,12 @@ export async function handlePublish(formData: FormData): Promise<PublishResult> 
     return { success: false, message: 'User not authenticated. Cannot publish.' };
   }
 
+  // Add checks for db and storage initialization
+  if (!db || !storage) {
+    console.error('[handlePublish] Firebase DB or Storage service is not initialized.');
+    return { success: false, message: 'Database or Storage service is unavailable. Please try again later.' };
+  }
+
   console.log(`[handlePublish] Action started for UID: ${effectiveUserId}`);
 
   const caption = formData.get('caption') as string;
