@@ -35,7 +35,7 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
       storage = getStorage(app);
       console.log('[Firebase] Storage instance obtained successfully.');
       
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
         try {
             messaging = getMessaging(app);
             console.log('[Firebase] Messaging instance obtained successfully.');
@@ -43,7 +43,7 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
             console.error('[Firebase] Error initializing Firebase Messaging. This is expected in SSR/service worker context initially.', e);
         }
       } else {
-        console.log('[Firebase] Messaging initialization skipped (not in browser environment).');
+        console.log('[Firebase] Messaging initialization skipped (not in browser environment or service worker not supported).');
       }
 
     } else {
