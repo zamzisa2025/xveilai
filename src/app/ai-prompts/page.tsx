@@ -13,8 +13,8 @@ export default function AIPromptsPage() {
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
-    } else if (user && !businessProfile) {
-      fetchBusinessProfile();
+    } else if (user && businessProfile === undefined) { // Check specifically for undefined
+      fetchBusinessProfile(user.uid);
     }
   }, [user, loading, router, businessProfile, fetchBusinessProfile]);
 
@@ -22,8 +22,8 @@ export default function AIPromptsPage() {
     return <LoadingSpinner message="Loading AI Prompts..." />;
   }
 
-  // Show loading for profile if user is loaded but profile isn't yet
-  if (!businessProfile && user) {
+  // Show loading for profile if user is loaded but profile is still being fetched (is undefined)
+  if (businessProfile === undefined) {
     return <LoadingSpinner message="Fetching your profile..." />;
   }
 
