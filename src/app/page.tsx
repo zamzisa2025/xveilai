@@ -28,21 +28,6 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col items-center">
-       <section className="w-full flex items-center justify-center bg-secondary" style={{ minHeight: '50vh' }}>
-        <div className="container mx-auto px-6 text-center">
-          <HardHat className="w-20 h-20 md:w-24 md:h-24 text-primary mx-auto mb-6" />
-          <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4 text-primary font-dmSans">
-            Under Construction
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Our new website is brewing! We're working hard to bring you an amazing experience. Stay tuned!
-          </p>
-          <h2 className="text-2xl md:text-3xl font-bold text-accent font-dmSans">
-            Coming Soon!
-          </h2>
-        </div>
-      </section>
-
       <section className="w-full py-12 md:py-16 text-center">
         <div className="container mx-auto px-6">
           <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-primary font-dmSans">
