@@ -7,14 +7,14 @@ export default function PrivacyPolicyPage() {
     // This keeps the page content clean and focused.
     <div className="prose prose-sm dark:prose-invert max-w-none">
         <CardHeader className="px-0 pt-0 pb-4">
-          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Privacy Policy for xveilai</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary font-dmSans">Privacy Policy for xveil.ai</CardTitle>
         </CardHeader>
         
           <p>Last Updated: 17 July 2025</p>
 
           <h2>1. Introduction</h2>
           <p>
-            Welcome to xveilai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services, in compliance with applicable data protection laws, including international standards like Europe's General Data Protection Regulation (GDPR) and South Africa's Protection of Personal Information Act (POPIA).
+            Welcome to xveil.ai. We are committed to protecting your privacy and handling your personal information in an open and transparent manner. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application and services, in compliance with applicable data protection laws, including international standards like Europe's General Data Protection Regulation (GDPR) and South Africa's Protection of Personal Information Act (POPIA).
           </p>
           <p>
             By using our services, you agree to the collection and use of information in accordance with this policy.
@@ -113,9 +113,9 @@ export default function PrivacyPolicyPage() {
           <p>
             The information officer.
             <br />
-            Email: <a href="mailto:contact@xveilai.com">contact@xveilai.com</a>
+            Email: <a href="mailto:contact@xveil.ai">contact@xveil.ai</a>
             <br />
-            Website: <a href="https://xveilai.com" target="_blank" rel="noopener noreferrer">xveilai.com</a>
+            Website: <a href="https://xveil.ai" target="_blank" rel="noopener noreferrer">xveil.ai</a>
           </p>
     </div>
   );

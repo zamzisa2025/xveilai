@@ -122,7 +122,7 @@ export default function AnalyticsDashboardPage() {
     if (!clientKey || clientKey === "awtler5o4znkdjkk") {
       return '#';
     }
-    const redirectUri = `https://xveilai.com/api/auth/callback/tiktok`;
+    const redirectUri = `https://xveil.ai/api/auth/callback/tiktok`;
     // Pass the userId in the state for the callback to identify the user
     const state = `uid=${user.uid}`; 
     const scope = 'user.info.basic,user.insights'; // Add necessary scopes for analytics

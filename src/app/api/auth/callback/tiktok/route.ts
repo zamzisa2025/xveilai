@@ -69,7 +69,7 @@ export async function GET(request: NextRequest) {
         client_secret: clientSecret,
         code: code,
         grant_type: 'authorization_code',
-        redirect_uri: `https://xveilai.com/api/auth/callback/tiktok`, // Must be exactly the same
+        redirect_uri: `https://xveil.ai/api/auth/callback/tiktok`, // Must be exactly the same
       }),
     });
 

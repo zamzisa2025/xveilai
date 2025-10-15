@@ -93,7 +93,7 @@ const Header = () => {
             className="h-auto"
             priority
           />
-          <span className="font-bold text-lg text-primary font-dmSans">xveilai</span>
+          <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
         <div className="flex items-center justify-end">
@@ -163,7 +163,7 @@ const Header = () => {
                         className="h-auto"
                         priority
                       />
-                      <span className="font-bold text-lg text-primary font-dmSans">xveilai</span>
+                      <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
                   </Link>
                   <SheetClose asChild>
                       <Button variant="ghost" size="icon">
