@@ -13,7 +13,6 @@ import { ChevronLeft, ListChecks, Users, DatabaseZap, BarChartBig, Briefcase, Me
 import { useToast } from '@/hooks/use-toast';
 import type { CrmChecklistProgress } from '@/types';
 import { getCrmChecklistProgress, saveCrmChecklistProgress } from '@/actions/crmProgress';
-import { USE_REAL_AUTH } from '@/contexts/AuthContext';
 
 interface ChecklistItem {
   id: string;
@@ -115,7 +114,7 @@ const crmSectionsData: ChecklistSectionData[] = [
 ];
 
 export default function CrmBestPracticesPage() {
-  const { user, loading: authLoading } = useAuth(); // Using MOCK_USER_ID via AuthContext
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -126,10 +125,7 @@ export default function CrmBestPracticesPage() {
 
   useEffect(() => {
     if (!authLoading && !user && typeof window !== 'undefined') {
-       // We don't want to redirect if using mock user.
-       if (USE_REAL_AUTH) {
-         router.push('/login');
-       }
+       router.push('/login');
     }
   }, [user, authLoading, router]);
 
@@ -140,7 +136,6 @@ export default function CrmBestPracticesPage() {
         .then((progress) => {
           if (progress) {
             setCheckedItems(progress);
-            // If any item is checked, ensure the module is marked as complete
             if (Object.values(progress).some(v => v)) {
                 localStorage.setItem(COMPLETION_KEY, 'true');
             }
@@ -157,10 +152,10 @@ export default function CrmBestPracticesPage() {
         .finally(() => {
           setIsLoadingProgress(false);
         });
-    } else {
-        setIsLoadingProgress(false); // No user, no progress to load
+    } else if (!authLoading) {
+        setIsLoadingProgress(false);
     }
-  }, [currentUserId, toast]);
+  }, [currentUserId, toast, authLoading]);
 
   const handleToggleItem = (itemId: string) => {
     const newCheckedItems = {
@@ -169,10 +164,8 @@ export default function CrmBestPracticesPage() {
     };
     setCheckedItems(newCheckedItems);
 
-    // Mark as "complete" for the progress bar once the first item is checked
     if (newCheckedItems[itemId] && localStorage.getItem(COMPLETION_KEY) !== 'true') {
         localStorage.setItem(COMPLETION_KEY, 'true');
-        // Manually dispatch a storage event to trigger the progress bar update in the same tab
         window.dispatchEvent(new Event('storage'));
     }
 
@@ -196,7 +189,7 @@ export default function CrmBestPracticesPage() {
     }
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined' && USE_REAL_AUTH)) {
+  if (authLoading || (!user && typeof window !== 'undefined')) {
     return <LoadingSpinner message="Loading CRM Best Practices..." />;
   }
   if (isLoadingProgress) {

@@ -4,47 +4,20 @@
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { onAuthStateChanged, type Auth } from 'firebase/auth';
+import { onAuthStateChanged } from 'firebase/auth';
 import { useRouter, usePathname } from 'next/navigation';
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile } from '@/actions/profile';
 import { auth, messaging } from '@/lib/firebase/firebase';
 import { firebaseConfig } from '@/lib/firebase/config';
 import { getToken, onMessage } from 'firebase/messaging';
-import { saveFcmToken } from '@/actions/fcm'; // Import the new action
-import { useToast } from '@/hooks/use-toast'; // Import useToast
-
-// --- MOCK USER FOR DEVELOPMENT ---
-export const MOCK_USER_ID_FOR_APP_ACCESS = "DEV_USER_001";
-const MOCK_USER: FirebaseUser = {
-  uid: MOCK_USER_ID_FOR_APP_ACCESS,
-  email: 'dev@example.com',
-  displayName: 'Dev User',
-  photoURL: null,
-  emailVerified: true,
-  isAnonymous: false,
-  metadata: {},
-  providerData: [],
-  providerId: 'firebase',
-  refreshToken: 'mock-refresh-token',
-  tenantId: null,
-  phoneNumber: null,
-  // Required stubs for FirebaseUser type
-  delete: async () => {},
-  getIdToken: async () => 'mock-token',
-  getIdTokenResult: async () => ({ token: 'mock-token', expirationTime: '', authTime: '', issuedAtTime: '', signInProvider: null, signInSecondFactor: null, claims: {} }),
-  reload: async () => {},
-  toJSON: () => ({}),
-};
-// Set to 'true' to use the real Firebase auth, 'false' to use the mock user.
-export const USE_REAL_AUTH = true; 
-// --- END MOCK USER ---
-
+import { saveFcmToken } from '@/actions/fcm';
+import { useToast } from '@/hooks/use-toast';
 
 interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
-  businessProfile: BusinessProfile | null | undefined; // Allow undefined for initial state
+  businessProfile: BusinessProfile | null | undefined;
   fetchBusinessProfile: (userId?: string) => Promise<void>;
   setBusinessProfileState: (profile: BusinessProfile | null) => void;
 }
@@ -55,22 +28,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
-  const { toast } = useToast(); // Get the toast function
+  const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
-    const effectiveId = USE_REAL_AUTH ? userIdToFetch : MOCK_USER_ID_FOR_APP_ACCESS;
-    if (!effectiveId) {
-      console.warn('[[AuthContext_fetchProfile]] No effective userId, cannot fetch profile.');
+    if (!userIdToFetch) {
+      console.warn('[[AuthContext_fetchProfile]] No userId, cannot fetch profile.');
       setBusinessProfile(null);
       return;
     }
     try {
-      const profile = await getBusinessProfile(effectiveId);
+      const profile = await getBusinessProfile(userIdToFetch);
       setBusinessProfile(profile);
     } catch (error) {
-      console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${effectiveId}:`, error);
+      console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${userIdToFetch}:`, error);
       setBusinessProfile(null);
     }
   }, []);
@@ -99,38 +71,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [toast]);
 
   useEffect(() => {
-    const initializeAuth = async () => {
-      if (USE_REAL_AUTH) {
-        if (auth) { // Ensure auth object is defined before using it
-          const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-            if (firebaseUser) {
-              setUser(firebaseUser);
-              if (pathname === '/login' || pathname === '/register') {
-                router.push('/dashboard');
-              }
-              await setupFCM(firebaseUser.uid);
-            } else {
-              setUser(null);
-              setBusinessProfile(null);
-            }
-            setLoading(false);
-          });
-          return () => unsubscribe();
-        } else {
-            console.error("[AuthContext] Firebase auth service is not available. Real auth cannot be initialized.");
-            setLoading(false); // Stop loading, as auth cannot proceed
-        }
-      } else {
-        // Use the mock user for development
-        setUser(MOCK_USER);
+    if (!auth) {
+      console.error("[AuthContext] Firebase auth service is not available. Real auth cannot be initialized.");
+      setLoading(false);
+      return;
+    }
+    
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        setUser(firebaseUser);
         if (pathname === '/login' || pathname === '/register') {
           router.push('/dashboard');
         }
-        await setupFCM(MOCK_USER.uid);
-        setLoading(false);
+        await setupFCM(firebaseUser.uid);
+      } else {
+        setUser(null);
+        setBusinessProfile(null);
       }
-    };
-    initializeAuth();
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [setupFCM, pathname, router]);
 
   const value = {

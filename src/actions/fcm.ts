@@ -2,8 +2,7 @@
 'use server';
 
 import { db } from '@/lib/firebase/firebase';
-import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { MOCK_USER_ID_FOR_APP_ACCESS, USE_REAL_AUTH } from '@/contexts/AuthContext';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 /**
  * Saves a user's FCM device token to Firestore.
@@ -16,9 +15,7 @@ export async function saveFcmToken(
   token: string,
   userId: string
 ): Promise<{ success: boolean; message?: string }> {
-  const effectiveUserId = USE_REAL_AUTH ? userId : MOCK_USER_ID_FOR_APP_ACCESS;
-
-  if (!effectiveUserId) {
+  if (!userId) {
     console.error('[saveFcmToken] User ID is missing.');
     return { success: false, message: 'User not identified. Cannot save FCM token.' };
   }
@@ -32,9 +29,7 @@ export async function saveFcmToken(
   }
 
   try {
-    // We use the token as the document ID in a subcollection for the user
-    // This makes it easy to add/remove tokens for a user without conflicts.
-    const tokenRef = doc(db, 'users', effectiveUserId, 'fcmTokens', token);
+    const tokenRef = doc(db, 'users', userId, 'fcmTokens', token);
     
     await setDoc(tokenRef, {
       createdAt: serverTimestamp(),
@@ -42,10 +37,9 @@ export async function saveFcmToken(
       platform: 'web', // We can extend this later for iOS/Android
     });
 
-    console.log(`[saveFcmToken] FCM token saved for UID: ${effectiveUserId}`);
     return { success: true };
   } catch (error: any) {
-    console.error(`[saveFcmToken] Error saving FCM token for UID ${effectiveUserId}:`, error);
+    console.error(`[saveFcmToken] Error saving FCM token for UID ${userId}:`, error);
     return { success: false, message: error.message || 'Failed to save FCM token.' };
   }
 }
