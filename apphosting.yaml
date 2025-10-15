@@ -1,6 +1,16 @@
 # Settings to manage and configure a Firebase App Hosting backend.
 # https://firebase.google.com/docs/app-hosting/configure
 
+# Specifies that the source of the deployment is the code in Firebase Studio.
+source: code
+
+# Defines the build process for the application.
+buildConfig:
+  buildCommands:
+    - npm install
+    - npm run build
+
+# Defines the runtime configuration for the Cloud Run service.
 runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
