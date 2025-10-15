@@ -35,7 +35,7 @@ const profileSchema = z.object({
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 interface BusinessProfileFormProps {
-  initialProfile: BusinessProfile | null; // Can be null if not yet fetched or doesn't exist
+  initialProfile: BusinessProfile | null | undefined;
 }
 
 export default function BusinessProfileForm({ initialProfile }: BusinessProfileFormProps) {

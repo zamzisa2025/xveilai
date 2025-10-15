@@ -120,7 +120,7 @@ export default function DashboardPage() {
     if (!loading && !user) {
       router.push('/login');
     } else if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
-      fetchBusinessProfile(user.uid);
+      fetchBusinessProfile();
     }
   }, [user, loading, router, businessProfile, fetchBusinessProfile]);
 

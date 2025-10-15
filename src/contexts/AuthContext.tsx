@@ -51,8 +51,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
-  const router = useRouter();
-  const pathname = usePathname();
   const { toast } = useToast(); // Get the toast function
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
