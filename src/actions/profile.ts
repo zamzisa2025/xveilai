@@ -4,7 +4,8 @@
 import { db } from '@/lib/firebase/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
-import { auth, MOCK_USER_ID_FOR_APP_ACCESS, USE_REAL_AUTH } from '@/contexts/AuthContext';
+import { auth } from '@/lib/firebase/firebase'; // Corrected import path
+import { MOCK_USER_ID_FOR_APP_ACCESS, USE_REAL_AUTH } from '@/contexts/AuthContext';
 
 
 export async function saveBusinessProfile(profileData: BusinessProfile, userId: string): Promise<{ success: boolean; message?: string; data?: BusinessProfile }> {
