@@ -5,22 +5,12 @@
 # not a connected Git repository. This is essential for deploying from Firebase Studio.
 source: code
 
+buildConfig:
+  buildCommands:
+    - npm install
+    - npm run build
+
 runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
-
-# Explicitly define the build and run commands for the Next.js application.
-scripts:
-  buildCommand: npm run build
-  runCommand: npm start
-
-# Define the necessary output files to prevent the build process from
-# accidentally deleting essential Next.js build artifacts.
-outputFiles:
-  serverApp:
-    include:
-      - .next
-      - public
-      - package.json
-      - next.config.ts
