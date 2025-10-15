@@ -1,3 +1,4 @@
+
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
@@ -28,7 +29,7 @@ export default function DashboardPage() {
   const [isAlertsLoading, setIsAlertsLoading] = useState(false);
 
   useEffect(() => {
-    const fetchNicheInsightForProfile = async (profileData: BusinessProfile | null) => {
+    const fetchNicheInsightForProfile = async (profileData: BusinessProfile) => {
       if (profileData?.niche) {
         setIsInsightLoading(true);
         setNicheInsight(null);
@@ -43,14 +44,14 @@ export default function DashboardPage() {
         } finally {
           setIsInsightLoading(false);
         }
-      } else if (profileData && !profileData.niche) {
+      } else {
         console.log(`[DashboardPage_NicheInsight] Niche is empty in profile. Not fetching insight.`);
         setNicheInsight(null);
         setIsInsightLoading(false);
       }
     };
 
-    const fetchAudienceInsightsForProfile = async (profileData: BusinessProfile | null) => {
+    const fetchAudienceInsightsForProfile = async (profileData: BusinessProfile) => {
       if (profileData && (profileData.niche || profileData.product || profileData.targetAudience)) {
         setIsAudienceInsightsLoading(true);
         setAudienceInsights(null);
@@ -73,14 +74,14 @@ export default function DashboardPage() {
         } finally {
           setIsAudienceInsightsLoading(false);
         }
-      } else if (profileData) {
+      } else {
         console.log(`[DashboardPage_AudienceInsights] Not enough info (niche, product, or target audience) in profile for audience insights.`);
         setAudienceInsights(null);
         setIsAudienceInsightsLoading(false);
       }
     };
     
-    const fetchAlertsForProfile = async (profileData: BusinessProfile | null) => {
+    const fetchAlertsForProfile = async (profileData: BusinessProfile) => {
         if (profileData && profileData.marketingGoals && profileData.niche) {
             setIsAlertsLoading(true);
             setAlerts(null);
@@ -100,7 +101,7 @@ export default function DashboardPage() {
             } finally {
                 setIsAlertsLoading(false);
             }
-        } else if (profileData) {
+        } else {
             console.log(`[DashboardPage_Alerts] Not enough info (marketing goals, niche) in profile for alerts.`);
             setAlerts(null);
             setIsAlertsLoading(false);
@@ -108,7 +109,7 @@ export default function DashboardPage() {
     };
 
     // This now runs when businessProfile changes (e.g. after save or initial load)
-    if (businessProfile !== undefined) {
+    if (businessProfile) { // Only run if profile is not undefined and not null
         fetchNicheInsightForProfile(businessProfile);
         fetchAudienceInsightsForProfile(businessProfile);
         fetchAlertsForProfile(businessProfile);
@@ -120,19 +121,21 @@ export default function DashboardPage() {
     if (!loading && !user) {
       router.push('/login');
     } else if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
-      fetchBusinessProfile();
+      fetchBusinessProfile(user.uid);
     }
   }, [user, loading, router, businessProfile, fetchBusinessProfile]);
 
 
-  if (loading || !user) {
+  if (loading || !user || businessProfile === undefined) {
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
 
   return (
     <div className="space-y-8">
       
-      <OnboardingChecklist businessProfile={businessProfile} />
+      {businessProfile !== undefined && (
+        <OnboardingChecklist businessProfile={businessProfile} />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
