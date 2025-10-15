@@ -3,13 +3,52 @@
 
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
 
 export interface AuthResult {
   success: boolean;
   message?: string;
   userId?: string;
+}
+
+export async function ensureUserProfile(userId: string): Promise<{ success: boolean; message?: string }> {
+  if (!db) {
+    console.error("[ensureUserProfile] Firestore (db) is not initialized.");
+    return { success: false, message: 'Database service is unavailable.' };
+  }
+
+  const profileRef = doc(db, 'businessProfiles', userId);
+
+  try {
+    const docSnap = await getDoc(profileRef);
+    if (!docSnap.exists()) {
+      console.log(`[ensureUserProfile] No profile found for UID: ${userId}. Creating new profile.`);
+      const initialProfile: BusinessProfile = {
+        name: '',
+        niche: '',
+        product: '',
+        tone: '',
+        targetAudience: '',
+        audiencePainPoints: '',
+        marketingGoals: '',
+        competitors: '',
+        uniqueSellingProposition: '',
+        brandVoice: '', 
+        brandPillars: '', 
+        visualIdentityNotes: '',
+        customPromptsOrNotes: '',
+      };
+      await setDoc(profileRef, initialProfile);
+      console.log(`[ensureUserProfile] Initial profile created successfully for UID: ${userId}`);
+    } else {
+      console.log(`[ensureUserProfile] Profile already exists for UID: ${userId}. No action taken.`);
+    }
+    return { success: true };
+  } catch (error: any) {
+    console.error(`[ensureUserProfile] Error ensuring profile for UID ${userId}:`, error);
+    return { success: false, message: error.message || 'Failed to ensure user profile.' };
+  }
 }
 
 export async function handleRegister(formData: FormData): Promise<AuthResult> {
@@ -26,37 +65,19 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     console.error("[handleRegister_V7_RestoredProfileSave] Firebase auth service is not initialized. This is a critical server-side issue.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
-  if (!db) {
-    console.error("[handleRegister_V7_RestoredProfileSave] Firebase Firestore service (db) is not initialized. This is a critical server-side issue.");
-    return { success: false, message: 'Database service is unavailable. User profile cannot be created.' };
-  }
-
+  
   try {
     console.log(`[handleRegister_V7_RestoredProfileSave] Attempting to create user with email: ${email}`);
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     console.log(`[handleRegister_V7_RestoredProfileSave] User created successfully. UID: ${user.uid}`);
 
-    const initialProfile: BusinessProfile = {
-      name: '',
-      niche: '',
-      product: '',
-      tone: '',
-      targetAudience: '',
-      audiencePainPoints: '',
-      marketingGoals: '',
-      competitors: '',
-      uniqueSellingProposition: '',
-      brandVoice: '', 
-      brandPillars: '', 
-      visualIdentityNotes: '',
-      customPromptsOrNotes: '',
-    };
-
-    console.log(`[handleRegister_V7_RestoredProfileSave] Attempting to set initial profile for UID: ${user.uid}`);
-    const profileRef = doc(db, 'businessProfiles', user.uid);
-    await setDoc(profileRef, initialProfile);
-    console.log(`[handleRegister_V7_RestoredProfileSave] Initial profile set successfully for UID: ${user.uid}`);
+    // Ensure profile exists
+    const profileResult = await ensureUserProfile(user.uid);
+    if (!profileResult.success) {
+      // Log the error but don't fail the entire registration process
+      console.error(`[handleRegister] Failed to create initial profile, but user was created. UID: ${user.uid}. Error: ${profileResult.message}`);
+    }
     
     return { success: true, userId: user.uid };
   } catch (error: any) {

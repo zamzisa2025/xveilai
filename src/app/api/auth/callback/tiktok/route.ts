@@ -87,7 +87,8 @@ export async function GET(request: NextRequest) {
     
     // Save the token data to Firestore
     if (!db) {
-       throw new Error("Firestore is not initialized. Cannot save connection.");
+       console.error("[TikTok Callback] Firestore is not initialized. Cannot save connection.");
+       throw new Error("Database service is unavailable. Cannot save connection.");
     }
     const connectionRef = doc(db, 'userConnections', userId, 'tiktok', tokenData.open_id);
     await setDoc(connectionRef, {
@@ -137,7 +138,7 @@ export async function GET(request: NextRequest) {
     console.error('[TikTok Callback] An unexpected error occurred:', error);
     const redirectUrl = new URL('/analytics-dashboard', request.url);
     redirectUrl.searchParams.set('tiktok_status', 'error');
-    redirectUrl.searchParams.set('error_message', 'An unexpected server error occurred during authentication.');
+    redirectUrl.searchParams.set('error_message', (error instanceof Error) ? error.message : 'An unexpected server error occurred during authentication.');
     return NextResponse.redirect(redirectUrl);
   }
 }
