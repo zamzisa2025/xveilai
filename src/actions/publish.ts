@@ -54,7 +54,10 @@ export async function handlePublish(formData: FormData): Promise<PublishResult> 
     const storageRef = ref(storage, `posts/${effectiveUserId}/${postId}/${imageFileName}`);
     
     console.log(`[handlePublish] Uploading image to: ${storageRef.fullPath}`);
-    const imageBuffer = await imageFile.arrayBuffer();
+    // A more robust way to get the buffer in a server environment
+    const bytes = await imageFile.arrayBuffer();
+    const imageBuffer = Buffer.from(bytes);
+
     const snapshot = await uploadBytes(storageRef, imageBuffer, {
       contentType: imageFile.type,
     });

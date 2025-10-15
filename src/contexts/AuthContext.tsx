@@ -4,7 +4,7 @@
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, type Auth } from 'firebase/auth';
 import { useRouter, usePathname } from 'next/navigation';
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile } from '@/actions/profile';
@@ -26,7 +26,6 @@ const MOCK_USER: FirebaseUser = {
   metadata: {},
   providerData: [],
   providerId: 'firebase',
-  // Fix: Add missing properties to satisfy FirebaseUser type
   refreshToken: 'mock-refresh-token',
   tenantId: null,
   phoneNumber: null,
@@ -102,20 +101,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       if (USE_REAL_AUTH) {
-        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-          if (firebaseUser) {
-            setUser(firebaseUser);
-            if (pathname === '/login' || pathname === '/register') {
-              router.push('/dashboard');
+        if (auth) { // Ensure auth object is defined before using it
+          const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            if (firebaseUser) {
+              setUser(firebaseUser);
+              if (pathname === '/login' || pathname === '/register') {
+                router.push('/dashboard');
+              }
+              await setupFCM(firebaseUser.uid);
+            } else {
+              setUser(null);
+              setBusinessProfile(null);
             }
-            await setupFCM(firebaseUser.uid);
-          } else {
-            setUser(null);
-            setBusinessProfile(null);
-          }
-          setLoading(false);
-        });
-        return () => unsubscribe();
+            setLoading(false);
+          });
+          return () => unsubscribe();
+        } else {
+            console.error("[AuthContext] Firebase auth service is not available. Real auth cannot be initialized.");
+            setLoading(false); // Stop loading, as auth cannot proceed
+        }
       } else {
         // Use the mock user for development
         setUser(MOCK_USER);
