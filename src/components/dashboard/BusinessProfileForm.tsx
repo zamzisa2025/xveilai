@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useTransition } from 'react';
@@ -38,6 +39,22 @@ interface BusinessProfileFormProps {
   initialProfile: BusinessProfile | null | undefined;
 }
 
+const emptyProfile: BusinessProfile = {
+  name: '',
+  niche: '',
+  product: '',
+  tone: '',
+  targetAudience: '',
+  audiencePainPoints: '',
+  marketingGoals: '',
+  competitors: '',
+  uniqueSellingProposition: '',
+  brandVoice: '', 
+  brandPillars: '', 
+  visualIdentityNotes: '',
+  customPromptsOrNotes: '',
+};
+
 export default function BusinessProfileForm({ initialProfile }: BusinessProfileFormProps) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -45,39 +62,12 @@ export default function BusinessProfileForm({ initialProfile }: BusinessProfileF
 
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
-    defaultValues: {
-      name: initialProfile?.name || '',
-      niche: initialProfile?.niche || '',
-      product: initialProfile?.product || '',
-      tone: initialProfile?.tone || '',
-      targetAudience: initialProfile?.targetAudience || '',
-      audiencePainPoints: initialProfile?.audiencePainPoints || '',
-      marketingGoals: initialProfile?.marketingGoals || '',
-      competitors: initialProfile?.competitors || '',
-      uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
-      brandVoice: initialProfile?.brandVoice || '',
-      brandPillars: initialProfile?.brandPillars || '',
-      visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
-      customPromptsOrNotes: initialProfile?.customPromptsOrNotes || '',
-    },
+    defaultValues: initialProfile || emptyProfile,
   });
 
   useEffect(() => {
-    form.reset({
-      name: initialProfile?.name || '',
-      niche: initialProfile?.niche || '',
-      product: initialProfile?.product || '',
-      tone: initialProfile?.tone || '',
-      targetAudience: initialProfile?.targetAudience || '',
-      audiencePainPoints: initialProfile?.audiencePainPoints || '',
-      marketingGoals: initialProfile?.marketingGoals || '',
-      competitors: initialProfile?.competitors || '',
-      uniqueSellingProposition: initialProfile?.uniqueSellingProposition || '',
-      brandVoice: initialProfile?.brandVoice || '',
-      brandPillars: initialProfile?.brandPillars || '',
-      visualIdentityNotes: initialProfile?.visualIdentityNotes || '',
-      customPromptsOrNotes: initialProfile?.customPromptsOrNotes || '',
-    });
+    // Reset the form with new initialProfile when it changes, or with an empty profile
+    form.reset(initialProfile || emptyProfile);
   }, [initialProfile, form]);
 
   const onSubmit: SubmitHandler<ProfileFormData> = async (data) => {
