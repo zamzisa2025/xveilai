@@ -57,7 +57,7 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
       if (result.success) {
         toast({
           title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
-          description: mode === 'login' ? 'Welcome back!' : result.message,
+          description: result.message || (mode === 'login' ? 'Welcome back!' : 'Please check your email.'),
         });
         if (mode === 'login') {
           router.push(onSuccessRedirect);

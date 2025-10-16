@@ -91,9 +91,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     // They must log in, and non-admins must verify their email first.
     await firebaseSignOut(clientAuth);
 
-    const successMessage = ADMIN_EMAILS.includes(email)
-        ? 'Registration successful! As an admin, you can log in immediately. A verification email has also been sent.'
-        : 'Registration successful! Please check your email to verify your account before logging in.';
+    const successMessage = 'Registration successful! Please check your email to verify your account before logging in.';
 
     return { success: true, message: successMessage };
   } catch (error: any) {
@@ -133,17 +131,32 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
 
   try {
     const userCredential = await signInWithEmailAndPassword(clientAuth, email, password);
+    const user = userCredential.user;
     
-    // Bypass email verification check for admin accounts
-    if (!userCredential.user.emailVerified && !ADMIN_EMAILS.includes(email)) {
+    // Check if the user is an admin
+    const isAdmin = ADMIN_EMAILS.includes(email);
+
+    // If they are an admin and their email is not verified, send the verification email now.
+    if (isAdmin && !user.emailVerified) {
+        await sendEmailVerification(user);
+        // This is a special case for admins, so we return a specific message for the toast notification.
+        return { 
+          success: true, 
+          userId: user.uid, 
+          message: "Login successful! As your email was not verified, a new verification link has been sent." 
+        };
+    }
+    
+    // For non-admins, enforce email verification
+    if (!user.emailVerified && !isAdmin) {
         await firebaseSignOut(clientAuth); // Sign them out
         return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
     }
 
     // Ensure profile exists on login as well (good for first-time Google sign-ins etc.)
-    await ensureUserProfile(userCredential.user.uid, userCredential.user.email || '');
+    await ensureUserProfile(user.uid, user.email || '');
 
-    return { success: true, userId: userCredential.user.uid };
+    return { success: true, userId: user.uid };
   } catch (error: any) {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
