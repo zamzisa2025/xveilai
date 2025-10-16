@@ -9,11 +9,22 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import type { AuthResult } from '@/actions/auth';
-import { ensureUserProfile } from '@/actions/auth';
+import { ensureUserProfile, handlePasswordReset } from '@/actions/auth';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebase/firebase';
 import { Separator } from '@/components/ui/separator';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import Image from 'next/image';
 
 interface AuthFormProps {
@@ -23,13 +34,7 @@ interface AuthFormProps {
 }
 
 const GoogleIcon = () => (
-  <svg className="w-4 h-4 mr-2" viewBox="0 0 48 48">
-    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
-    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
-    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
-    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
-    <path fill="none" d="M0 0h48v48H0z"></path>
-  </svg>
+    <Image src="https://firebasestorage.googleapis.com/v0/b/zamzi-connect.firebasestorage.app/o/google.png?alt=media&token=f03858a2-a035-4354-9388-b4b4553f191b" alt="Google Logo" width={20} height={20} className="w-5 h-5 mr-2" />
 );
 
 
@@ -39,6 +44,9 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
   const [isPending, startTransition] = useTransition();
   const [isGooglePending, startGoogleTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [email, setEmail] = useState('');
+
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,10 +56,13 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
       const result = await action(formData);
       if (result.success) {
         toast({
-          title: mode === 'login' ? 'Login Successful!' : 'Registration Successful!',
-          description: mode === 'login' ? 'Welcome back!' : 'Your account has been created.',
+          title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
+          description: mode === 'login' ? 'Welcome back!' : result.message,
         });
-        // AuthContext will handle redirect
+        if (mode === 'login') {
+          router.push(onSuccessRedirect);
+          router.refresh();
+        }
       } else {
         toast({
           title: mode === 'login' ? 'Login Failed' : 'Registration Failed',
@@ -73,22 +84,23 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
         
-        // Ensure a profile document exists for this user in Firestore
-        const profileResult = await ensureUserProfile(user.uid);
+        const profileResult = await ensureUserProfile(user.uid, user.email || '');
 
         if (profileResult.success) {
           toast({
               title: 'Signed In with Google!',
               description: 'Welcome to your dashboard.',
           });
-          // AuthContext will handle redirect
+           router.push(onSuccessRedirect);
+           router.refresh();
         } else {
-          // Still a success, but log the profile creation failure
            toast({
               title: 'Signed In with Google!',
               description: 'Could not create your profile document, but you are logged in.',
               variant: 'destructive'
           });
+           router.push(onSuccessRedirect);
+           router.refresh();
         }
       } catch (error: any) {
           let errorMessage = 'An unexpected error occurred during Google sign-in.';
@@ -105,6 +117,21 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
       }
     });
   };
+
+  const onPasswordReset = async () => {
+    startTransition(async () => {
+      if (!email) {
+          toast({ title: "Email Required", description: "Please enter your email in the login form first.", variant: "destructive" });
+          return;
+      }
+      const result = await handlePasswordReset(email);
+      if (result.success) {
+        toast({ title: "Check your email", description: result.message });
+      } else {
+        toast({ title: "Error", description: result.message, variant: "destructive" });
+      }
+    });
+  }
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -127,10 +154,31 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={anyPending} />
+              <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={anyPending} value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                {mode === 'login' && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                       <Button type="button" variant="link" className="p-0 h-auto text-xs text-primary">Forgot Password?</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Reset Your Password</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          We will send a password reset link to the email address you entered in the login form: <strong>{email || '...'}</strong>
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={onPasswordReset}>Send Reset Link</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+              </div>
               <div className="relative">
                 <Input
                   id="password"

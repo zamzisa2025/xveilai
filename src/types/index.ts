@@ -21,6 +21,7 @@ export interface BusinessProfile {
   brandPillars: string; 
   visualIdentityNotes: string;
   customPromptsOrNotes: string;
+  isAdmin?: boolean; // Added to identify admin users
 }
 
 export interface LinkItem {

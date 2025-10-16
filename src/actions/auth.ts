@@ -1,7 +1,7 @@
 
 'use server';
 
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import type { BusinessProfile } from '@/types';
@@ -12,7 +12,10 @@ export interface AuthResult {
   userId?: string;
 }
 
-export async function ensureUserProfile(userId: string): Promise<{ success: boolean; message?: string }> {
+// Hardcoded list of admin emails
+const ADMIN_EMAILS = ['ovaldaze@gmail.com', 'stiankruger@gmail.com'];
+
+export async function ensureUserProfile(userId: string, email: string): Promise<{ success: boolean; message?: string }> {
   if (!db) {
     console.error("[ensureUserProfile] Firestore (db) is not initialized.");
     return { success: false, message: 'Database service is unavailable.' };
@@ -24,7 +27,7 @@ export async function ensureUserProfile(userId: string): Promise<{ success: bool
     const docSnap = await getDoc(profileRef);
     if (!docSnap.exists()) {
       console.log(`[ensureUserProfile] No profile found for UID: ${userId}. Creating new profile.`);
-      const initialProfile: BusinessProfile = {
+      const initialProfile: BusinessProfile & { isAdmin?: boolean } = {
         name: '',
         niche: '',
         product: '',
@@ -38,11 +41,10 @@ export async function ensureUserProfile(userId: string): Promise<{ success: bool
         brandPillars: '', 
         visualIdentityNotes: '',
         customPromptsOrNotes: '',
+        isAdmin: ADMIN_EMAILS.includes(email), // Set admin status on creation
       };
       await setDoc(profileRef, initialProfile);
       console.log(`[ensureUserProfile] Initial profile created successfully for UID: ${userId}`);
-    } else {
-      console.log(`[ensureUserProfile] Profile already exists for UID: ${userId}. No action taken.`);
     }
     return { success: true };
   } catch (error: any) {
@@ -67,13 +69,17 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
+
+    await sendEmailVerification(user);
     
-    const profileResult = await ensureUserProfile(user.uid);
+    const profileResult = await ensureUserProfile(user.uid, user.email || '');
     if (!profileResult.success) {
       console.error(`[handleRegister] Failed to create initial profile, but user was created. UID: ${user.uid}. Error: ${profileResult.message}`);
     }
     
-    return { success: true, userId: user.uid };
+    await firebaseSignOut(auth);
+
+    return { success: true, message: 'Registration successful! Please check your email to verify your account before logging in.' };
   } catch (error: any) {
     let errorMessage = 'Registration failed. Please try again.';
     if (error.code) {
@@ -110,6 +116,12 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
 
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    
+    if (!userCredential.user.emailVerified && !ADMIN_EMAILS.includes(email)) {
+        await firebaseSignOut(auth);
+        return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
+    }
+
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
@@ -128,6 +140,25 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
         }
     }
     return { success: false, message: errorMessage };
+  }
+}
+
+export async function handlePasswordReset(email: string): Promise<{ success: boolean; message: string }> {
+  if (!email) {
+    return { success: false, message: 'Please enter your email address.' };
+  }
+  if (!auth) {
+    return { success: false, message: 'Authentication service is unavailable.' };
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    return { success: true, message: 'Password reset email sent! Please check your inbox.' };
+  } catch (error: any) {
+    let message = 'Failed to send password reset email. Please try again.';
+    if(error.code === 'auth/user-not-found') {
+      message = 'No user found with this email address.';
+    }
+    return { success: false, message };
   }
 }
 

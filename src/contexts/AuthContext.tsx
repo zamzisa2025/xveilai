@@ -20,6 +20,7 @@ interface AuthContextType {
   businessProfile: BusinessProfile | null | undefined;
   fetchBusinessProfile: (userId?: string) => Promise<void>;
   setBusinessProfileState: (profile: BusinessProfile | null) => void;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -28,6 +29,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
+  const [isAdmin, setIsAdmin] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -36,14 +38,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!userIdToFetch) {
       console.warn('[[AuthContext_fetchProfile]] No userId, cannot fetch profile.');
       setBusinessProfile(null);
+      setIsAdmin(false);
       return;
     }
     try {
       const profile = await getBusinessProfile(userIdToFetch);
       setBusinessProfile(profile);
+      if (profile?.isAdmin) {
+          setIsAdmin(true);
+      } else {
+          setIsAdmin(false);
+      }
     } catch (error) {
       console.error(`[[AuthContext_fetchProfile]] Error fetching profile for ${userIdToFetch}:`, error);
       setBusinessProfile(null);
+      setIsAdmin(false);
     }
   }, []);
 
@@ -87,6 +96,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } else {
         setUser(null);
         setBusinessProfile(null);
+        setIsAdmin(false);
       }
       setLoading(false);
     });
@@ -100,6 +110,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     businessProfile,
     fetchBusinessProfile: fetchBusinessProfileCallback,
     setBusinessProfileState: setBusinessProfile,
+    isAdmin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
