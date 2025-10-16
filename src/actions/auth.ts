@@ -139,7 +139,7 @@ export async function handleLogout(): Promise<AuthResult> {
   try {
     await firebaseSignOut(auth);
     return { success: true };
-  } catch (error: any)_ {
+  } catch (error: any) {
     let errorMessage = "An unexpected error occurred during logout.";
     if (error.message) {
       errorMessage = error.message;
