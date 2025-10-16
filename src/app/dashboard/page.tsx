@@ -1,4 +1,3 @@
-
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
@@ -120,7 +119,7 @@ export default function DashboardPage() {
     if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
       fetchBusinessProfile(user.uid);
     }
-  }, [user, businessProfile, fetchBusinessProfile]);
+  }, [user, fetchBusinessProfile]);
 
 
   if (loading || !user || businessProfile === undefined) {
