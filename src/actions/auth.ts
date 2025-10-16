@@ -1,3 +1,4 @@
+
 'use server';
 
 import { doc, setDoc, getDoc } from 'firebase/firestore';
@@ -75,10 +76,8 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
 
-    // Do not send verification email to admin accounts to allow immediate access
-    if (!ADMIN_EMAILS.includes(email)) {
-        await sendEmailVerification(user);
-    }
+    // Always send verification email to all users upon registration.
+    await sendEmailVerification(user);
     
     // Ensure the profile exists, flagging admins
     const profileResult = await ensureUserProfile(user.uid, user.email || '');
@@ -92,7 +91,11 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     // They must log in, and non-admins must verify their email first.
     await firebaseSignOut(clientAuth);
 
-    return { success: true, message: 'Registration successful! Please check your email to verify your account before logging in.' };
+    const successMessage = ADMIN_EMAILS.includes(email)
+        ? 'Registration successful! As an admin, you can log in immediately. A verification email has also been sent.'
+        : 'Registration successful! Please check your email to verify your account before logging in.';
+
+    return { success: true, message: successMessage };
   } catch (error: any) {
     let errorMessage = 'Registration failed. Please try again.';
     if (error.code) {
