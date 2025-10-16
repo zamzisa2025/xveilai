@@ -59,9 +59,9 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
           description: result.message || (mode === 'login' ? 'Welcome back!' : 'Please check your email.'),
         });
+        // On successful login, redirect to the dashboard
         if (mode === 'login') {
           router.push(onSuccessRedirect);
-          router.refresh();
         }
       } else {
         toast({

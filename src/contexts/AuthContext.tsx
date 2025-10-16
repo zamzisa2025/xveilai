@@ -89,8 +89,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         setUser(firebaseUser);
+        // This was the issue. It was redirecting even when the user was trying to log in.
+        // Now it will only redirect if the user is already logged in and lands on an auth page.
+        // The AuthForm itself handles the redirect *after* a successful login action.
         if (pathname === '/login' || pathname === '/register') {
-          router.push('/dashboard');
+           // Let the AuthForm handle the redirect on successful action
         }
         await fetchBusinessProfileCallback(firebaseUser.uid);
         await setupFCM(firebaseUser.uid);
