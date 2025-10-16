@@ -1,10 +1,10 @@
+
 "use client";
 
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { ReactNode } from 'react';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { useRouter, usePathname } from 'next/navigation';
 import type { BusinessProfile } from '@/types';
 import { getBusinessProfile } from '@/actions/profile';
 import { auth, messaging } from '@/lib/firebase/firebase';
@@ -30,8 +30,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [businessProfile, setBusinessProfile] = useState<BusinessProfile | null | undefined>(undefined);
   const [isAdmin, setIsAdmin] = useState(false);
   const { toast } = useToast();
-  const router = useRouter();
-  const pathname = usePathname();
 
   const fetchBusinessProfileCallback = useCallback(async (userIdToFetch?: string) => {
     if (!userIdToFetch) {

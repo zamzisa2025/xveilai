@@ -2,7 +2,6 @@
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import BusinessProfileForm from '@/components/dashboard/BusinessProfileForm';
 import LoadingSpinner from '@/components/LoadingSpinner';
@@ -20,7 +19,6 @@ import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
 
 export default function DashboardPage() {
   const { user, loading, businessProfile, fetchBusinessProfile } = useAuth();
-  const router = useRouter();
   const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
   const [isInsightLoading, setIsInsightLoading] = useState(false);
   const [audienceInsights, setAudienceInsights] = useState<GenerateAudienceInsightsOutput | null>(null);
@@ -118,12 +116,11 @@ export default function DashboardPage() {
 
   // This useEffect handles user authentication and initial profile fetching
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    } else if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
+    // We no longer need to redirect from here, InitialLoading component handles it.
+    if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
       fetchBusinessProfile(user.uid);
     }
-  }, [user, loading, router, businessProfile, fetchBusinessProfile]);
+  }, [user, businessProfile, fetchBusinessProfile]);
 
 
   if (loading || !user || businessProfile === undefined) {
