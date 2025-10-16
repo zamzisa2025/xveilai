@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -45,7 +44,6 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
   const [isPending, startTransition] = useTransition();
   const [isGooglePending, startGoogleTransition] = useTransition();
   const [showPassword, setShowPassword] = useState(false);
-  const [resetEmail, setResetEmail] = useState('');
   const [email, setEmail] = useState('');
 
 
@@ -60,10 +58,11 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
           description: result.message || (mode === 'login' ? 'Welcome back!' : 'Please check your email.'),
         });
-        // On successful login, redirect to the dashboard
+        // On successful login, the server action will handle the redirect.
+        // We just need to refresh the router state if needed.
         if (mode === 'login') {
-          router.push(onSuccessRedirect);
-          router.refresh();
+            router.push(onSuccessRedirect); // Manually redirect on client
+            router.refresh();
         }
       } else {
         toast({
@@ -256,5 +255,3 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
     </div>
   );
 }
-
-    

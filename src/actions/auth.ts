@@ -11,6 +11,7 @@ import {
   sendPasswordResetEmail 
 } from 'firebase/auth';
 import type { BusinessProfile } from '@/types';
+import { redirect } from 'next/navigation';
 
 export interface AuthResult {
   success: boolean;
@@ -156,7 +157,6 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     // Ensure profile exists on login as well (good for first-time Google sign-ins etc.)
     await ensureUserProfile(user.uid, user.email || '');
 
-    return { success: true, userId: user.uid };
   } catch (error: any) {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
@@ -175,6 +175,9 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     }
     return { success: false, message: errorMessage };
   }
+  
+  // This will only be reached on a successful login
+  return { success: true };
 }
 
 export async function handlePasswordReset(email: string): Promise<{ success: boolean; message: string }> {
