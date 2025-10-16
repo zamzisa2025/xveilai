@@ -1,12 +1,14 @@
-
 'use server';
 
-import { getAuth } from 'firebase-admin/auth';
-import { adminApp } from '@/lib/firebase/server'; // Use server-side admin app
 import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase/firebase'; // Client-side db for doc refs
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
-import { auth as clientAuth } from '@/lib/firebase/firebase'; // Client-side auth
+import { db, auth as clientAuth } from '@/lib/firebase/firebase'; // Use client-side instances
+import { 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  signOut as firebaseSignOut, 
+  sendEmailVerification, 
+  sendPasswordResetEmail 
+} from 'firebase/auth';
 import type { BusinessProfile } from '@/types';
 
 export interface AuthResult {
@@ -73,15 +75,21 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
 
+    // Do not send verification email to admin accounts to allow immediate access
     if (!ADMIN_EMAILS.includes(email)) {
         await sendEmailVerification(user);
     }
     
+    // Ensure the profile exists, flagging admins
     const profileResult = await ensureUserProfile(user.uid, user.email || '');
     if (!profileResult.success) {
+      // This is a soft fail; the user is created, but the profile might be missing.
+      // Log this for debugging but don't fail the whole registration.
       console.error(`[handleRegister] Failed to create initial profile, but user was created. UID: ${user.uid}. Error: ${profileResult.message}`);
     }
     
+    // Sign the user out immediately after registration.
+    // They must log in, and non-admins must verify their email first.
     await firebaseSignOut(clientAuth);
 
     return { success: true, message: 'Registration successful! Please check your email to verify your account before logging in.' };
@@ -123,11 +131,13 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
   try {
     const userCredential = await signInWithEmailAndPassword(clientAuth, email, password);
     
+    // Bypass email verification check for admin accounts
     if (!userCredential.user.emailVerified && !ADMIN_EMAILS.includes(email)) {
-        await firebaseSignOut(clientAuth);
+        await firebaseSignOut(clientAuth); // Sign them out
         return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
     }
 
+    // Ensure profile exists on login as well (good for first-time Google sign-ins etc.)
     await ensureUserProfile(userCredential.user.uid, userCredential.user.email || '');
 
     return { success: true, userId: userCredential.user.uid };
@@ -135,9 +145,9 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
-            case 'auth/invalid-credential': 
-            case 'auth/user-not-found': 
-            case 'auth/wrong-password': 
+            case 'auth/invalid-credential': // This is the new V9 code for wrong password or user not found
+            case 'auth/user-not-found': // Kept for backward compatibility if needed
+            case 'auth/wrong-password': // Kept for backward compatibility if needed
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
             case 'auth/user-disabled':
@@ -169,6 +179,7 @@ export async function handlePasswordReset(email: string): Promise<{ success: boo
     return { success: false, message };
   }
 }
+
 
 export async function handleLogout(): Promise<AuthResult> {
   if (!clientAuth) {
