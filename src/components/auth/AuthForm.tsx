@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import type { AuthResult } from '@/actions/auth';
 import { ensureUserProfile, handlePasswordReset } from '@/actions/auth';
-import { Loader2, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Eye, EyeOff, Home } from 'lucide-react';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { auth } from '@/lib/firebase/firebase';
 import { Separator } from '@/components/ui/separator';
@@ -26,6 +26,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -143,7 +144,13 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
     <div className="flex items-center justify-center py-12">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary text-center font-dmSans">
+          <Button variant="ghost" asChild className="absolute top-4 left-4 text-muted-foreground hover:text-primary">
+              <Link href="/">
+                  <Home className="w-4 h-4 mr-2"/>
+                  Home
+              </Link>
+          </Button>
+          <CardTitle className="text-2xl font-bold text-primary text-center font-dmSans pt-12">
             {mode === 'login' ? 'Welcome Back!' : 'Create Your Account'}
           </CardTitle>
           <CardDescription className="text-center text-muted-foreground">
