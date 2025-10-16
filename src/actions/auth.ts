@@ -1,9 +1,12 @@
 
 'use server';
 
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase/firebase';
+import { getAuth } from 'firebase-admin/auth';
+import { adminApp } from '@/lib/firebase/server'; // Use server-side admin app
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase/firebase'; // Client-side db for doc refs
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
+import { auth as clientAuth } from '@/lib/firebase/firebase'; // Client-side auth
 import type { BusinessProfile } from '@/types';
 
 export interface AuthResult {
@@ -41,7 +44,7 @@ export async function ensureUserProfile(userId: string, email: string): Promise<
         brandPillars: '', 
         visualIdentityNotes: '',
         customPromptsOrNotes: '',
-        isAdmin: ADMIN_EMAILS.includes(email), // Set admin status on creation
+        isAdmin: ADMIN_EMAILS.includes(email),
       };
       await setDoc(profileRef, initialProfile);
       console.log(`[ensureUserProfile] Initial profile created successfully for UID: ${userId}`);
@@ -61,28 +64,25 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     return { success: false, message: 'Email and password are required.' };
   }
 
-  if (!auth || !db) {
-    console.error("[handleRegister] Firebase auth or db service is not initialized.");
+  if (!clientAuth || !db) {
+    console.error("[handleRegister] Firebase client auth or db service is not initialized.");
     return { success: false, message: 'Authentication or Database service is unavailable. Please try again later or contact support.' };
   }
   
   try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(clientAuth, email, password);
     const user = userCredential.user;
 
-    // Send verification email for non-admin users
     if (!ADMIN_EMAILS.includes(email)) {
         await sendEmailVerification(user);
     }
     
     const profileResult = await ensureUserProfile(user.uid, user.email || '');
     if (!profileResult.success) {
-      // This is not a critical failure for the user, but we should log it.
       console.error(`[handleRegister] Failed to create initial profile, but user was created. UID: ${user.uid}. Error: ${profileResult.message}`);
     }
     
-    // Sign out the user immediately after registration. They need to verify their email to log in.
-    await firebaseSignOut(auth);
+    await firebaseSignOut(clientAuth);
 
     return { success: true, message: 'Registration successful! Please check your email to verify your account before logging in.' };
   } catch (error: any) {
@@ -102,6 +102,7 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
                 errorMessage = `An error occurred during registration. (Code: ${error.code || 'UNKNOWN'}) Please try again.`;
         }
     }
+    console.error(`[handleRegister] Registration error:`, error);
     return { success: false, message: errorMessage };
   }
 }
@@ -114,21 +115,19 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     return { success: false, message: 'Email and password are required.' };
   }
 
-  if (!auth) {
-    console.error("[handleLogin] Firebase auth service is not initialized.");
+  if (!clientAuth) {
+    console.error("[handleLogin] Firebase client auth service is not initialized.");
     return { success: false, message: 'Authentication service is unavailable. Please try again later or contact support.' };
   }
 
   try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(clientAuth, email, password);
     
-    // Admin users can bypass email verification
     if (!userCredential.user.emailVerified && !ADMIN_EMAILS.includes(email)) {
-        await firebaseSignOut(auth);
+        await firebaseSignOut(clientAuth);
         return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
     }
 
-    // User is verified (or an admin), ensure their profile exists
     await ensureUserProfile(userCredential.user.uid, userCredential.user.email || '');
 
     return { success: true, userId: userCredential.user.uid };
@@ -156,11 +155,11 @@ export async function handlePasswordReset(email: string): Promise<{ success: boo
   if (!email) {
     return { success: false, message: 'Please enter your email address.' };
   }
-  if (!auth) {
+  if (!clientAuth) {
     return { success: false, message: 'Authentication service is unavailable.' };
   }
   try {
-    await sendPasswordResetEmail(auth, email);
+    await sendPasswordResetEmail(clientAuth, email);
     return { success: true, message: 'Password reset email sent! Please check your inbox.' };
   } catch (error: any) {
     let message = 'Failed to send password reset email. Please try again.';
@@ -172,12 +171,12 @@ export async function handlePasswordReset(email: string): Promise<{ success: boo
 }
 
 export async function handleLogout(): Promise<AuthResult> {
-  if (!auth) {
-    console.error("[handleLogout] Firebase auth service is not initialized.");
+  if (!clientAuth) {
+    console.error("[handleLogout] Firebase client auth service is not initialized.");
     return { success: false, message: 'Authentication service is unavailable.' };
   }
   try {
-    await firebaseSignOut(auth);
+    await firebaseSignOut(clientAuth);
     return { success: true };
   } catch (error: any) {
     let errorMessage = "An unexpected error occurred during logout.";

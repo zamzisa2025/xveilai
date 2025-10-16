@@ -92,6 +92,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (pathname === '/login' || pathname === '/register') {
           router.push('/dashboard');
         }
+        await fetchBusinessProfileCallback(firebaseUser.uid);
         await setupFCM(firebaseUser.uid);
       } else {
         setUser(null);
@@ -102,7 +103,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribe();
-  }, [setupFCM, pathname, router]);
+  }, [setupFCM, pathname, router, fetchBusinessProfileCallback]);
 
   const value = {
     user,
