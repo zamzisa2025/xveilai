@@ -58,10 +58,12 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
           description: result.message || (mode === 'login' ? 'Welcome back!' : 'Please check your email.'),
         });
-        // On successful login, the server action will handle the redirect.
-        // We just need to refresh the router state if needed.
-        if (mode === 'login') {
-            router.push(onSuccessRedirect); // Manually redirect on client
+        // The server action now handles the redirect for login.
+        // For registration, we stay on the page to show the success message.
+        if (mode === 'register') {
+            // No redirect, user should check their email.
+        } else if (mode === 'login') {
+            // The server action 'handleLogin' will perform the redirect, so we only need to refresh the client state.
             router.refresh();
         }
       } else {

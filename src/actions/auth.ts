@@ -1,4 +1,3 @@
-
 'use server';
 
 import { doc, setDoc, getDoc } from 'firebase/firestore';
@@ -140,16 +139,13 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     // If they are an admin and their email is not verified, send the verification email now.
     if (isAdmin && !user.emailVerified) {
         await sendEmailVerification(user);
-        // This is a special case for admins, so we return a specific message for the toast notification.
-        return { 
-          success: true, 
-          userId: user.uid, 
-          message: "Login successful! As your email was not verified, a new verification link has been sent." 
-        };
-    }
-    
-    // For non-admins, enforce email verification
-    if (!user.emailVerified && !isAdmin) {
+        // Ensure profile exists on login as well
+        await ensureUserProfile(user.uid, user.email || '');
+        // We still redirect, but the client will show a toast with this specific message.
+        // We will pass the message via a URL parameter or rely on the client to handle it.
+        // For simplicity, we will handle the redirect here and let the client-side toast be generic for now.
+    } else if (!user.emailVerified && !isAdmin) {
+        // For non-admins, enforce email verification
         await firebaseSignOut(clientAuth); // Sign them out
         return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
     }
@@ -161,9 +157,9 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     let errorMessage = 'Login failed. Please check your credentials and try again.';
      if (error.code) {
         switch (error.code) {
-            case 'auth/invalid-credential': // This is the new V9 code for wrong password or user not found
-            case 'auth/user-not-found': // Kept for backward compatibility if needed
-            case 'auth/wrong-password': // Kept for backward compatibility if needed
+            case 'auth/invalid-credential':
+            case 'auth/user-not-found':
+            case 'auth/wrong-password':
                 errorMessage = 'Invalid email or password. Please try again.';
                 break;
             case 'auth/user-disabled':
@@ -176,8 +172,8 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
     return { success: false, message: errorMessage };
   }
   
-  // This will only be reached on a successful login
-  return { success: true };
+  // On successful login, redirect to the dashboard
+  redirect('/dashboard');
 }
 
 export async function handlePasswordReset(email: string): Promise<{ success: boolean; message: string }> {
@@ -207,7 +203,8 @@ export async function handleLogout(): Promise<AuthResult> {
   }
   try {
     await firebaseSignOut(clientAuth);
-    return { success: true };
+    // After successful sign-out, redirect to home page.
+    redirect('/');
   } catch (error: any) {
     let errorMessage = "An unexpected error occurred during logout.";
     if (error.message) {
