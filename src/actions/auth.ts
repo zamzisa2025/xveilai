@@ -70,13 +70,18 @@ export async function handleRegister(formData: FormData): Promise<AuthResult> {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
 
-    await sendEmailVerification(user);
+    // Send verification email for non-admin users
+    if (!ADMIN_EMAILS.includes(email)) {
+        await sendEmailVerification(user);
+    }
     
     const profileResult = await ensureUserProfile(user.uid, user.email || '');
     if (!profileResult.success) {
+      // This is not a critical failure for the user, but we should log it.
       console.error(`[handleRegister] Failed to create initial profile, but user was created. UID: ${user.uid}. Error: ${profileResult.message}`);
     }
     
+    // Sign out the user immediately after registration. They need to verify their email to log in.
     await firebaseSignOut(auth);
 
     return { success: true, message: 'Registration successful! Please check your email to verify your account before logging in.' };
@@ -117,10 +122,14 @@ export async function handleLogin(formData: FormData): Promise<AuthResult> {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     
+    // Admin users can bypass email verification
     if (!userCredential.user.emailVerified && !ADMIN_EMAILS.includes(email)) {
         await firebaseSignOut(auth);
         return { success: false, message: 'Your email is not verified. Please check your inbox for the verification link.' };
     }
+
+    // User is verified (or an admin), ensure their profile exists
+    await ensureUserProfile(userCredential.user.uid, userCredential.user.email || '');
 
     return { success: true, userId: userCredential.user.uid };
   } catch (error: any) {
