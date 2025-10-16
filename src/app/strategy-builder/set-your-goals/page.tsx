@@ -23,7 +23,7 @@ export default function SetYourGoalsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user && typeof window !== 'undefined') { // Added window check for SSR safety
+    if (!authLoading && !user) {
       router.push('/login');
     }
   }, [user, authLoading, router]);
@@ -81,7 +81,7 @@ export default function SetYourGoalsPage() {
     });
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) { // Added window check
+  if (authLoading || !user) {
     return <LoadingSpinner message="Loading Goal Setting..." />;
   }
 

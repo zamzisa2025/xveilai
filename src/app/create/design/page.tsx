@@ -22,9 +22,12 @@ export default function DesignPage() {
     if (!loading && !user) {
       router.push('/login');
     }
-     // Clear any previous image when mounting this page
+  }, [user, loading, router]);
+
+  useEffect(() => {
+    // Clear any previous image when mounting this page
     clearImage();
-  }, [user, loading, router, clearImage]);
+  }, [clearImage]);
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading Design Step..." />;

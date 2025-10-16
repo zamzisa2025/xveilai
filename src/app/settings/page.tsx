@@ -102,7 +102,7 @@ export default function SettingsPage() {
     handlePreferenceChange(newPrefs);
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) {
+  if (authLoading || !user) {
     return <LoadingSpinner message="Loading Settings..." />;
   }
   if (isLoadingPrefs) {

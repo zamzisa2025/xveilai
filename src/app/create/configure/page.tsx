@@ -42,10 +42,13 @@ export default function ConfigurePage() {
     if (!loading && !user) {
       router.push('/login');
     }
+  }, [user, loading, router]);
+  
+  useEffect(() => {
     if (!loading && !imageUrl) {
         router.push('/create/design');
     }
-  }, [user, loading, router, imageUrl]);
+  }, [loading, router, imageUrl]);
 
   const handleGenerateCaptions = () => {
     if (!businessProfile) {

@@ -124,7 +124,7 @@ export default function CrmBestPracticesPage() {
   const currentUserId = user?.uid; 
 
   useEffect(() => {
-    if (!authLoading && !user && typeof window !== 'undefined') {
+    if (!authLoading && !user) {
        router.push('/login');
     }
   }, [user, authLoading, router]);
@@ -189,7 +189,7 @@ export default function CrmBestPracticesPage() {
     }
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) {
+  if (authLoading || !user) {
     return <LoadingSpinner message="Loading CRM Best Practices..." />;
   }
   if (isLoadingProgress) {

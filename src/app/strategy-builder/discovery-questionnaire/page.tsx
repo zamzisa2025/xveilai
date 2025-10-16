@@ -83,7 +83,7 @@ export default function DiscoveryQuestionnairePage() {
     });
   };
 
-  if (authLoading || (!user && typeof window !== 'undefined')) {
+  if (authLoading || !user) {
     return <LoadingSpinner message="Loading Discovery Questionnaire..." />;
   }
 

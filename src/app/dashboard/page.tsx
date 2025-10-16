@@ -15,16 +15,27 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { generateAlerts } from '@/ai/flows/generate-alerts';
 import OnboardingChecklist from '@/components/dashboard/OnboardingChecklist';
+import { useRouter } from 'next/navigation';
 
 
 export default function DashboardPage() {
   const { user, loading, businessProfile, fetchBusinessProfile } = useAuth();
+  const router = useRouter();
   const [nicheInsight, setNicheInsight] = useState<GenerateNicheInsightOutput | null>(null);
   const [isInsightLoading, setIsInsightLoading] = useState(false);
   const [audienceInsights, setAudienceInsights] = useState<GenerateAudienceInsightsOutput | null>(null);
   const [isAudienceInsightsLoading, setIsAudienceInsightsLoading] = useState(false);
   const [alerts, setAlerts] = useState<GenerateAlertsOutput | null>(null);
   const [isAlertsLoading, setIsAlertsLoading] = useState(false);
+
+  useEffect(() => {
+    // If auth is not loading and there's no user, redirect to login.
+    // This is the standard way to protect a client-side route.
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
 
   useEffect(() => {
     const fetchNicheInsightForProfile = async (profileData: BusinessProfile) => {
@@ -115,7 +126,7 @@ export default function DashboardPage() {
   }, [businessProfile]); 
 
 
-  if (loading) { // Rely only on the AuthContext's loading state
+  if (loading || !user) { 
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
 

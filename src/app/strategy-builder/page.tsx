@@ -15,14 +15,13 @@ export default function StrategyBuilderPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return;
-    if (!user) {
+    if (!loading && !user) {
       router.push('/login');
     }
   }, [user, loading, router]);
 
 
-  if (loading || (!user && typeof window !== 'undefined')) {
+  if (loading || !user) {
     return <LoadingSpinner message="Loading Strategy Builder..." />;
   }
 

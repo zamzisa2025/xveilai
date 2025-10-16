@@ -13,10 +13,14 @@ export default function AIPromptsPage() {
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login');
-    } else if (user && businessProfile === undefined) { // Check specifically for undefined
+    }
+  }, [user, loading, router]);
+
+  useEffect(() => {
+    if (user && businessProfile === undefined) { 
       fetchBusinessProfile(user.uid);
     }
-  }, [user, loading, router, businessProfile, fetchBusinessProfile]);
+  }, [user, businessProfile, fetchBusinessProfile]);
 
   if (loading || !user) {
     return <LoadingSpinner message="Loading AI Prompts..." />;

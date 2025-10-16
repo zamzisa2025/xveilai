@@ -116,6 +116,13 @@ export default function AnalyticsDashboardPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
+
   const tiktokAuthUrl = useMemo(() => {
     if (typeof window === 'undefined' || !user?.uid) return '#';
     const clientKey = tiktokConfig.clientKey;
@@ -157,13 +164,7 @@ export default function AnalyticsDashboardPage() {
     }
   }, [searchParams, router, toast]);
 
-  useEffect(() => {
-    if (!loading && !user && typeof window !== 'undefined') {
-      router.push('/login');
-    }
-  }, [user, loading, router]);
-
-  if (loading || (!user && typeof window !== 'undefined')) {
+  if (loading || !user) {
     return <LoadingSpinner message="Loading Analytics Dashboard..." />;
   }
 
