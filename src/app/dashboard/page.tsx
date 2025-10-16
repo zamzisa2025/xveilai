@@ -125,9 +125,15 @@ export default function DashboardPage() {
   }, [businessProfile]); 
 
 
-  if (loading || !user) { 
-    return <LoadingSpinner message="Loading Dashboard..." />;
+  if (loading) {
+    return <LoadingSpinner message="Authenticating..." />;
   }
+  
+  if (!user) {
+    // This will be caught by the useEffect and redirected, so you might not even see this.
+    return <LoadingSpinner message="Redirecting to login..." />;
+  }
+
 
   return (
     <div className="space-y-8">

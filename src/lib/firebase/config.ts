@@ -8,7 +8,7 @@ export const firebaseConfig = {
   storageBucket: "marketmaestro-2u5rx.firebasestorage.app",
   messagingSenderId: "719499588926",
   appId: "1:719499588926:web:ee49d8a7a9438d92df286f",
-  // measurementId is optional and not provided, so we can omit it
+  vapidKey: "BKygUQv2sTlytAQwzkJNDJbXnSFI52ZDtcA_TCKj0hzFse8yK54GjZhq5XK05zCNq3V3O9gv-OYOyAdatywCzLY", // Added for FCM
 };
 
 // Re-export a getter function for compatibility, though it now returns the static object.

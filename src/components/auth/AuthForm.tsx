@@ -58,12 +58,9 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
           title: mode === 'login' ? 'Login Successful!' : 'Registration Complete!',
           description: result.message || (mode === 'login' ? 'Welcome back!' : 'Please check your email.'),
         });
-        // The server action now handles the redirect for login.
-        // For registration, we stay on the page to show the success message.
         if (mode === 'register') {
             // No redirect, user should check their email.
         } else if (mode === 'login') {
-            // The server action 'handleLogin' will perform the redirect, so we only need to refresh the client state.
             router.refresh();
         }
       } else {
@@ -77,12 +74,12 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
   };
 
   const handleGoogleSignIn = async () => {
-    if (!auth) {
-        toast({ title: 'Error', description: 'Authentication service is not available.', variant: 'destructive' });
-        return;
-    }
     const provider = new GoogleAuthProvider();
     startGoogleTransition(async () => {
+      if (!auth) {
+          toast({ title: 'Error', description: 'Authentication service is not available.', variant: 'destructive' });
+          return;
+      }
       try {
         const result = await signInWithPopup(auth, provider);
         const user = result.user;

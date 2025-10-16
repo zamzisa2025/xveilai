@@ -22,6 +22,7 @@ export interface BusinessProfile {
   visualIdentityNotes: string;
   customPromptsOrNotes: string;
   isAdmin?: boolean; // Added to identify admin users
+  isPaidMember?: boolean; // Added to identify paid members
 }
 
 export interface LinkItem {

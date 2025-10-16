@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="mt-12">
             <video 
               className="w-full max-w-4xl mx-auto rounded-lg shadow-2xl" 
-              src="https://firebasestorage.googleapis.com/v0/b/marketmaestro-6dcc0.firebasestorage.app/o/xveilvideo.mp4?alt=media&token=47aff2de-3a16-4d21-9022-f3ebc8ddfeaa" 
+              src="https://firebasestorage.googleapis.com/v0/b/marketmaestro-2u5rx.firebasestorage.app/o/xveilvideo.mp4?alt=media&token=47aff2de-3a16-4d21-9022-f3ebc8ddfeaa" 
               autoPlay 
               loop 
               muted 

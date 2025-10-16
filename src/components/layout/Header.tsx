@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -62,14 +61,12 @@ const Header = () => {
     { href: '/', label: 'Home' },
   ];
 
-  const primaryUserNavLinks = [
+  const userNavLinks = [
     { href: '/dashboard', label: 'Dashboard' },
     { href: '/create/design', label: 'Create' },
     { href: '/strategy-builder', label: 'Strategy Builder' },
     { href: '/analytics-dashboard', label: 'Analytics' },
-  ];
-  
-  const secondaryUserNavLinks = [
+    { href: '/account', label: 'My Account' },
     { href: '/ai-prompts', label: 'AI Prompts' },
     { href: '/creator-hub', label: 'Creator Hub' },
     { href: '/ai-tools', label: 'AI Tools' },
@@ -99,7 +96,7 @@ const Header = () => {
         </Link>
 
         <div className="flex items-center justify-end flex-1">
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden md:flex items-center space-x-1 flex-wrap">
             {mainNavLinks.map(link => (
                <NavLink key={link.href} href={link.href}>
                   {link.label}
@@ -107,28 +104,11 @@ const Header = () => {
             ))}
             {!loading && user && (
               <>
-                {primaryUserNavLinks.map(link => (
+                {userNavLinks.map(link => (
                   <NavLink key={link.href} href={link.href}>
                       {link.label}
                   </NavLink>
                 ))}
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" className="text-sm px-3 flex items-center gap-1">
-                        More 
-                        <ChevronDown className="w-4 h-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      {secondaryUserNavLinks.map(link => (
-                        <Link href={link.href} passHref key={link.href}>
-                          <DropdownMenuItem className="cursor-pointer">
-                            <span>{link.label}</span>
-                          </DropdownMenuItem>
-                        </Link>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
               </>
             )}
             {!loading && !user && authNavLinks.map(link => (
@@ -175,7 +155,7 @@ const Header = () => {
                   </SheetClose>
               </SheetHeader>
               <div className="flex flex-col flex-grow">
-                <nav className="flex-grow p-4 space-y-2">
+                <nav className="flex-grow p-4 space-y-2 overflow-y-auto">
                     {mainNavLinks.map(link => (
                       <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
                         {link.label}
@@ -183,12 +163,7 @@ const Header = () => {
                     ))}
                     {!loading && user && (
                       <>
-                        {primaryUserNavLinks.map(link => (
-                          <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
-                            {link.label}
-                          </NavLink>
-                        ))}
-                        {secondaryUserNavLinks.map(link => (
+                        {userNavLinks.map(link => (
                           <NavLink key={link.href} href={link.href} onClick={closeMobileMenu}>
                             {link.label}
                           </NavLink>
