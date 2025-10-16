@@ -1,3 +1,4 @@
+
 'use client'; // Required for hooks like useRouter, useAuth
 
 import { useEffect, useState } from 'react';
