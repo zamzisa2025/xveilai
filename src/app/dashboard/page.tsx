@@ -114,16 +114,8 @@ export default function DashboardPage() {
     }
   }, [businessProfile]); 
 
-  // This useEffect handles user authentication and initial profile fetching
-  useEffect(() => {
-    // We no longer need to redirect from here, InitialLoading component handles it.
-    if (user && businessProfile === undefined) { // Fetch profile only if it hasn't been fetched
-      fetchBusinessProfile(user.uid);
-    }
-  }, [user, fetchBusinessProfile]);
 
-
-  if (loading || !user || businessProfile === undefined) {
+  if (loading) { // Rely only on the AuthContext's loading state
     return <LoadingSpinner message="Loading Dashboard..." />;
   }
 

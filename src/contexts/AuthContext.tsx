@@ -84,6 +84,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setLoading(true); // Explicitly set loading to true at the start of auth change
       if (firebaseUser) {
         setUser(firebaseUser);
         await fetchBusinessProfileCallback(firebaseUser.uid);
@@ -93,7 +94,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setBusinessProfile(null);
         setIsAdmin(false);
       }
-      setLoading(false);
+      setLoading(false); // Set loading to false only AFTER all async operations are done
     });
 
     return () => unsubscribe();
