@@ -63,6 +63,7 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
         // On successful login, redirect to the dashboard
         if (mode === 'login') {
           router.push(onSuccessRedirect);
+          router.refresh();
         }
       } else {
         toast({
@@ -142,15 +143,15 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
 
   return (
     <div className="flex items-center justify-center py-12">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader>
+      <Card className="w-full max-w-md shadow-xl relative">
           <Button variant="ghost" asChild className="absolute top-4 left-4 text-muted-foreground hover:text-primary">
               <Link href="/">
                   <Home className="w-4 h-4 mr-2"/>
                   Home
               </Link>
           </Button>
-          <CardTitle className="text-2xl font-bold text-primary text-center font-dmSans pt-12">
+        <CardHeader className="pt-16">
+          <CardTitle className="text-2xl font-bold text-primary text-center font-dmSans">
             {mode === 'login' ? 'Welcome Back!' : 'Create Your Account'}
           </CardTitle>
           <CardDescription className="text-center text-muted-foreground">
@@ -255,3 +256,5 @@ export default function AuthForm({ mode, action, onSuccessRedirect }: AuthFormPr
     </div>
   );
 }
+
+    

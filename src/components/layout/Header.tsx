@@ -39,6 +39,7 @@ const NavLink = ({ href, children, onClick }: { href: string; children: React.Re
 const Header = () => {
   const { user, loading } = useAuth();
   const { toast } = useToast();
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 
@@ -47,13 +48,14 @@ const Header = () => {
       const result = await handleLogout();
       if (result.success) {
         toast({ title: 'Logged out successfully!' });
+        router.push('/'); // Redirect to home on logout
       } else {
          toast({ title: 'Logout Failed', description: result.message || 'Could not log out.', variant: 'destructive' });
       }
     } catch (error) {
       toast({ title: 'Logout failed', description: (error as Error).message, variant: 'destructive' });
     }
-    setMobileMenuOpen(false);
+    closeMobileMenu();
   };
 
   const mainNavLinks = [
@@ -96,7 +98,7 @@ const Header = () => {
           <span className="font-bold text-lg text-primary font-dmSans">xveil.ai</span>
         </Link>
 
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-end flex-1">
           <nav className="hidden md:flex items-center space-x-1">
             {mainNavLinks.map(link => (
                <NavLink key={link.href} href={link.href}>
@@ -216,3 +218,5 @@ const Header = () => {
 };
 
 export default Header;
+
+    
